@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "founder-harness"
+version = "0.1.0"
+description = "The open-source AI harness built to run a company: compiled rules, SHA-pinned one-tap approvals, pre-send context sweeps, and zero silent metered API bills."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Vinay Patankar" }]
+keywords = ["ai-agents", "agent-harness", "founder", "guardrails", "approvals", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/vp58/founder-harness"
+Repository = "https://github.com/vp58/founder-harness"
+
+[project.scripts]
+founder-harness = "founder_harness.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["founder_harness*"]
