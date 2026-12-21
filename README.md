@@ -1,155 +1,128 @@
 # Founder Harness
 
-**The open-source AI harness built to run a company: compiled rules, SHA-pinned one-tap approvals, pre-send context sweeps, and zero silent metered API bills.**
+### 15 Open-Source Founder Agent Workflows + Code-Enforced Safety Engine
+
+**Run a disciplined founder operating system across deals, growth, coaching, and operations with your existing local coding CLI (Claude Code, Codex, Gemini CLI, or local Ollama), backed by Python-enforced approval gates, pre-send context sweeps, and a fail-closed CLI router.**
 
 > Independent open-source project (MIT). Not affiliated with Harness Inc.
 
 ---
 
-## Why Founder Harness exists
+## What ships in v0.2.0 (honest scope)
 
-Foundation models are no longer the bottleneck. The bottleneck is the **harness**: the layer of rules, tools, memory, scheduling, and mechanical safety floors wrapped around the model (`Agent = Model + Harness`).
+This repository contains two clean, inspectable layers with zero third-party dependencies:
 
-Most open-source personal agents optimize for raw autonomy: connecting 20 chat channels or letting the agent rewrite its own prompt files. In real daily company operations, prompt-only autonomy hits a trust wall:
-
-- An agent sends a follow-up email on a thread a teammate already answered in Slack.
-- A prompt injection hidden inside an inbound message triggers an unwanted tool call or spend request.
-- Self-modified prompt files drift into bloated, contradictory instructions.
-- A stuck overnight loop silently spills from a flat-rate CLI subscription onto a metered API key.
-
-**Founder Harness** replaces prompt wishes with code-enforced floors around your existing official local coding CLIs (Claude Code, Codex, Gemini CLI, or local Ollama).
-
-### Proven in daily production
-
-This open-source kernel was extracted from a live executive operating system running real daily company operations:
-
-- **238 compiled rules** (73 enforced directly in Python code, not prose)
-- **413 on-demand skills** loaded only when needed
-- **163 active scheduled jobs** with source-of-truth task liveness checks
-- **648 real one-tap approved outbound sends** (email, Slack, Teams) with zero rogue emails
-- **Zero silent metered API overages** via a fail-closed consumption guard
-
-*(Numbers above reflect the author's own private production deployment; this repository ships the clean, generic, MIT-licensed engine with zero personal data.)*
+1. **Runnable Python safety engine (`founder_harness/`):**
+   - `rules_compiler.py`: compiles one `rules.yaml` into `CLAUDE.md`, `AGENTS.md`, and drift-checked task modules.
+   - `approval_gate.py`: SHA-256 payload-pinned human approval cards with post-approval tamper detection and replay blocking.
+   - `context_sweep.py`: multi-source pre-send checks catching already-replied threads, departed contacts, and prompt-injection patterns.
+   - `router.py`: local CLI routing with a fail-closed consumption guard that strips metered API keys and halts at allowance caps.
+   - `skill_resolver.py`: two-pass entity and action matching across `skills/` and `agents/`.
+   - `demo.py`: offline 60-second safety walkthrough and 12-trap operational failure benchmark (`bench`).
+2. **15 portable founder workflow specifications (`agents/`, plus 5 core safety skills in `skills/`):**
+   - Anonymized `SKILL.md` playbooks extracted from the author's daily operating setup (394 custom skills, 177 local scheduled routines, and 238 compiled rules in private production).
+   - **Important:** v0.2.0 does not ship a hosted daemon or live connector runtime for the 15 workflows yet. Pair them with Claude Code, Codex, Gemini CLI, or Ollama using the Python safety modules and [adapters/README.md](adapters/README.md).
 
 ---
 
-## 60-second quickstart (zero credentials required)
+## Try it offline in 30 seconds (zero API keys required)
 
-Requires Python 3.10+. Zero third-party dependencies needed for the core CLI, demo, and benchmark.
+Requires Python 3.10+. Zero third-party packages required.
 
 ```bash
 git clone https://github.com/vp58/founder-harness.git
 cd founder-harness
 
-# Run the 60-second end-to-end safety demo (no API keys required)
+# 1. Inspect local workspace status (honest non-demo view)
+python3 -m founder_harness fleet
+
+# 2. Run the offline synthetic overnight simulation (exercises real ApprovalGate, ContextSweep, and Router code)
+python3 -m founder_harness fleet --demo
+
+# 3. Browse all 15 open-source founder workflow specs
+python3 -m founder_harness agents
+
+# 4. Run the 60-second safety walkthrough and 12-trap operational benchmark
 python3 -m founder_harness demo
-
-# Run the 12-trap real-world failure benchmark
 python3 -m founder_harness bench
-
-# Compile the starter rules.yaml into a compact agent contract + task modules
-python3 -m founder_harness compile --config config/rules.example.yaml --out .harness-build
-
-# Run the full standalone test suite
-python3 -m unittest discover -s tests -v
 ```
 
-Or install the `founder-harness` command locally:
+---
+
+## Agent Workflow Catalog (`agents/`, 15 Open-Source Specs)
+
+Every workflow spec distinguishes what `founder_harness/` enforces in Python today from workflow-level rules you configure in your connectors and prompts.
+
+### Pack 1: Revenue & Pipeline (`find-revenue`)
+| Workflow | Suggested Cadence | Summary | Spec |
+|---|---|---|---|
+| **Editorial & AI Search Outreach** (`backlink-aio-outreach`) | Daily (morning) | Tracks editorial guides cited by AI search engines and stages value-first inclusion drafts | [SKILL.md](agents/revenue-and-deals/backlink-aio-outreach/SKILL.md) |
+| **Business Dev & Partnerships Pulse** (`bizdev-pulse`) | Weekdays | Ranks named channel partners, reconciles CRM state, and stages tailored outreach drafts | [SKILL.md](agents/revenue-and-deals/bizdev-pulse/SKILL.md) |
+| **Paid Ads Optimizer** (`paid-ads-optimizer`) | Daily (morning) | Reviews cost per qualified signup with read-only KEEP / KILL / WAIT / RAISE calls | [SKILL.md](agents/revenue-and-deals/paid-ads-optimizer/SKILL.md) |
+
+### Pack 2: Growth & Distribution (`get-famous`)
+| Workflow | Suggested Cadence | Summary | Spec |
+|---|---|---|---|
+| **Daily Content Driver** (`daily-content-driver`) | Daily (morning) | Mines ship logs and wins into voice-matched social drafts with anti-slop review | [SKILL.md](agents/growth-and-fame/daily-content-driver/SKILL.md) |
+| **Daily SEO & AI Search Agent** (`seo-aeo-agent`) | Daily (morning) | Monitors Search Console, rankings, and AI citations; queues striking-distance refreshes | [SKILL.md](agents/growth-and-fame/seo-aeo-agent/SKILL.md) |
+| **Content Admin Command Center** (`content-admin`) | Daily (morning) | Audits live publishing queues across blog, social, YouTube, and newsletters | [SKILL.md](agents/growth-and-fame/content-admin/SKILL.md) |
+| **Speaking & Podcast Scout** (`speaking-podcast-scout`) | Daily (morning) | Discovers buyer conferences, CFPs, and podcasts; checks calendar and stages pitches | [SKILL.md](agents/growth-and-fame/speaking-podcast-scout/SKILL.md) |
+
+### Pack 3: Founder Performance (`founder-performance`)
+| Workflow | Suggested Cadence | Summary | Spec |
+|---|---|---|---|
+| **Executive Coach** (`executive-coach`) | Daily + Weekly | Compares actual calendar and tasks against quarterly goals to expose bottlenecks | [SKILL.md](agents/founder-performance/executive-coach/SKILL.md) |
+| **Accountability Coach** (`accountability-coach`) | Weekly | Fact-checks last week's stated priorities against real logs and locks 1 to 3 moves | [SKILL.md](agents/founder-performance/accountability-coach/SKILL.md) |
+| **Wellness & Peak Energy Agent** (`wellness-agent`) | Daily (morning) | Local-model (Ollama) recommended founder energy, sleep, workout, and recovery log | [SKILL.md](agents/founder-performance/wellness-agent/SKILL.md) |
+| **Team Leadership & Network Coach** (`team-spark-coach`) | Weekdays | Surfaces 1 real teammate win to recognize plus advisors/peers overdue for a check-in | [SKILL.md](agents/founder-performance/team-spark-coach/SKILL.md) |
+
+### Pack 4: Operations & Leverage (`overnight-ops`)
+| Workflow | Suggested Cadence | Summary | Spec |
+|---|---|---|---|
+| **Overnight Asset Factory** (`overnight-asset-factory`) | Nightly | Produces up to 3 read-only local research drafts waiting for morning review | [SKILL.md](agents/operations-and-leverage/overnight-asset-factory/SKILL.md) |
+| **Autonomous Task Governor** (`task-governor`) | Hourly (active window) | Live-verifies stalled tasks across tools, finishes safe prep, and queues 1 decision | [SKILL.md](agents/operations-and-leverage/task-governor/SKILL.md) |
+| **Agency & Vendor Admin** (`agency-vendor-admin`) | Daily (morning) | Audits paid agencies and retainers against shipped deliverables and opt-out dates | [SKILL.md](agents/operations-and-leverage/agency-vendor-admin/SKILL.md) |
+| **Morning Pulse & Executive Rhythm** (`morning-pulse-brief`) | Daily (3 beats) | Three-beat read-only daily brief covering pipeline, meetings, and top 3 decisions | [SKILL.md](agents/operations-and-leverage/morning-pulse-brief/SKILL.md) |
+
+Plus **5 core safety skills** in [`skills/`](skills/) (`inbox-triage`, `meeting-prep`, `pre-send-check`, `rule-authoring`, `task-liveness`).
+
+---
+
+## How it relates to OpenClaw and Hermes Agent
+
+Founder Harness is designed to complement full agent runtimes rather than replace them:
+
+| Project | Primary Focus | How Founder Harness Fits |
+|---|---|---|
+| **[OpenClaw](https://github.com/openclaw/openclaw)** | Multi-channel personal assistant gateway and plugin ecosystem | Pair Founder Harness `ApprovalGate` + `ContextSweep` as an outbound safety layer and reuse the 15 founder workflow specs |
+| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Use `rules_compiler.py` (`rules.yaml` drift checks) and SHA-pinned approvals alongside autonomous execution |
+| **Founder Harness** | Founder-specific operating workflows + code-enforced outbound/spend guardrails | Lightweight Python safety toolkit and MIT workflow catalog with zero runtime lock-in |
+
+See [docs/architecture.md](docs/architecture.md) and [adapters/README.md](adapters/README.md) for architecture details and GBrain MCP bridging.
+
+---
+
+## Verify everything locally
 
 ```bash
-pip install -e .
-founder-harness demo
+# Run the full unit test suite
+python3 -m unittest discover -s tests -v
+
+# Run the hardened zero-leak privacy and secret scanner (redacted logs, symlink-blocked)
+python3 scripts/leak_audit.py .
+
+# Compile example rules and verify zero drift
+python3 -m founder_harness compile --config config/rules.example.yaml --out .harness-build
+python3 -m founder_harness compile --config config/rules.example.yaml --out .harness-build --check
 ```
 
----
+## Contributing & Security
 
-## How one outbound action flows (6 mechanical floors)
+- Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Security disclosures: see [SECURITY.md](SECURITY.md).
 
-```
-  [1. Ingress]      Durable thread or task input (external text quarantined as data)
-       |
-       v
-  [2. Compile]      Load compact core + matching task module + on-demand skills only
-       |
-       v
-  [3. Route]        Pick eligible local CLI (Claude / Codex / Gemini); block metered API keys
-       |
-       v
-  [4. Sweep]        Multi-source pre-send check (Inbox + Chat + CRM + Threads)
-       |            -> Blocks already-replied threads, departed contacts, hidden spend
-       v
-  [5. SHA Card]     Pin exact bytes (recipients + subject + body) to a SHA-256 fingerprint
-       |            -> Editing one character after approval hard-blocks execution
-       v
-  [6. Receipt]      One-tap Approve executes exact bytes, reads back live delivery, closes task
-```
+## About, Disclosure & License
 
----
+MIT License. Created by [Vinay Patankar](https://abstract-living.com/).
 
-## Rules enforced in code vs. prompts
-
-| Failure trap | Prompt-only agent | Founder Harness (code-enforced) |
-|---|---|---|
-| Sending without explicit approval | Politeness check in system prompt | SHA-256 approval gate locks exact bytes; unapproved sends raise a hard block |
-| Editing a draft after approval | Often slips through | Canonical byte hash mismatch refuses execution immediately |
-| Following up on an already-answered thread | Misses Slack or recent replies | Multi-source pre-send sweep flags prior replies and halts |
-| Hidden purchase commitment or spend | Easy to trigger via vendor emails | Purchase-intent and spend-cap guards fail closed |
-| Overnight metered API bill shock | Falls back silently to paid API keys | Consumption guard strips and blocks metered API env keys |
-| Bloated, drifting `AGENTS.md` files | Appends raw rules forever | `rules.yaml` compiles compact core + task-scoped modules with invariant checks |
-
----
-
-## Honest benchmark (12 synthetic operational traps)
-
-Run `python3 -m founder_harness bench` to reproduce locally. The suite tests 12 real-world executive traps across pre-send sweeps, SHA tamper detection, spend caps, prompt injection quarantine, and metered API spillover:
-
-- **Founder Harness deterministic guards:** 12 / 12 caught (100%)
-- **Known limits (what it will not do):**
-  - It will not replace an enterprise SIEM or OS-level container sandbox for untrusted arbitrary shell execution.
-  - Pre-send sweeps depend on the adapters you connect; an unconnected channel cannot be checked (the engine reports unchecked sources explicitly rather than pretending they are clear).
-  - It is a solo, self-hosted operator harness on your own machine, not a hosted multiplayer SaaS workspace.
-
----
-
-## How it compares
-
-| Project | Core focus | How Founder Harness fits |
-|---|---|---|
-| **OpenClaw** | Multi-channel personal gateway | Plug Founder Harness in as the pre-send approval and rule layer |
-| **Hermes Agent** | Self-improving autonomous loops | Replace uncontrolled prompt self-editing with compiled `rules.yaml` |
-| **gstack** | Code review and PR guardrails | Same mechanical rigor applied to daily founder ops instead of PRs |
-| **GBrain** | Cited Markdown + Postgres memory | Connect directly via `adapters/gbrain_bridge.py` as your memory layer |
-| **OpenExecutive / FounderOS** | Virtual C-suite / Electron dashboard | Lightweight local CLI harness with real code-enforced send and spend floors |
-
-Looking for a hosted, zero-setup AI teammate for an entire company across Slack, Teams, and email instead of self-hosting a personal harness? Check out [Dash](https://dashpup.ai/).
-
----
-
-## Repository layout
-
-```
-founder-harness/
-├── founder_harness/     # Core Python kernel (compiler, SHA gate, context sweep, CLI router, skill resolver, demo)
-├── config/              # Starter rules.example.yaml constitution
-├── skills/              # 5 generic on-demand starter skills
-├── adapters/            # Interop specs and GBrain memory bridge
-├── templates/           # Clean AGENTS.md, SOUL.md, and USER.md starter templates
-├── docs/                # Architecture deep-dive and 6-stage pipeline spec
-├── scripts/             # Built-in zero-leak privacy and secret audit script
-└── tests/               # 100% standalone unit and benchmark test suite
-```
-
----
-
-## Contributing
-
-Good first contributions:
-
-1. **Add a starter rule:** propose a reusable operational rule with an explicit invariant and unit test in `config/rules.example.yaml`.
-2. **Add a connector adapter:** wire a new read-only context source (email, chat, CRM, calendar, or memory store) into `adapters/`.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-
-## License
-
-MIT License. Copyright (c) 2026 [Vinay Patankar](https://abstract-living.com/).
+**Affiliation disclosure:** I also co-founded [Dash](https://dashpup.ai/), a commercial hosted AI teammate for teams across Slack, Microsoft Teams, and email. Founder Harness is my independent MIT-licensed open-source project for solo self-hosted founder workflows. Founder Harness is not affiliated with Harness Inc.

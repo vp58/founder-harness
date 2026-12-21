@@ -1,4 +1,3 @@
-"""Founder Harness: open-source AI agent harness with code-enforced safety floors."""
+"""Founder Harness: open-source founder agent workflows and Python safety engine."""
 
-__version__ = "0.1.0"
-__all__ = ["__version__"]
+__version__ = "0.2.0"

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "founder-harness"
-version = "0.1.0"
-description = "The open-source AI harness built to run a company: compiled rules, SHA-pinned one-tap approvals, pre-send context sweeps, and zero silent metered API bills."
+version = "0.2.0"
+description = "Open-source founder agent workflow catalog (15 specs) with code-enforced SHA-256 approvals, pre-send context sweeps, rules compiler, and fail-closed CLI routing."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
