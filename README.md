@@ -18,6 +18,7 @@ This repository contains two clean, inspectable layers with zero third-party dep
    - `context_sweep.py`: multi-source pre-send checks catching already-replied threads, departed contacts, and prompt-injection patterns.
    - `router.py`: local CLI routing with a fail-closed consumption guard that strips metered API keys and halts at allowance caps.
    - `skill_resolver.py`: two-pass entity and action matching across `skills/` and `agents/`.
+   - `checkpoint.py`: hash-verified, read-only (`chmod 0444`) step checkpoints with input invalidation and hard retry caps.
    - `demo.py`: offline 60-second safety walkthrough and 12-trap operational failure benchmark (`bench`).
 2. **15 portable founder workflow specifications (`agents/`, plus 5 core safety skills in `skills/`):**
    - Anonymized `SKILL.md` playbooks extracted from the author's daily operating setup (394 custom skills, 177 local scheduled routines, and 238 compiled rules in private production).
@@ -42,9 +43,10 @@ python3 -m founder_harness fleet --demo
 # 3. Browse all 15 open-source founder workflow specs
 python3 -m founder_harness agents
 
-# 4. Run the 60-second safety walkthrough and 12-trap operational benchmark
+# 4. Run the 60-second safety walkthrough, 12-trap benchmark, and Level 6 checkpoint-freeze demo
 python3 -m founder_harness demo
 python3 -m founder_harness bench
+python3 -m founder_harness checkpoint --demo
 ```
 
 ---

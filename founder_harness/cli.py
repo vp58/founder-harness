@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from founder_harness import __version__
+from founder_harness.checkpoint import run_checkpoint_demo
 from founder_harness.demo import run_benchmark, run_demo
 from founder_harness.fleet import (
     default_agents_dir,
@@ -50,6 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("demo", help="Run the 60-second offline safety engine demo (zero credentials)")
     sub.add_parser("bench", help="Run the 12-trap operational failure benchmark")
 
+    p_cp = sub.add_parser("checkpoint", help="Run offline Level 6 artifact-freeze checkpoint demo")
+    p_cp.add_argument("--demo", action="store_true", help="Run offline freeze-on-retry walkthrough")
+
     p_compile = sub.add_parser("compile", help="Compile rules.yaml into CLAUDE.md, AGENTS.md, and task modules")
     p_compile.add_argument("--config", default="config/rules.example.yaml", help="Path to rules.yaml")
     p_compile.add_argument("--out", default=".harness-build", help="Output directory")
@@ -75,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "demo":
         return run_demo()
+
+    if args.cmd == "checkpoint":
+        return run_checkpoint_demo()
 
     if args.cmd == "bench":
         results = run_benchmark()
