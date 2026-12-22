@@ -1,8 +1,8 @@
 # Founder Harness
 
-### 15 Open-Source Founder Agent Workflows + Code-Enforced Safety Engine
+### 1 Founder. 15 Growth Workflows. Zero Extra Headcount.
 
-**Run a disciplined founder operating system across deals, growth, coaching, and operations with your existing local coding CLI (Claude Code, Codex, Gemini CLI, or local Ollama), backed by Python-enforced approval gates, pre-send context sweeps, and a fail-closed CLI router.**
+**Run overnight revenue, growth, coaching, and ops missions from your existing local coding CLI (Claude Code, Codex, Gemini CLI, or local Ollama). Python approval gates, pre-send context sweeps, and a fail-closed CLI router sit underneath so the work can move fast.**
 
 > Independent open-source project (MIT). Not affiliated with Harness Inc.
 
@@ -97,8 +97,8 @@ Founder Harness is designed to complement full agent runtimes rather than replac
 | Project | Primary Focus | How Founder Harness Fits |
 |---|---|---|
 | **[OpenClaw](https://github.com/openclaw/openclaw)** | Multi-channel personal assistant gateway and plugin ecosystem | Pair Founder Harness `ApprovalGate` + `ContextSweep` as an outbound safety layer and reuse the 15 founder workflow specs |
-| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Use `rules_compiler.py` (`rules.yaml` drift checks) and SHA-pinned approvals alongside autonomous execution |
-| **Founder Harness** | Founder-specific operating workflows + code-enforced outbound/spend guardrails | Lightweight Python safety toolkit and MIT workflow catalog with zero runtime lock-in |
+| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Reuse the 15 founder workflow specs and keep compiled `rules.yaml` drift checks beside autonomous execution |
+| **Founder Harness** | Founder Mode growth workflows for revenue, fame, coaching, and overnight ops | MIT workflow catalog plus a lightweight local Python engine with zero runtime lock-in |
 
 See [docs/architecture.md](docs/architecture.md) and [adapters/README.md](adapters/README.md) for architecture details and GBrain MCP bridging.
 
