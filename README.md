@@ -2,7 +2,7 @@
 
 ### 1 Founder. 15 Growth Workflows. Zero Extra Headcount.
 
-**Run overnight revenue, growth, coaching, and ops missions from your existing local coding CLI (Claude Code, Codex, Gemini CLI, or local Ollama). Python approval gates, pre-send context sweeps, and a fail-closed CLI router sit underneath so the work can move fast.**
+**Run overnight revenue, growth, coaching, and ops missions from Claude Code, Codex, Gemini CLI, or local Ollama. Safety gates sit underneath.**
 
 > Independent open-source project (MIT). Not affiliated with Harness Inc.
 
