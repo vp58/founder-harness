@@ -97,8 +97,8 @@ Founder Harness is designed to complement full agent runtimes rather than replac
 | Project | Primary Focus | How Founder Harness Fits |
 |---|---|---|
 | **[OpenClaw](https://github.com/openclaw/openclaw)** | Multi-channel personal assistant gateway and plugin ecosystem | Pair Founder Harness `ApprovalGate` + `ContextSweep` as an outbound safety layer and reuse the 15 founder workflow specs |
-| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Reuse the 15 founder workflow specs and keep compiled `rules.yaml` drift checks beside autonomous execution |
-| **Founder Harness** | Founder Mode growth workflows for revenue, fame, coaching, and overnight ops | MIT workflow catalog plus a lightweight local Python engine with zero runtime lock-in |
+| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Use `rules_compiler.py` (`rules.yaml` drift checks) and SHA-pinned approvals alongside autonomous execution |
+| **Founder Harness** | Founder-specific operating workflows + code-enforced outbound/spend guardrails | Lightweight Python safety toolkit and MIT workflow catalog with zero runtime lock-in |
 
 See [docs/architecture.md](docs/architecture.md) and [adapters/README.md](adapters/README.md) for architecture details and GBrain MCP bridging.
 
