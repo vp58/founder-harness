@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for taste-system-weekly.
+# Without a verifier, run-cron.sh marks weekly runs unverified and weekly-catchup
+# re-fires taste-system-weekly three extra times every Friday.
+# End asset: a clean completed run in taste-system-weekly.log at or after the most
+# recent Friday 9:00 AM ET slot.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+LOG = Path("__HARNESS_HOME__/x_System/Assistant/logs/taste-system-weekly.log")
+if not LOG.exists():
+    print("FAILED: taste-system-weekly log missing")
+    sys.exit(1)
+
+now = dt.datetime.now(ET)
+# Most recent Friday 09:00 ET at or before now (weekday 4 = Friday)
+days_since_fri = (now.weekday() - 4) % 7
+slot = (now - dt.timedelta(days=days_since_fri)).replace(hour=9, minute=0, second=0, microsecond=0)
+if slot > now:
+    slot -= dt.timedelta(days=7)
+
+text = LOG.read_text(encoding="utf-8", errors="ignore")
+matches = list(re.finditer(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [A-Z]{3,4}\] Starting taste-system-weekly$", text, re.M))
+for idx in range(len(matches) - 1, -1, -1):
+    m = matches[idx]
+    ts = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+    if ts < slot:
+        break
+    end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+    seg = text[m.start():end]
+    if "Worker exited via agent=direct" in seg and "FAILED taste-system-weekly" not in seg and ('"agreement"' in seg or '"baseline_due"' in seg):
+        print(f"OK: taste-system-weekly verified run at {ts.isoformat()}")
+        sys.exit(0)
+
+print(f"FAILED: no verified taste-system-weekly run since {slot.isoformat()}")
+sys.exit(1)
+PY

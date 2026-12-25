@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gamma": {
+      "type": "stdio",
+      "command": "__HARNESS_HOME__/x_System/Scripts/mcp-stdio-server.sh",
+      "args": ["gamma"]
+    }
+  }
+}

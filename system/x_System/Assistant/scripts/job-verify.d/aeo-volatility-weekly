@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for aeo-volatility-weekly. End asset: this week's
+# dated snapshot saved under aio-outreach/state/aeo_volatility AND the "AI visibility weekly"
+# report posted by the bot in its Discord thread since the Monday slot. Without this gate the
+# shadow-mode ledger never counted a run as done and weekly-catchup re-posted the report 3 times.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job aeo-volatility-weekly \
+  --discord 100000000001100512 --marker "AI visibility weekly" \
+  --file-glob "__HARNESS_HOME__/x_System/Assistant/aio-outreach/state/aeo_volatility/20*.json" "$@"

@@ -1,0 +1,3 @@
+name: "speaking-slots-daily"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/marketing/speaking-slots/SKILL.md end to end for the owner (target: owners of 20 to 500 employee businesses). Read prior learning state and the owner's channel replies first; run premise_gate.py on every suggestion. Post and stage Approve cards only in the owner's channel as a plain numbered deadline-ordered list of actions waiting on Owner (no coverage notes, search lists, or footnotes). Post nothing if nothing waits on them; never send, submit, pay, or accept;."
+calendar: {"Hour": 9, "Minute": 30}

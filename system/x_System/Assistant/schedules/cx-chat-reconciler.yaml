@@ -1,0 +1,3 @@
+name: "cx-chat-reconciler"
+prompt: "EXEC cd __HARNESS_HOME__ && /usr/bin/env python3 x_System/Assistant/conversations/scripts/queue/reconciler.py"
+interval: 300

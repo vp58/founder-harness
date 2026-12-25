@@ -9,7 +9,7 @@ python3 -m founder_harness agents
 python3 -m founder_harness fleet --demo
 ```
 
-> Note: These 15 files are workflow specifications, not an autonomous cloud daemon. The Python runtime in v0.2.0 enforces compiled rules, SHA-256 approvals, cross-channel context sweeps, and fail-closed CLI routing; wiring connectors and cron schedules for each workflow is documented in [adapters/README.md](../adapters/README.md).
+> Note: These 15 files are workflow specifications, not an autonomous cloud daemon. The Python runtime enforces compiled rules, SHA-256 approvals, cross-channel context sweeps, and fail-closed CLI routing; wiring connectors and cron schedules for each workflow is documented in [adapters/README.md](../adapters/README.md).
 
 ## Pack 1: Revenue & Pipeline (`find-revenue`)
 

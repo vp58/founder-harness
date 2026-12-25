@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for biz-explainer-weekly. End asset: the job's
+# "WEEKLY EXPLAINER" post (videos, thumbnail, QA result) in the explainer Discord thread since the Sunday slot.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job biz-explainer-weekly \
+  --discord 100000000003221297 --marker "WEEKLY EXPLAINER" "$@"

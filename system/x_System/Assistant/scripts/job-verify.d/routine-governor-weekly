@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for routine-governor-weekly.
+# Without a verifier, run-cron.sh marks weekly runs unverified and weekly-catchup
+# re-fires the governor every few hours. End asset: a clean read-only audit line
+# in routine-governor-weekly.log written at or after the most recent Sunday 7 PM ET slot.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+LOG = Path("__HARNESS_HOME__/x_System/Assistant/logs/routine-governor-weekly.log")
+if not LOG.exists():
+    print("FAILED: routine-governor-weekly log missing")
+    sys.exit(1)
+
+now = dt.datetime.now(ET)
+# Most recent Sunday 19:00 ET at or before now
+days_since_sun = (now.weekday() + 1) % 7
+slot = (now - dt.timedelta(days=days_since_sun)).replace(hour=19, minute=0, second=0, microsecond=0)
+if slot > now:
+    slot -= dt.timedelta(days=7)
+
+text = LOG.read_text(encoding="utf-8", errors="ignore")
+matches = list(re.finditer(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [A-Z]{3,4}\] Starting routine-governor-weekly$", text, re.M))
+for m in reversed(matches):
+    ts = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+    if ts >= slot:
+        segment = text[m.start():]
+        if "Vault Routine Governor (read-only):" in segment and "Worker exited via agent=direct" in segment:
+            print(f"OK: routine-governor-weekly verified run at {ts.isoformat()}")
+            sys.exit(0)
+
+print(f"FAILED: no verified routine-governor-weekly run since {slot.isoformat()}")
+sys.exit(1)
+PY

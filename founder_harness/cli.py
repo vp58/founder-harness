@@ -18,15 +18,82 @@ from founder_harness.fleet import (
 )
 from founder_harness.rules_compiler import load_rules_config, write_compiled
 from founder_harness.skill_resolver import resolve_skills
+from founder_harness.starter import run_doctor, run_fill, run_init, run_job, run_join, run_network, run_owner, run_packs, run_schedules, run_setup
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="founder-harness",
-        description="Open-source founder agent workflow catalog and Python safety engine.",
+        description="Install, update and schedule Founder Harness, plus its small Python safety tools.",
     )
     parser.add_argument("--version", action="version", version=f"founder-harness {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_init = sub.add_parser(
+        "init",
+        help="Install the full setup in a new or existing folder: ACE folders, agent files, rules, and all workflows",
+    )
+    p_init.add_argument("target", help="Folder to create or add to (existing files are never overwritten)")
+    p_init.add_argument("--owner", action="append", default=[], metavar="KEY=VALUE", help="A setting, such as time_zone=Europe/Berlin (skips the questions)")
+    p_init.add_argument("--pack", action="append", default=[], help="Also add an optional pack (see: harness packs)")
+
+    p_update = sub.add_parser("update", help="Bring in new and improved files; every file you edited stays yours")
+    p_update.add_argument("target", help="Folder created by init")
+
+    p_setup = sub.add_parser("setup", help="Add the Python packages the scripts use, inside your folder only")
+    p_setup.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_fill = sub.add_parser("fill", help="Put your own email, company, product and Discord id in place of the stand-ins")
+    p_fill.add_argument("name", nargs="?", default=None, help="work-email, personal-email, domain, company, product or discord-id")
+    p_fill.add_argument("value", nargs="?", default=None)
+    p_fill.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_owner = sub.add_parser("owner", help="Show or change your settings: name, sign-off, time zone, approval channel")
+    p_owner.add_argument("sets", nargs="*", metavar="KEY=VALUE")
+    p_owner.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_packs = sub.add_parser("packs", help="List the optional packs, or turn one on or off")
+    p_packs.add_argument("--enable", default=None)
+    p_packs.add_argument("--disable", default=None)
+    p_packs.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_doctor = sub.add_parser("doctor", help="Check an installed folder and say what to fix")
+    p_doctor.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_sched = sub.add_parser("schedules", help="List the recurring jobs that ship with the system (all off)")
+    p_sched.add_argument("--folder", default=".", help="Folder created by init")
+    p_sched.add_argument("--show", default=None, help="Print one schedule")
+    p_sched.add_argument("--enable", default=None, help="Turn one schedule on")
+    p_sched.add_argument("--disable", default=None, help="Turn one schedule off")
+    p_sched.add_argument("--run-now", default=None, metavar="JOB", help="Run one job once, here, and watch it. Changes no schedule")
+    p_sched.add_argument("--allow-commands", action="store_true", help="With --enable or --run-now: let this job run commands on this computer without asking")
+
+    p_sched.add_argument("--on", default=None, metavar="COMPUTER[,BACKUP]", help="In a network: which computer runs it, then any backups in order")
+
+    p_net = sub.add_parser("network", help="See and manage every computer that shares this folder: one, two or many, at home or in a cloud")
+    p_net.add_argument("action", nargs="?", default="status", choices=["status", "start", "sync", "review", "accept", "resolve", "add", "set", "remove"])
+    p_net.add_argument("value", nargs="?", default=None, help="start: the private git repository. add, set, remove: the computer")
+    p_net.add_argument("--name", default=None, help="start: what to call this computer")
+    p_net.add_argument("--label", default=None, metavar="A,B", help="What the computer is good for, such as always-on, render or browser")
+    p_net.add_argument("--address", default=None, metavar="USER@HOST", help="Only if agents may reach it over SSH")
+    p_net.add_argument("--read-only", action="store_true", help="add: a computer that may read the folder and never change it")
+    p_net.add_argument("--private", action="store_true", help="start: you checked yourself that nobody else can read the repository")
+    p_net.add_argument("--no-auto-sync", action="store_true", help="start: sync only when you ask")
+    p_net.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_join = sub.add_parser("join", help="Bring this computer into a network you started on another one")
+    p_join.add_argument("repository", help="The private git repository that holds your folder")
+    p_join.add_argument("target", help="New folder on this computer")
+    p_join.add_argument("--name", default=None, help="What to call this computer, such as server-1")
+    p_join.add_argument("--label", default="", metavar="A,B")
+    p_join.add_argument("--address", default="", metavar="USER@HOST")
+    p_join.add_argument("--read-only", action="store_true", help="This computer only reads the folder. Add it to the list first")
+    p_join.add_argument("--trust-network", action="store_true", help="Take in scripts and settings from the other computers without asking here")
+    p_join.add_argument("--no-auto-sync", action="store_true", help="Sync only when you ask")
+
+    p_job = sub.add_parser("run-job", help="Used by the schedules: run one job if this computer should run it now")
+    p_job.add_argument("name")
+    p_job.add_argument("--folder", default=".")
 
     p_fleet = sub.add_parser(
         "fleet",
@@ -65,6 +132,36 @@ def main(argv: list[str] | None = None) -> int:
     p_resolve.add_argument("--include-agents", action="store_true", help="Also search the agents/ catalog")
 
     args = parser.parse_args(argv)
+
+    if args.cmd in ("init", "update", "schedules", "doctor", "setup", "fill", "owner", "packs", "network", "join", "run-job"):
+        try:
+            if args.cmd == "doctor":
+                return run_doctor(Path(args.folder))
+            if args.cmd == "owner":
+                return run_owner(Path(args.folder), args.sets)
+            if args.cmd == "packs":
+                return run_packs(Path(args.folder), enable=args.enable, disable=args.disable)
+            if args.cmd == "fill":
+                return run_fill(Path(args.folder), args.name, args.value)
+            if args.cmd == "setup":
+                return run_setup(Path(args.folder))
+            if args.cmd == "schedules":
+                return run_schedules(Path(args.folder), show=args.show, enable=args.enable, disable=args.disable, commands=args.allow_commands, on=args.on, now=args.run_now)
+            if args.cmd == "network":
+                if args.action == "add" and not args.read_only:
+                    raise ValueError("a computer adds itself when it joins: python3 -m founder_harness join <repository> <folder> --name server-1. Use add only with --read-only")
+                return run_network(Path(args.folder), args.action, args.value, args.name, args.label, args.address, auto=not args.no_auto_sync, private=args.private)
+            if args.cmd == "join":
+                return run_join(args.repository, Path(args.target), name=args.name, labels=[x for x in args.label.split(",") if x], address=args.address,
+                                read_only=args.read_only, guard=not args.trust_network, auto=not args.no_auto_sync)
+            if args.cmd == "run-job":
+                return run_job(Path(args.folder), args.name)
+            if args.cmd == "init":
+                return run_init(Path(args.target), owner=args.owner, packs=args.pack)
+            return run_init(Path(args.target), update=True)
+        except (ValueError, OSError) as exc:
+            print(f"{args.cmd} stopped: {exc}", file=sys.stderr)
+            return 1
 
     if args.cmd == "fleet":
         if args.demo:

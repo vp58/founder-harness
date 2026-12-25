@@ -1,0 +1,3 @@
+name: "slack-healthcheck"
+command: ["__HARNESS_HOME__/x_System/Assistant/scripts/run-slack-healthcheck.sh"]
+calendar: {"Hour": 8, "Minute": 15}

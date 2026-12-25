@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# End-asset verifier for product-bd-pulse.
+# Exits 0 only when today's YourProduct BD pulse produced a real end asset:
+#   - [product-bd-pulse] entry in today's daily log, OR
+#   - active-agent-learning.jsonl updated today (ET), OR
+#   - verified exit-0 run in agent-runs.jsonl today after a real worker run (duration > 0).
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+
+/usr/bin/python3 - "${VAULT}" "${TODAY}" <<'PY'
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+vault = Path(sys.argv[1])
+today = sys.argv[2]
+et = ZoneInfo("America/New_York")
+
+daily = vault / f"x_System/Assistant/daily/{today}.md"
+if daily.exists() and "[product-bd-pulse]" in daily.read_text(errors="ignore"):
+    print(f"OK product-bd-pulse {today}: daily log entry present")
+    sys.exit(0)
+
+learning = vault / "x_System/Skills/comms/product-bd-pulse/state/active-agent-learning.jsonl"
+if learning.exists():
+    mday = dt.datetime.fromtimestamp(learning.stat().st_mtime, et).strftime("%Y-%m-%d")
+    if mday == today:
+        print(f"OK product-bd-pulse {today}: active-agent-learning.jsonl updated today")
+        sys.exit(0)
+
+runs_log = vault / "x_System/Assistant/logs/agent-runs.jsonl"
+if runs_log.exists():
+    for line in runs_log.read_text(errors="ignore").splitlines():
+        if '"product-bd-pulse"' not in line or f'"{today}"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        if d.get("job") == "product-bd-pulse" and d.get("occurrence_date") == today and d.get("exit_code") == 0 and (d.get("duration_ms") or 0) > 10000:
+            print(f"OK product-bd-pulse {today}: verified worker run completed")
+            sys.exit(0)
+
+print(f"FAIL product-bd-pulse {today}: no daily log entry, learning update, or completed worker run found")
+sys.exit(1)
+PY

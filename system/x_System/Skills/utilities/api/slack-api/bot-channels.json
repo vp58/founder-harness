@@ -1,0 +1,26 @@
+{
+  "_doc": "Per-bot Slack channel allowlist for slack_bot_post.py. Sends to any channel not listed for the named bot are hard-rejected before any API call. This is the only safety boundary on bot posting (no per-message approval gate); treat additions like deploy approvals. To add a channel: append to the bot's channels array with id, name, and purpose, and ensure the bot user has been invited to that channel in Slack.",
+  "bots": {
+    "product_bot": {
+      "display_name": "BotA-YourProduct",
+      "app_name": "BotA-YourProduct",
+      "owner": "owner",
+      "keychain_account": "slack-bot-a-token",
+      "channels": [
+        {
+          "id": "CHANNEL_ID",
+          "name": "marketing-demand-page",
+          "purpose": "Marketing department channel. First BotA-YourProduct test post. The channel also receives automated demand-page publishing notifications."
+        }
+      ]
+    },
+    "product_bot2": {
+      "display_name": "BotB-YourProduct",
+      "app_name": "AI-SDR",
+      "owner": "owner (shared with a colleague)",
+      "keychain_account": "slack-bot-b-token",
+      "note": "This Slack app is owned by a colleague and posts drafts on a cron. Coordinate with the owner before adding new channels here.",
+      "channels": []
+    }
+  }
+}

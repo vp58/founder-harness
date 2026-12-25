@@ -1,0 +1,3 @@
+name: "podcast-selfheal"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Assistant/scripts/podcast/podcast_selfheal.py"]
+interval: 10800

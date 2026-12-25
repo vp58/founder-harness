@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for seo-monthly-report.
+# End assets: (1) x_System/Assistant/seo/reports/report-yourco-<previous month>.md, non-trivial and
+# written today; (2) a bot post carrying "SEO monthly report" in the SEO Department
+# Discord thread (100000000008751378) posted today (ET). Exit non-zero if either is missing.
+exec /usr/bin/python3 - "$@" <<'PY'
+import datetime as dt, importlib.util, sys
+from pathlib import Path
+root = Path("__HARNESS_HOME__")
+spec = importlib.util.spec_from_file_location("cwe", root / "x_System/Assistant/scripts/check-weekly-end-asset.py")
+cwe = importlib.util.module_from_spec(spec); spec.loader.exec_module(cwe)
+now = dt.datetime.now().astimezone()
+start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+prev = (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+rep = root / f"x_System/Assistant/seo/reports/report-yourco-{prev}.md"
+try:
+    if not rep.exists():
+        raise RuntimeError(f"missing {rep.name}")
+    size = rep.stat().st_size
+    if size < 2000:
+        raise RuntimeError(f"{rep.name} is only {size} bytes")
+    if dt.datetime.fromtimestamp(rep.stat().st_mtime).astimezone() < start:
+        raise RuntimeError(f"{rep.name} was not written today")
+    post = cwe.check_discord("100000000008751378", "SEO monthly report", start, 50)
+except Exception as e:
+    print(f"FAILED: seo-monthly-report: {e}")
+    sys.exit(1)
+print(f"OK: seo-monthly-report: {rep.name} ({size} bytes); {post}")
+PY

@@ -1,0 +1,3 @@
+name: "weekly-system-health"
+prompt: "EXEC /bin/bash __HARNESS_HOME__/x_System/Assistant/scripts/weekly-system-health.sh"
+calendar: {"Hour": 5, "Minute": 0, "Weekday": 0}

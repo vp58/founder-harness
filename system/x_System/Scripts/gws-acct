@@ -1,0 +1,101 @@
+#!/bin/bash
+# The one way scripts call Google: name the account, then the operation.
+#
+#   gws-acct work     gmail users getProfile --params '{"userId":"me"}'
+#   gws-acct personal drive files list --params '{"pageSize":10}'
+#
+# gws-headless.py behind it holds the list of allowed operations. It never signs in, never prompts, and cannot send mail or sharing notices, or put a guest on an event.
+# `gws-work ...` and `gws-personal ...` are the same thing when you link those names to this file.
+
+set -euo pipefail
+
+WORK_DIR="$HOME/.config/gws-work"
+PERSONAL_DIR="$HOME/.config/gws-personal"
+
+self="$(/usr/bin/basename "$0")"
+case "$self" in
+  gws-work)     account="work" ;;
+  gws-personal) account="personal" ;;
+  *)
+    account="${1:-}"
+    shift || true
+    ;;
+esac
+
+usage() {
+  echo "usage: gws-acct <work|personal> <operation...>" >&2
+  echo "       gws-acct which|status <work|personal>" >&2
+  echo "       gws-work <operation...>      (same as: gws-acct work ...)" >&2
+  echo "       gws-personal <operation...>  (same as: gws-acct personal ...)" >&2
+}
+
+# Support `gws-acct which work` / `gws-acct status work` in either order.
+if [ "$account" = "which" ] || [ "$account" = "status" ]; then
+  verb="$account"
+  account="${1:-}"
+  shift || true
+else
+  verb=""
+fi
+
+# Also support account-first metadata/status forms, including named shims.
+if [[ -z "$verb" && ( "${1:-}" == "which" || "${1:-}" == "status" ) ]]; then
+  verb="$1"
+  shift
+fi
+
+case "$account" in
+  work)     CONFIG_DIR="$WORK_DIR" ;;
+  personal) CONFIG_DIR="$PERSONAL_DIR" ;;
+  ""|-h|--help|help)
+    usage
+    exit 2
+    ;;
+  *)
+    echo "gws-acct: unknown account '$account' (expected: work | personal)" >&2
+    usage
+    exit 2
+    ;;
+esac
+
+if [ "$verb" = "which" ]; then
+  [[ $# -eq 0 ]] || { usage; exit 2; }
+  # Where the downloaded client file goes. Nothing else is read from there.
+  echo "$CONFIG_DIR"
+  exit 0
+fi
+
+# Strip the ignored-but-tempting aliases so a stale one in the environment can
+# never make the caller think it selected an account.
+unset GWS_CONFIG_DIR GWS_CONFIG GWS_ACCOUNT GWS_PROFILE GOOGLE_WORKSPACE_CONFIG_DIR 2>/dev/null || true
+unset GOOGLE_WORKSPACE_CLI_CONFIG_DIR GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE 2>/dev/null || true
+# Do not clear an inherited access token: the guard must reject it explicitly.
+
+if [[ "$verb" == "status" || "${1:-}" == "auth" ]]; then
+  echo "gws-acct never signs in. To see whether an account works: x_System/Skills/utilities/gws-auth/scripts/preflight.sh --$account" >&2
+  exit 78
+fi
+
+if [ "$#" -eq 0 ]; then
+  usage
+  exit 2
+fi
+
+# Follow links back to this folder.
+script="${BASH_SOURCE[0]}"
+while [[ -L "$script" ]]; do
+  parent="$(cd -- "$(/usr/bin/dirname "$script")" && pwd)"
+  script="$(/usr/bin/readlink "$script")"
+  [[ "$script" == /* ]] || script="$parent/$script"
+done
+script_dir="$(cd -- "$(/usr/bin/dirname "$script")" && pwd)"
+guard="$script_dir/gws-headless.py"
+if [[ ! -f "$guard" ]]; then
+  echo "gws-acct: gws-headless.py is missing next to it, so nothing was called." >&2
+  exit 78
+fi
+# Isolated Python excludes this directory from imports; explicitly prepend the
+# guard's directory for its reviewed supplier dependency, not caller PYTHONPATH.
+exec /usr/bin/python3 -I -S -c \
+  'import runpy,sys; from pathlib import Path; p=Path(sys.argv[1]); sys.path.insert(0,str(p.parent)); sys.argv=sys.argv[1:]; runpy.run_path(str(p),run_name="__main__")' \
+  "$guard" --profile "$account" "$@"

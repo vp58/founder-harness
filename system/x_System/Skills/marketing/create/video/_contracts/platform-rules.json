@@ -1,0 +1,288 @@
+{
+  "_doc": "One source of truth for where a finished video can be posted. Read by scripts/platform_fit_qa.py. Human-readable twin with sources and policy notes: reference/platform-rules.md. Design videos to meet the requirements of every intended platform. Every number here was read from the linked official page on verified_at. If you use the posting relay identified by 'relay', its limit applies in addition to each platform's own limit.",
+  "verified_at": "2026-11-21",
+  "reverify_after_days": 90,
+  "relay": {
+    "name": "Blotato, Starter plan",
+    "max_file_mb": 400,
+    "auto_convert_max_s": 120,
+    "note": "Any file over 400 MB is refused on the Starter plan (1 GB on Creator and Agency). The relay only converts a video that is 120 seconds or shorter, so a longer video must already meet the target platform's rules.",
+    "source": "https://help.blotato.com/api/media",
+    "splits_long_video": false,
+    "story_note": "One video per Story post; a second media URL is ignored. Blotato never splits, trims or segments a long video. Source: https://help.blotato.com/social-accounts-and-platform-faqs/facebook/stories.md"
+  },
+  "export_preset": {
+    "container": "mp4",
+    "video_codec": "h264",
+    "profile": "High",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_profile": "LC",
+    "audio_rate_hz": 48000,
+    "max_fps": 60,
+    "target_video_kbps_1080p": 8000,
+    "faststart": true,
+    "closed_gop": true,
+    "note": "YouTube recommends 8 Mbps for 1080p at 24 to 30 frames a second. At 8 Mbps a video can run about 6 minutes 30 seconds inside the relay's 400 MB limit and about 4 minutes 50 seconds inside Instagram's 300 MB limit.",
+    "source": "https://support.google.com/youtube/answer/1722171"
+  },
+  "destinations": {
+    "linkedin": {
+      "label": "LinkedIn",
+      "aspects": [
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "task_aspect": "16:9",
+      "min_duration_s": 3,
+      "max_duration_s": 1800,
+      "max_file_mb": 500,
+      "containers": [
+        "mp4"
+      ],
+      "video_codecs": [
+        "h264"
+      ],
+      "max_fps": 60,
+      "source": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api"
+    },
+    "x": {
+      "label": "X",
+      "aspects": [
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "task_aspect": "16:9",
+      "min_duration_s": 0.5,
+      "max_duration_s": 1200,
+      "max_file_mb": 8192,
+      "relay_max_duration_s": 140,
+      "relay_max_file_mb": 512,
+      "relay_limit_status": "unconfirmed",
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264"
+      ],
+      "audio_codecs": [
+        "aac"
+      ],
+      "pix_fmts": [
+        "yuv420p"
+      ],
+      "max_fps": 60,
+      "note": "X's own documentation allows 20 minutes and 8 GB on a standard account (125 minutes and 16 GB on Premium). A standard account plays back at 720p. The relay's documentation still lists 140 seconds and 512 MB, and the weekly posting task skips X above 140 seconds. Which limit the relay enforces is not confirmed.",
+      "source": "https://docs.x.com/x-api/media/quickstart/best-practices"
+    },
+    "youtube": {
+      "label": "YouTube",
+      "aspects": [
+        "16:9"
+      ],
+      "task_aspect": "16:9",
+      "max_duration_s": 43200,
+      "unverified_account_max_duration_s": 900,
+      "max_file_mb": 262144,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264"
+      ],
+      "note": "A square or vertical video of 3 minutes or less is filed as a Short, so a 9:16 cut sent to YouTube becomes a Short. A Short longer than 1 minute with any copyright claim is blocked worldwide. Custom thumbnail: 16:9, at least 640 pixels wide, 2 MB limit from mobile.",
+      "source": "https://support.google.com/youtube/answer/71673"
+    },
+    "youtube_shorts": {
+      "label": "YouTube Shorts",
+      "aspects": [
+        "9:16",
+        "1:1"
+      ],
+      "task_aspect": null,
+      "max_duration_s": 180,
+      "max_file_mb": 262144,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264"
+      ],
+      "note": "Not in the weekly posting task today. Longer than 180 seconds is filed as a normal video, not a Short.",
+      "source": "https://support.google.com/youtube/answer/15424877"
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "aspects": [
+        "9:16"
+      ],
+      "task_aspect": "9:16",
+      "max_duration_s": 600,
+      "warn_duration_s": 180,
+      "warn_duration_note": "every TikTok account can post 3 minutes; only some accounts can post 5 or 10 minutes",
+      "max_file_mb": 4096,
+      "containers": [
+        "mp4",
+        "mov",
+        "webm"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc",
+        "vp8",
+        "vp9"
+      ],
+      "min_fps": 23,
+      "max_fps": 60,
+      "min_side_px": 360,
+      "max_side_px": 4096,
+      "source": "https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide"
+    },
+    "instagram_reel": {
+      "label": "Instagram Reel",
+      "aspects": [
+        "9:16"
+      ],
+      "task_aspect": "9:16",
+      "min_duration_s": 3,
+      "max_duration_s": 900,
+      "max_file_mb": 300,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc"
+      ],
+      "audio_codecs": [
+        "aac"
+      ],
+      "max_audio_rate_hz": 48000,
+      "pix_fmts": [
+        "yuv420p"
+      ],
+      "min_fps": 23,
+      "max_fps": 60,
+      "max_width_px": 1920,
+      "max_video_kbps": 25000,
+      "note": "Cover image: JPEG, 8 MB limit, 9:16.",
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media"
+    },
+    "instagram_story": {
+      "label": "Instagram Story",
+      "aspects": [
+        "9:16"
+      ],
+      "task_aspect": "9:16",
+      "min_duration_s": 3,
+      "max_duration_s": 60,
+      "max_file_mb": 100,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc"
+      ],
+      "audio_codecs": [
+        "aac"
+      ],
+      "max_audio_rate_hz": 48000,
+      "pix_fmts": [
+        "yuv420p"
+      ],
+      "min_fps": 23,
+      "max_fps": 60,
+      "max_width_px": 1920,
+      "max_video_kbps": 25000,
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "split_ok": true,
+      "split_part_max_s": 59.5,
+      "split_note": "Stories may span multiple videos. Neither the Instagram API nor the relay splits a long video (the app does this only for manual uploads). scripts/story_split.py cuts the master into parts of 60 seconds or less at keyframes, losslessly, and the poster publishes them in order."
+    },
+    "facebook_reel": {
+      "label": "Facebook Reel",
+      "aspects": [
+        "9:16"
+      ],
+      "task_aspect": "9:16",
+      "min_duration_s": 3,
+      "max_duration_s": 14400,
+      "warn_duration_s": 90,
+      "warn_duration_note": "Meta's Reels publishing page says 3 to 90 seconds; the relay's page says up to 4 hours",
+      "max_file_mb": 512,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc"
+      ],
+      "min_fps": 24,
+      "max_fps": 60,
+      "min_width_px": 540,
+      "min_height_px": 960,
+      "source": "https://developers.facebook.com/docs/video-api/guides/reels-publishing"
+    },
+    "facebook_story": {
+      "label": "Facebook Story",
+      "aspects": [
+        "9:16"
+      ],
+      "task_aspect": null,
+      "min_duration_s": 3,
+      "max_duration_s": 60,
+      "max_file_mb": 512,
+      "split_ok": true,
+      "split_part_max_s": 59.5,
+      "containers": [
+        "mp4",
+        "mov"
+      ],
+      "video_codecs": [
+        "h264",
+        "hevc"
+      ],
+      "min_fps": 24,
+      "max_fps": 60,
+      "note": "Not in the weekly posting task today. Through the relay, mediaType story, one video per post, 3 to 60 seconds.",
+      "source": "https://help.blotato.com/social-accounts-and-platform-faqs/facebook/stories.md"
+    }
+  },
+  "master_encode": {
+    "_doc": "Use a single render wherever possible. The one master every kit's finalize step writes is encoded here, so it already fits every platform's size and bitrate rules. No second social render. Read by scripts/platform_master_args.py.",
+    "video_codec": "libx264",
+    "preset": "medium",
+    "profile": "high",
+    "pix_fmt": "yuv420p",
+    "cap_video_kbps": 9000,
+    "floor_video_kbps": 3000,
+    "maxrate_ratio": 1.25,
+    "bufsize_ratio": 2.0,
+    "keyint_frames": 120,
+    "size_budget_mb": {
+      "9:16": 300,
+      "16:9": 400,
+      "default": 300
+    },
+    "size_budget_note": "9:16 masters fit Instagram Reels (300 MB). 16:9 masters fit the relay's 400 MB Starter limit, which is under LinkedIn's 500 MB. Keyframes every 2 seconds at 60 fps, so a Story split can always cut near a pause without re-encoding.",
+    "tested": "Encoding test on a 9:16 video (57.75 s): 229 MB at 31.7 Mbps became 63 MB at 9 Mbps, SSIM 0.978 against the old master, no visible difference in a side-by-side crop."
+  },
+  "no_story_api": {
+    "platforms": [
+      "LinkedIn",
+      "X",
+      "YouTube",
+      "TikTok"
+    ],
+    "note": "None of these has a Story format in its posting API, so splitting applies only to Instagram and Facebook Stories. Everywhere else a video that is too long is skipped, never cut."
+  }
+}

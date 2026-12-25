@@ -1,0 +1,3 @@
+name: "daily-content-driver"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/personal/daily-content-driver/SKILL.md ('Daily run (cron)') end to end. Read state/active-agent-learning.jsonl, _performance_guidance.json, and thread replies first; refuse recaps or skips. Rotate 5 writing systems, screen YourProduct competitors, pass voice/anti-slop checks, and issue ONE two-digit publish code. YourProduct may be named on every platform once publicly launched. Post only to the owner's channel starting with 'DAILY CONTENT DRIVER' and today's date; no publish without code, no spend. Update queue/job note, log [daily-content-driver], commit and push."
+calendar: {"Hour": 8, "Minute": 15}

@@ -1,0 +1,4 @@
+#!/bin/bash
+# Pre-run change gate for task-helper.
+# exit 0 = run the model, 10 = skip this hour, anything else = gate error (run-cron fails open).
+exec /usr/bin/python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/job_change_gate.py" --job task-helper "$@"

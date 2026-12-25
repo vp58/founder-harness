@@ -1,0 +1,129 @@
+{
+ "live": true,
+ "default": [
+  "comms",
+  "reporting",
+  "tasks",
+  "company",
+  "deals"
+ ],
+ "modules": {
+  "comms": {
+   "title": "Drafts, messages and people",
+   "file": "comms.md",
+   "triggers": [
+    "\\b(drafts?|e-?mails?|gmail|inbox|repl(y|ies|ied)|respond\\w*|messag\\w*|slack|teams|dms?|send|sent|outreach|follow.?ups?|nudges?|intros?|introduc\\w*|write (to|back)|tell (?!me\\b)\\w+|let (?!me\\b)\\w+ know|get(ting)? back to|got back to|hear back|forward\\w*|text (him|her|them|back|mom|dad|\\w+ back)|texted|whatsapp|shoot \\w+ (a|an)|(a|the) (note|line) to|reach(ed|ing)? out|ping\\w*|cards?|approv\\w*|recipients?|threads?|signatures?|lawyers?|counsel|attorneys?|vendors?|invoices?|receipts?|calendar|schedul\\w*|book(ing)?|meetings?|press|podcast|interview|guest|candidates?|hiring|recruit\\w*|hubspot|attio|crm|investors?|customers?|partners?|contacts?|thank (him|her|them|you)|say (yes|no)|declin\\w*|accept\\w*)\\b"
+   ],
+   "rules": [
+    "draft-version-history",
+    "relative-time",
+    "never-volunteer-sensitive-info",
+    "no-placeholders-in-drafts",
+    "one-gmail-draft-per-thread",
+    "quoted-card-never-approves",
+    "answer-every-ask",
+    "never-cut-content-to-fit-a-tool",
+    "approval-covers-one-action",
+    "own-work-before-handoff"
+   ],
+   "chars": 4217
+  },
+  "reporting": {
+   "title": "Reporting, research and verification",
+   "file": "reporting.md",
+   "triggers": [
+    "\\b(check (if|whether|that|on|in|it|the)|is (it|this|that) (working|live|done|running)|did (it|that|this|the \\w+) (run|work|go|post|send|land|ship)|verif\\w*|confirm\\w*|status|reports?|summar\\w*|briefs?|research\\w*|investigat\\w*|recap|screenshots?|errors?|blocked|blockers?|fail(ed|ing|ures?|s)?|broken|debug\\w*|cron|routines?|sweeps?|monitor\\w*|watchers?|trackers?|ticker|daily beat|audit\\w*|inspect\\w*|sources?|look (up|into)|find out|dig into|search\\w*|what (did|happened|changed)|recurring|proactive|copy.?paste|catch (me )?up|any updates?|update me|escalat\\w*|deep links?)\\b"
+   ],
+   "rules": [
+    "always-link-sources",
+    "validate-before-presenting",
+    "sent-means-handled",
+    "report-every-background-job",
+    "visible-errors-screenshot",
+    "blocking-errors-unblock-steps",
+    "fetch-full-shared-content",
+    "deep-retrieval",
+    "additive-feedback",
+    "explain-past-successes",
+    "screenshot-visible-change",
+    "name-specific-records-in-reports",
+    "reuse-existing-patterns",
+    "plain-english-explainers",
+    "automated-posts-carry-context",
+    "fix-every-instance",
+    "search-wider-before-declaring-something-missing",
+    "review-the-work-and-decide",
+    "label-undecided-strategy"
+   ],
+   "chars": 8843
+  },
+  "tasks": {
+   "title": "Tasks, briefs and triage",
+   "file": "tasks.md",
+   "triggers": [
+    "\\b(tasks?|todos?|to-dos?|briefs?|triage|open (items?|loops?)|follow.?ups?|rank\\w*|priorit\\w*|(mark\\w*|that'?s|it'?s|is|all) done|park\\w*|hand.?off|backlog|big rocks|pulse|proactive|take over|tak(e|ing) ownership|own this|run with (this|it)|(drive|see|push) (it|this|that)( task)? (to|through)|to completion|until (it'?s|it is|this is) done|check in every|every (\\d+ (minutes|mins|hours)|hour|day) until|minute cycle|remind\\w*|overdue|deadlines?|suspected|on my plate|what (should|do) i (do|work|need|have)|what'?s next|need to handle|anything (i|for me)|my (day|week|agenda)|agenda)\\b"
+   ],
+   "rules": [
+    "close-on-decide-handoff-park",
+    "one-master-task-list",
+    "verify-task-before-reporting",
+    "self-contained-decision-context",
+    "no-invented-tasks"
+   ],
+   "chars": 2624
+  },
+  "company": {
+   "title": "Company policies, claims and website",
+   "file": "company.md",
+   "triggers": [
+    "\\b(wordpress|wp|slack|integrations?|zapier|soc ?2|hipaa|phi|phipa|gdpr|patients?|health (?:information|records?|data)|privacy|breach\\w*|security|policy|policies|help cent(er|re)|customers?)\\b",
+    "\\b(company polic\\w*|our company|customer count|claims?|website|security polic\\w*)\\b"
+   ],
+   "rules": [
+    "ai-agent-security-guidelines",
+    "security-data-handling"
+   ],
+   "chars": 1782
+  },
+  "deals": {
+   "title": "Pricing, contracts and negotiation",
+   "file": "deals.md",
+   "triggers": [
+    "\\b(buyers?|ndas?|prices?|pricing|quot(e|es|ed)|negotiat\\w*|counter\\w*|offers?|(day|hourly|flat|their|the|our|a) rates?|rate card|fees?|charg(e|es|ed|ing)|what (do|does|would) (they|it|that) cost|how much|discounts?|deal|accept\\w*|proposals?|retainer|acquisitions?|contracts?|redlin\\w*|sign (the|this|that|a|an|it)|signed|pdfs?)\\b",
+    "\\$\\s?\\d"
+   ],
+   "rules": [
+    "scan-before-external-sharing"
+   ],
+   "chars": 1025
+  },
+  "tools": {
+   "title": "Tools, files, git and web access",
+   "file": "tools.md",
+   "triggers": [
+    "\\b(git|commit\\w*|repos?|github|pull request|browsers?|chrome|tabs?|playwright|urls?|https?://|deploy\\w*|cron|launchd|launchagents?|plist|recurring jobs?|mcp|config\\w*|settings\\.json|codex|cursor|claude code|claude -p|linear|jira|tickets?|bugs?|obsidian|binar(y|ies)|pdfs?|attachments?|cx|subscriptions?|quota|rate limit\\w*|integrations?|apis?|install\\w*|setup|set up|scripts?|hooks?|sync\\w*|rules\\.yaml|claude\\.md|agents\\.md|build\\.py|system rules?|rule (file|module)s?|tool config|teams|open (the|this|that|it) (url|link|page|note|file|in)|open in)\\b"
+   ],
+   "rules": [
+    "cloud-sync-completion",
+    "tool-error-not-policy",
+    "daily-log-format",
+    "human-pace-web-answer-first",
+    "stop-at-blocked-checks",
+    "use-official-integration-credentials",
+    "no-skill-from-directories"
+   ],
+   "chars": 3484
+  },
+  "calls": {
+   "title": "Calls, voice and recordings",
+   "file": "calls.md",
+   "triggers": [
+    "\\b(calls?|voice|zoom|meet|meetings?|sync|debrief|recordings?|transcripts?|conversations?|voice notes?|phone|spoke|talked|wispr|notetaker)\\b"
+   ],
+   "rules": [
+    "never-fabricate-a-call"
+   ],
+   "chars": 827
+  }
+ }
+}

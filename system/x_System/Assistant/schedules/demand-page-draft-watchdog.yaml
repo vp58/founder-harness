@@ -1,0 +1,3 @@
+name: "demand-page-draft-watchdog"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Skills/marketing/websites/yourcompany/demand-page-refresh/scripts/draft_watchdog.py", "--apply", "--grace-minutes", "45"]
+interval: 1200

@@ -1,0 +1,13 @@
+x_System/Attachments/*
+!x_System/Attachments/.gitkeep
+x_System/Screenshots/*
+!x_System/Screenshots/.gitkeep
+x_System/Assistant/logs/*
+!x_System/Assistant/logs/.gitkeep
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+.DS_Store
+x_System/Credentials/

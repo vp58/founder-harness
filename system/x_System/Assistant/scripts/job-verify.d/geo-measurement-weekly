@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for geo-measurement-weekly. End asset:
+# this week's dated snapshot under x_System/Assistant/seo/geo_measurement AND the "AI search
+# readiness" report posted by the bot in its Discord thread since the Monday slot.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job geo-measurement-weekly \
+  --discord 100000000000394325 --marker "AI search readiness" \
+  --file-glob "__HARNESS_HOME__/x_System/Assistant/seo/geo_measurement/20*.json" "$@"

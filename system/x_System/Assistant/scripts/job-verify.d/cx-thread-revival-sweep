@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for cx-thread-revival-sweep. Without it the run
+# cannot stamp success (contract verifier_missing), so weekly-catchup can repeat the sweep at
+# 3:20, 7:20 and 11:20 PM every Friday: four chances to nag per week. A finished run, with
+# posts or none, writes logs/thread-sweep-runs/<date>.json; that receipt is the end asset.
+exec /usr/bin/python3 - <<'PY'
+import json, datetime, pathlib, sys
+d = pathlib.Path("__HARNESS_HOME__/x_System/Assistant/logs/thread-sweep-runs")
+today = datetime.date.today()
+for back in range(0, 2):
+    f = d / f"{today - datetime.timedelta(days=back)}.json"
+    if f.is_file():
+        try:
+            r = json.loads(f.read_text())
+        except Exception as e:
+            print(f"receipt unreadable: {e}"); sys.exit(1)
+        if r.get("finished_at"):
+            print(f"receipt ok {f.name}"); sys.exit(0)
+print("no run receipt for today"); sys.exit(1)
+PY

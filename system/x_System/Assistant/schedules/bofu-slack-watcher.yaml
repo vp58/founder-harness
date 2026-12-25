@@ -1,0 +1,3 @@
+name: "bofu-slack-watcher"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/slack_announce_watcher.py"]
+interval: 1800

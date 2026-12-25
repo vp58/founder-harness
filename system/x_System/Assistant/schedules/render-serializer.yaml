@@ -1,0 +1,3 @@
+name: "render-serializer"
+prompt: "EXEC python3 __HARNESS_HOME__/x_System/Scripts/render_lock.py adopt"
+interval: 60

@@ -1,0 +1,102 @@
+{
+ "_doc": "Open list of go-to-market categories. The sweep adds a new category here when it meets one, and never drops an unknown activity. First match wins.",
+ "groups": [
+  "SEO and AIO",
+  "Paid traffic",
+  "Organic social",
+  "Partnerships: technology",
+  "Partnerships: consulting",
+  "PR and content",
+  "Outreach",
+  "Events and community",
+  "New or unclassified"
+ ],
+ "categories": [
+  {
+   "category": "Events and webinars",
+   "group": "Events and community",
+   "patterns": [
+    "webinar",
+    "conference",
+    "trade show"
+   ]
+  },
+  {
+   "category": "Directories and listings",
+   "group": "SEO and AIO",
+   "patterns": [
+    "directory",
+    "listing"
+   ]
+  },
+  {
+   "category": "Backlinks",
+   "group": "SEO and AIO",
+   "patterns": [
+    "backlink"
+   ]
+  },
+  {
+   "category": "Paid ads",
+   "group": "Paid traffic",
+   "patterns": [
+    "ad campaign",
+    "ad set"
+   ]
+  },
+  {
+   "category": "Organic social",
+   "group": "Organic social",
+   "patterns": [
+    "linkedin post",
+    "social post"
+   ]
+  },
+  {
+   "category": "Technology partners",
+   "group": "Partnerships: technology",
+   "patterns": [
+    "integration partner"
+   ]
+  },
+  {
+   "category": "Press and podcasts",
+   "group": "PR and content",
+   "patterns": [
+    "press release",
+    "podcast"
+   ]
+  },
+  {
+   "category": "Articles and videos",
+   "group": "PR and content",
+   "patterns": [
+    "blog post",
+    "video published"
+   ]
+  },
+  {
+   "category": "Email outreach",
+   "group": "Outreach",
+   "patterns": [
+    "cold email",
+    "outreach email"
+   ]
+  }
+ ],
+ "gtm_signals": [
+  "listing",
+  "submission",
+  "vendor",
+  "agency",
+  "campaign",
+  "backlink",
+  "partner",
+  "outreach",
+  "launch",
+  "sponsor",
+  "intro"
+ ],
+ "merges": {},
+ "row_overrides": {}
+}

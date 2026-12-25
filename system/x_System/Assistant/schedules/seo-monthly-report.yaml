@@ -1,0 +1,3 @@
+name: "seo-monthly-report"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/marketing/seo/report/SKILL.md for company.example (product slug yourproduct) for the prior calendar month. Read prior learning state and the owner's channel replies first. Save x_System/Assistant/seo/reports/report-yourproduct-YYYY-MM.md listing every failed source under 'Sources that failed' plus concrete next-month priorities/experiments. Post scannable summary titled 'SEO monthly report' with link to the owner's channel via send_message.py --job-output status; failures to #errors. Commit own paths with [seo-monthly-report]."
+calendar: {"Day": 3, "Hour": 9, "Minute": 0}

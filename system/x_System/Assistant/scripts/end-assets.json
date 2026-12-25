@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "_doc": "One entry per job: what its real output is, where it lands, and how end_asset_check.py reads it there. class: sender_no_tap | sender | publisher | reporter | data | watchdog | other. expect: per day|week, min outputs, days (all|weekdays|mon,wed), by_hour (ET hour after which today counts). checks: kind discord (channel_id, contains, author_bot), slack (channel_id, contains), gmail_sent (account work|personal, query, contains), blotato (key_slot, account_ids), git (contains = commit subject regex), http (url, contains), file (path glob, contains, min_bytes; weak, never counted as an end asset). noop_patterns: extra log regexes that mean the run did nothing; noop_ok true for jobs where doing nothing is normal. Design rule: each job names its real output and one daily check confirms it landed.",
+  "jobs": {
+    "aio-outreach-daily-send": {
+      "class": "sender_no_tap",
+      "what": "scheduled outreach emails from the configured work account",
+      "asset_label": "pitch emails with the Gmail SENT label",
+      "expect": {
+        "per": "day",
+        "min": 1,
+        "days": "all",
+        "by_hour": 18
+      },
+      "checks": [
+        {
+          "kind": "gmail_sent",
+          "account": "work",
+          "query": "subject:(\"for your\")",
+          "contains": "(YourProduct|YourCompany) for your"
+        }
+      ]
+    },
+    "auto-marketing-daily-slack": {
+      "class": "sender_no_tap",
+      "what": "weekday 9 AM Auto Marketing report in Slack #auto-marketing",
+      "asset_label": "daily reports in the configured marketing channel",
+      "expect": {
+        "per": "day",
+        "min": 1,
+        "days": "weekdays",
+        "by_hour": 11
+      },
+      "checks": [
+        {
+          "kind": "slack",
+          "channel_id": "C0EXPHH000",
+          "contains": "Auto Marketing daily"
+        }
+      ]
+    },
+    "example-social-daily": {
+      "class": "sender_no_tap",
+      "what": "daily sample social posts through Blotato",
+      "asset_label": "published example posts in Blotato",
+      "expect": {
+        "per": "day",
+        "min": 1,
+        "days": "all",
+        "by_hour": 20
+      },
+      "noop_patterns": [
+        "no example accounts connected"
+      ],
+      "checks": []
+    },
+    "marketing-websites-yourcompany-blog-refresh": {
+      "class": "sender_no_tap",
+      "what": "YourCompany blog refresh publishes, announced in Slack #marketing-blog-refresh",
+      "asset_label": "publish notices in #marketing-blog-refresh",
+      "expect": {
+        "per": "week",
+        "min": 1
+      },
+      "checks": [
+        {
+          "kind": "slack",
+          "channel_id": "C0EXANJ000",
+          "contains": "refresh"
+        }
+      ]
+    },
+    "marketing-websites-site-b-blog-refresh": {
+      "class": "sender_no_tap",
+      "what": "site-b blog refresh publishes, announced in the configured Slack channel",
+      "asset_label": "publish notices in the configured website channel",
+      "expect": {
+        "per": "week",
+        "min": 1
+      },
+      "checks": [
+        {
+          "kind": "slack",
+          "channel_id": "C0EXMRD000",
+          "contains": "."
+        }
+      ]
+    },
+    "marketing-websites-yourcompany-demand-page": {
+      "class": "sender_no_tap",
+      "what": "YourCompany demand pages published, announced in Slack #marketing-demand-page",
+      "asset_label": "publish notices in #marketing-demand-page",
+      "expect": {
+        "per": "week",
+        "min": 1
+      },
+      "checks": [
+        {
+          "kind": "slack",
+          "channel_id": "C0EXEXH000",
+          "contains": "."
+        }
+      ]
+    },
+    "marketing-websites-yourcompany-bofu-page": {
+      "class": "sender_no_tap",
+      "what": "YourCompany bottom-of-funnel pages published, announced in Slack #marketing-landing-pages",
+      "asset_label": "publish notices in #marketing-landing-pages",
+      "expect": {
+        "per": "week",
+        "min": 1
+      },
+      "checks": [
+        {
+          "kind": "slack",
+          "channel_id": "C0EXSVP000",
+          "contains": "."
+        }
+      ]
+    },
+    "end-asset-check-daily": {
+      "class": "watchdog",
+      "what": "this checker: daily end-asset report and alerts in the configured error channel on new misses",
+      "noop_ok": true,
+      "checks": [
+        {
+          "kind": "file",
+          "path": "Atlas/Reference/End Asset Check - Latest Report.md",
+          "contains": "End Asset Check"
+        }
+      ]
+    }
+  }
+}

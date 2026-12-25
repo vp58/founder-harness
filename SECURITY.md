@@ -2,7 +2,7 @@
 
 ## Scope
 
-Founder Harness is designed to put mechanical, code-enforced safety floors around local AI agents. Security bugs in the approval gate, SHA byte pinning, consumption guard, or rule compiler are treated as highest priority.
+Founder Harness adds checks in code around local AI agents. They catch mistakes. They are not a wall against a program that sets out to get round them, and [the README](README.md#what-to-expect) says what each one does not see. Security bugs in the approval gate, SHA byte pinning, consumption guard, or rule compiler are treated as highest priority.
 
 ## Reporting a Vulnerability
 

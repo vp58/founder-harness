@@ -1,0 +1,20 @@
+# Your settings. Every rule and script that needs a personal choice reads it from here.
+# Change them by asking your agent, or with: .harness/bin/harness owner
+# Empty means "not set": scripts then skip the check that needs it instead of guessing.
+name: ""
+sign_off: ""
+signature_title: ""
+time_zone: ""
+time_label: ""
+work_hours: ""
+work_email: ""
+personal_email: ""
+company: ""
+product: ""
+domain: ""
+approval: chat          # where messages to you go: chat, or discord with the discord-bridge pack
+approver_id: ""         # your own Discord user id
+discord_server: ""      # the id of your own Discord server; messages to you go nowhere else
+slack_user_id: ""       # your own Slack member id, so your own messages are not taken for a reply
+assistant: ""
+packs: []

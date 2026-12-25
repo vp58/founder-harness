@@ -1,0 +1,3 @@
+name: "cx-worker-spawner"
+command: ["/bin/bash", "-c", "tmux -L cx-workers has-session -t spawner 2>/dev/null || exec tmux -L cx-workers new-session -d -s spawner -c __HARNESS_HOME__ /opt/homebrew/bin/python3 __HARNESS_HOME__/x_System/Assistant/conversations/scripts/worker_spawner.py serve"]
+interval: 300

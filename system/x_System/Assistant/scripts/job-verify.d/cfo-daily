@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# End-asset verifier for cfo-daily. Passes only when today's run left real content:
+# today's snapshot with both core sources read, AND a [cfo-daily] entry in today's daily log.
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+/usr/bin/python3 - "${VAULT}" "${TODAY}" <<'PY'
+import json, re, sys
+from pathlib import Path
+vault, today = Path(sys.argv[1]), sys.argv[2]
+snap = vault / f"x_System/Assistant/logs/cfo-daily/snapshot-{today}.json"
+cov = json.loads(snap.read_text())["coverage"] if snap.exists() else {}
+bad = [c for c in ("invoices", "books") if cov.get(c) != "read"]
+daily = vault / f"x_System/Assistant/daily/{today}.md"
+logged = daily.exists() and re.search(r"^## \[cfo-daily\]", daily.read_text(errors="ignore"), re.M)
+if bad or not logged:
+    print(f"FAIL cfo-daily {today}: " + "; ".join(([f"not read: {', '.join(bad)}"] if bad else []) + ([] if logged else ["no daily log entry"])))
+    sys.exit(1)
+print(f"OK cfo-daily {today}: core sources read and run logged")
+PY

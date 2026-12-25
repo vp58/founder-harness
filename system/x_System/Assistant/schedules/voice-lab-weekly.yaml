@@ -1,0 +1,3 @@
+name: "voice-lab-weekly"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/marketing/voice-lab/SKILL.md end to end. Read prior learning state and the owner's channel replies first. Run blotato-api/scripts/post.py --list-posts --out x_System/Assistant/voice-lab/corpus/raw/blotato_posts.json (read-only), then voice_lab.py corpus, banlist, and weekly. Post to the owner's channel starting with 'VOICE LAB WEEKLY' plus date, edit rate, hit rate, and approve/reject rule proposals. Never edit voice files/rules yourself; no other outbound messages, publishing, or em dashes."
+calendar: {"Hour": 9, "Minute": 0, "Weekday": 1}

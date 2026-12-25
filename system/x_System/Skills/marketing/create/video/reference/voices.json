@@ -1,0 +1,52 @@
+{
+  "_comment": "Named ElevenLabs narrators for the video pipeline, read by videos/yourco-bakeoff-shared/tts.py. In a project's src/vo.json, \"voice\" may be one of these names (or a raw voice id), \"model\" is optional. Default narrator and model for NEW videos are set by default_voice and eleven_v4 (change them to match your brand). A vo.json with a raw voice id and no model keeps eleven_multilingual_v2 so previously cached takes still resolve. The pronunciation lexicon (pronunciations.json) applies to every voice and model.",
+  "default_voice": "person_ywb",
+  "default_model": "eleven_v4",
+  "models": {
+    "eleven_v4": "Default for new videos. Most emotive, follows audio tags and direction best. Supports with-timestamps.",
+    "eleven_v4_turbo": "Faster v4; use for drafts or long scripts when speed matters.",
+    "eleven_multilingual_v2": "Legacy default for older projects that do not specify a model."
+  },
+  "voices": {
+    "person_ywb": {
+      "id": "IKne3meq5aSn9XLyUdCD",
+      "character": "Australian male, deep, confident, energetic. Closest match to the 'g'day Melbourne' newsreader in the Eleven v4 launch video.",
+      "when": "Default narrator option for YourCompany: explainers, industry sets, ads, VSLs (replace with your preferred brand voice).",
+      "picked": ""
+    },
+    "person_egl": {
+      "id": "EXAVITQu4vr4xnSDxMaL",
+      "character": "American female, mature, reassuring, confident. Closest match to the healthcare call in the launch video.",
+      "when": "Trust-heavy topics: security and compliance (SOC 2, ISO, HIPAA), healthcare, finance; or when a female narrator is wanted.",
+      "picked": ""
+    },
+    "person_hhk": {
+      "id": "JBFqnCBsd6RMkjVDRZzb",
+      "character": "British male, warm, captivating storyteller. Closest match to the film director in the launch video.",
+      "when": "Story-led pieces: case studies, VSL story sections, founder-style narration.",
+      "picked": ""
+    },
+    "alice": {
+      "id": "Xb7hH8MSUJpSbSDYk0k2",
+      "character": "British female, clear, crisp educator.",
+      "when": "How-to tutorials, walkthroughs, or when a crisp educator style fits.",
+      "picked": ""
+    },
+    "matilda": {
+      "id": "XrExE9yKIg1WjnnlVkGX",
+      "character": "American female, knowledgeable, professional, upbeat.",
+      "when": "Legacy option. Use only to match existing videos that already use this voice.",
+      "picked": ""
+    }
+  },
+  "product_voice_candidates": {
+    "_comment": "Preferred YourProduct narrator candidates. NOT selectable by tts.py and NOT usable until licensed. Never clone or imitate.",
+    "licensed_talent_example": {
+      "source": "ElevenLabs Iconic Marketplace",
+      "status": "example candidate, pending license (no request submitted)",
+      "picked": "Example placeholder for a licensed voice candidate for YourProduct",
+      "license": "Per-project approval by talent or rights holder; fee, term, territory set in a separate agreement. Request needs Owner's explicit go.",
+      "note": "See Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md, Spoken Voice section."
+    }
+  }
+}

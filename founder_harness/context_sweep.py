@@ -114,6 +114,8 @@ def run_pre_send_sweep(
             checked.append(src.name)
             all_hits.extend(hits)
             for h in hits:
+                if detect_prompt_injection(h.summary):
+                    blockers.append(f"[{src.name}] Prompt injection pattern detected in what this source returned.")
                 if h.kind == "already_replied":
                     blockers.append(f"[{src.name}] Thread already handled: {h.summary}")
                 elif h.kind == "contact_departed":

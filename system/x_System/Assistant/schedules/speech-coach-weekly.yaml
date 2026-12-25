@@ -1,0 +1,3 @@
+name: "speech-coach-weekly"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/personal/speech-coach/SKILL.md end to end using coach-voice.md. Read state/progress.json, state/active-agent-learning.jsonl, LESSONS.md, and live replies in the owner's channel first, then run speech_signals.py analyze --days 14 --write-state. Post ONE concise, warm weekly coaching post () ONLY to the owner's channel via send_message.py starting with '-# Speech coach, Monday <Mon D>', plus update Speech Coach - Progress.md and today's daily log. Route failures to #errors <ERRORS_CHANNEL_ID>. No outbound sends, bookings, payments, or spend."
+calendar: {"Hour": 8, "Minute": 10, "Weekday": 1}

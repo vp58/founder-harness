@@ -1,0 +1,1536 @@
+{
+ "version": 1,
+ "updated": "2026-11-18",
+ "about": "Outside reference pool for taste calibration. References set the quality bar and yield direction signals (traits). They are never templates: no generation step may be given a reference image, URL or name to copy.",
+ "trait_dimensions": {
+  "palette": [
+   "light-neutral",
+   "dark",
+   "bold-color",
+   "warm-earth",
+   "mono-accent"
+  ],
+  "type": [
+   "grotesk",
+   "serif",
+   "mono",
+   "display"
+  ],
+  "density": [
+   "sparse",
+   "medium",
+   "dense"
+  ],
+  "imagery": [
+   "product-ui",
+   "photo",
+   "3d-motion",
+   "illustration",
+   "type-only"
+  ],
+  "mood": [
+   "precise",
+   "editorial",
+   "playful",
+   "cinematic",
+   "raw",
+   "warm"
+  ]
+ },
+ "references": [
+  {
+   "id": "ref-linear",
+   "url": "https://linear.app",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-linear.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-vercel",
+   "url": "https://vercel.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "mono-accent",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-vercel.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-stripe",
+   "url": "https://stripe.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "polished-gradient",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-stripe.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-raycast",
+   "url": "https://www.raycast.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-raycast.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-cursor",
+   "url": "https://cursor.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-cursor.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-anthropic",
+   "url": "https://www.anthropic.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "warm-editorial",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "warm"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-anthropic.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-openai",
+   "url": "https://openai.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "type-only",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-openai.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-elevenlabs",
+   "url": "https://elevenlabs.io",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-elevenlabs.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-notion",
+   "url": "https://www.notion.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-notion.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-figma",
+   "url": "https://www.figma.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-playful",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-figma.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-framer",
+   "url": "https://www.framer.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-framer.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-posthog",
+   "url": "https://posthog.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "retro-character",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-posthog.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-gumroad",
+   "url": "https://gumroad.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "neo-brutalist",
+   "traits": {
+    "palette": "bold-color",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "illustration",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-gumroad.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-mailchimp",
+   "url": "https://mailchimp.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "bold-color",
+    "type": "serif",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-mailchimp.jpg",
+   "reject_reason": "survey modal covers the page"
+  },
+  {
+   "id": "ref-duolingo",
+   "url": "https://www.duolingo.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-playful",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-duolingo.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-teenage",
+   "url": "https://teenage.engineering",
+   "medium": "web",
+   "pool": "external",
+   "family": "industrial-grid",
+   "traits": {
+    "palette": "dark",
+    "type": "mono",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-teenage.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-nothing",
+   "url": "https://nothing.tech",
+   "medium": "web",
+   "pool": "external",
+   "family": "industrial-grid",
+   "traits": {
+    "palette": "mono-accent",
+    "type": "mono",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "raw"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-nothing.jpg",
+   "reject_reason": "cookie wall"
+  },
+  {
+   "id": "ref-rivian",
+   "url": "https://rivian.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "cinematic"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-rivian.jpg",
+   "reject_reason": "privacy panel covers the page"
+  },
+  {
+   "id": "ref-polestar",
+   "url": "https://www.polestar.com/us/",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "precise"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-polestar.jpg",
+   "reject_reason": "cookie wall"
+  },
+  {
+   "id": "ref-visionpro",
+   "url": "https://www.apple.com/apple-vision-pro/",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-visionpro.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-aesop",
+   "url": "https://www.aesop.com/us/",
+   "medium": "web",
+   "pool": "external",
+   "family": "warm-editorial",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "warm"
+   },
+   "status": "rejected",
+   "http": 403,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-aesop.jpg",
+   "reject_reason": "HTTP 403 to headless browser"
+  },
+  {
+   "id": "ref-mercury",
+   "url": "https://mercury.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-mercury.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-ramp",
+   "url": "https://ramp.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-ramp.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-family",
+   "url": "https://family.co",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-playful",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-family.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-things",
+   "url": "https://culturedcode.com/things/",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "warm"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-things.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-ia",
+   "url": "https://ia.net",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-ia.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-pentagram",
+   "url": "https://www.pentagram.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "photo",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-pentagram.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-koto",
+   "url": "https://koto.studio",
+   "medium": "web",
+   "pool": "external",
+   "family": "immersive-3d",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-koto.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-collins",
+   "url": "https://www.wearecollins.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "type-only",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-collins.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-readymag",
+   "url": "https://readymag.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-type",
+   "traits": {
+    "palette": "bold-color",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "type-only",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-readymag.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-arena",
+   "url": "https://www.are.na",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "type-only",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-arena.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-lusion",
+   "url": "https://lusion.co",
+   "medium": "web",
+   "pool": "external",
+   "family": "immersive-3d",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-lusion.jpg",
+   "reject_reason": "caught on loading screen"
+  },
+  {
+   "id": "ref-activetheory",
+   "url": "https://activetheory.net",
+   "medium": "web",
+   "pool": "external",
+   "family": "immersive-3d",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-activetheory.jpg",
+   "reject_reason": "browser not supported screen"
+  },
+  {
+   "id": "ref-igloo",
+   "url": "https://www.igloo.inc",
+   "medium": "web",
+   "pool": "external",
+   "family": "immersive-3d",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "mono",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-igloo.jpg",
+   "reject_reason": "blank loading frame"
+  },
+  {
+   "id": "ref-mschf",
+   "url": "https://mschf.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "neo-brutalist",
+   "traits": {
+    "palette": "dark",
+    "type": "mono",
+    "density": "dense",
+    "imagery": "type-only",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-mschf.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-poolsuite",
+   "url": "https://poolsuite.net",
+   "medium": "web",
+   "pool": "external",
+   "family": "retro-character",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "display",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-poolsuite.jpg",
+   "reject_reason": "mostly blank frame"
+  },
+  {
+   "id": "ref-signals37",
+   "url": "https://37signals.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "type-only",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-signals37.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-pudding",
+   "url": "https://pudding.cool",
+   "medium": "web",
+   "pool": "external",
+   "family": "retro-character",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "dense",
+    "imagery": "illustration",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-pudding.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-rauno",
+   "url": "https://rauno.me",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-type",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "type-only",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-rauno.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-resend",
+   "url": "https://resend.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-resend.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-supabase",
+   "url": "https://supabase.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-supabase.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-tailscale",
+   "url": "https://tailscale.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "warm"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-tailscale.jpg",
+   "reject_reason": "dimmed behind privacy banner"
+  },
+  {
+   "id": "ref-monzo",
+   "url": "https://monzo.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-playful",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "photo",
+    "mood": "playful"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-monzo.jpg",
+   "reject_reason": "cookie modal"
+  },
+  {
+   "id": "ref-wise",
+   "url": "https://wise.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-type",
+   "traits": {
+    "palette": "bold-color",
+    "type": "display",
+    "density": "medium",
+    "imagery": "type-only",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-wise.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-headspace",
+   "url": "https://www.headspace.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "warm"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-headspace.jpg",
+   "reject_reason": "sale promo and cookie bar"
+  },
+  {
+   "id": "ref-oatly",
+   "url": "https://www.oatly.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "neo-brutalist",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "dense",
+    "imagery": "illustration",
+    "mood": "raw"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-oatly.jpg",
+   "reject_reason": "cookie wall"
+  },
+  {
+   "id": "ref-liquiddeath",
+   "url": "https://liquiddeath.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "neo-brutalist",
+   "traits": {
+    "palette": "dark",
+    "type": "display",
+    "density": "medium",
+    "imagery": "photo",
+    "mood": "raw"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-liquiddeath.jpg",
+   "reject_reason": "signup modal"
+  },
+  {
+   "id": "ref-bangolufsen",
+   "url": "https://www.bang-olufsen.com/en/us",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "warm"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-bangolufsen.jpg",
+   "reject_reason": "cookie wall"
+  },
+  {
+   "id": "ref-a24",
+   "url": "https://a24films.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "photo",
+    "mood": "editorial"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-a24.jpg",
+   "reject_reason": "cookie panel over the hero"
+  },
+  {
+   "id": "ref-nts",
+   "url": "https://www.nts.live",
+   "medium": "web",
+   "pool": "external",
+   "family": "industrial-grid",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "photo",
+    "mood": "raw"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-nts.jpg",
+   "reject_reason": "cookie modal"
+  },
+  {
+   "id": "ref-playdate",
+   "url": "https://play.date",
+   "medium": "web",
+   "pool": "external",
+   "family": "photo-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "medium",
+    "imagery": "photo",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-playdate.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-panic",
+   "url": "https://panic.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "retro-character",
+   "traits": {
+    "palette": "dark",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-panic.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-tldraw",
+   "url": "https://www.tldraw.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "playful"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-tldraw.jpg",
+   "reject_reason": "empty canvas app, no design to judge"
+  },
+  {
+   "id": "ref-obsidian",
+   "url": "https://obsidian.md",
+   "medium": "web",
+   "pool": "external",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-obsidian.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-attio",
+   "url": "https://attio.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-attio.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-clay",
+   "url": "https://www.clay.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "friendly-illustrated",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "medium",
+    "imagery": "illustration",
+    "mood": "playful"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-clay.jpg",
+   "reject_reason": "cookie banner over the hero"
+  },
+  {
+   "id": "ref-granola",
+   "url": "https://www.granola.ai",
+   "medium": "web",
+   "pool": "external",
+   "family": "warm-editorial",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "warm"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-granola.jpg",
+   "reject_reason": "cookie banner over the hero"
+  },
+  {
+   "id": "ref-daylight",
+   "url": "https://daylightcomputer.com",
+   "medium": "web",
+   "pool": "external",
+   "family": "warm-editorial",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "warm"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-daylight.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-basement",
+   "url": "https://basement.studio",
+   "medium": "web",
+   "pool": "external",
+   "family": "immersive-3d",
+   "traits": {
+    "palette": "dark",
+    "type": "mono",
+    "density": "medium",
+    "imagery": "3d-motion",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-basement.jpg",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ref-locomotive",
+   "url": "https://locomotive.ca/en",
+   "medium": "web",
+   "pool": "external",
+   "family": "bold-type",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "display",
+    "density": "sparse",
+    "imagery": "3d-motion",
+    "mood": "editorial"
+   },
+   "status": "rejected",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ref-locomotive.jpg",
+   "reject_reason": "caught mid loading effect"
+  },
+  {
+   "id": "own-yourcompany",
+   "url": "https://company.example",
+   "medium": "web",
+   "pool": "own",
+   "property": "YourCompany",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "http": 200,
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/own-yourcompany.jpg"
+  },
+  {
+   "id": "own-yourproduct",
+   "url": "https://product.example",
+   "medium": "web",
+   "pool": "own",
+   "property": "YourProduct",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "image": "x_System/Attachments/taste-references/own-yourproduct.jpg",
+   "captured": "2026-11-18"
+  },
+  {
+   "id": "own-site-b",
+   "url": "https://site-b.example",
+   "medium": "web",
+   "pool": "own",
+   "property": "site-b",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "image": "x_System/Attachments/taste-references/own-site-b.jpg",
+   "captured": "2026-11-18"
+  },
+  {
+   "id": "own-site-c",
+   "url": "https://site-c.example",
+   "medium": "web",
+   "pool": "own",
+   "property": "site-c",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "image": "x_System/Attachments/taste-references/own-site-c.jpg",
+   "captured": "2026-11-18"
+  },
+  {
+   "id": "film-rivian-r2",
+   "url": "https://www.youtube.com/watch?v=1YV3fZaOQWA",
+   "medium": "video",
+   "pool": "external",
+   "title": "Rivian, Say hello to R2",
+   "family": "photo-led",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-rivian-r2.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-linear-intro",
+   "url": "https://www.youtube.com/watch?v=9Q5BoiIFBiY",
+   "medium": "video",
+   "pool": "external",
+   "title": "Linear, Intro to Linear",
+   "family": "minimal-precision",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-linear-intro.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-notion-calendar",
+   "url": "https://www.youtube.com/watch?v=C4Q2ezioTUM",
+   "medium": "video",
+   "pool": "external",
+   "title": "Notion, Meet Notion Calendar",
+   "family": "polished-gradient",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "product-ui",
+    "mood": "warm"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-notion-calendar.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-claude-keep-thinking",
+   "url": "https://www.youtube.com/watch?v=FDNkDBNR7AM",
+   "medium": "video",
+   "pool": "external",
+   "title": "Anthropic, Keep thinking with Claude",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-claude-keep-thinking.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-nothing-phone3",
+   "url": "https://www.youtube.com/watch?v=MHGQRnvE9GQ",
+   "medium": "video",
+   "pool": "external",
+   "title": "Nothing, Phone (3) Come to Play",
+   "family": "industrial-grid",
+   "traits": {
+    "palette": "warm-earth",
+    "type": "mono",
+    "density": "medium",
+    "imagery": "photo",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-nothing-phone3.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-raycast-new",
+   "url": "https://www.youtube.com/watch?v=Mi173xGb0ZA",
+   "medium": "video",
+   "pool": "external",
+   "title": "Raycast, New Raycast",
+   "family": "dark-glow",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "product-ui",
+    "mood": "precise"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-raycast-new.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-cursor-3",
+   "url": "https://www.youtube.com/watch?v=UxbULt_hCdA",
+   "medium": "video",
+   "pool": "external",
+   "title": "Cursor, Introducing Cursor 3",
+   "family": "type-led",
+   "traits": {
+    "palette": "light-neutral",
+    "type": "mono",
+    "density": "dense",
+    "imagery": "product-ui",
+    "mood": "raw"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-cursor-3.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-arc-1",
+   "url": "https://www.youtube.com/watch?v=n5Vwrj1gEWs",
+   "medium": "video",
+   "pool": "external",
+   "title": "The Browser Company, Arc 1.0",
+   "family": "retro-character",
+   "traits": {
+    "palette": "mono-accent",
+    "type": "serif",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-arc-1.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-raycast-focus",
+   "url": "https://www.youtube.com/watch?v=ykaj0pS4A1A",
+   "medium": "video",
+   "pool": "external",
+   "title": "Raycast, Focus",
+   "family": "photo-led",
+   "traits": {
+    "palette": "dark",
+    "type": "grotesk",
+    "density": "sparse",
+    "imagery": "photo",
+    "mood": "cinematic"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-raycast-focus.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-notion-calendar-close",
+   "url": "https://www.youtube.com/watch?v=C4Q2ezioTUM",
+   "medium": "video",
+   "pool": "external",
+   "title": "Notion, Meet Notion Calendar (close up)",
+   "family": "bold-playful",
+   "traits": {
+    "palette": "bold-color",
+    "type": "grotesk",
+    "density": "dense",
+    "imagery": "product-ui",
+    "mood": "playful"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-notion-calendar-close.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "film-claude-keep-thinking-studio",
+   "url": "https://www.youtube.com/watch?v=FDNkDBNR7AM",
+   "medium": "video",
+   "pool": "external",
+   "title": "Anthropic, Keep thinking with Claude (studio)",
+   "family": "warm-editorial",
+   "traits": {
+    "palette": "dark",
+    "type": "serif",
+    "density": "medium",
+    "imagery": "photo",
+    "mood": "editorial"
+   },
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/film-claude-keep-thinking-studio.jpg",
+   "source": "one frame from the film on the maker's official channel",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ownv-sample-1",
+   "url": "https://pages.example/your-page/",
+   "medium": "video",
+   "pool": "own",
+   "property": "YourCompany",
+   "title": "Skill Test - t-guizang - DEMO-EXPLAINER",
+   "technique": "video:t-guizang",
+   "video_lab_id": "GOOGLE_FILE_ID",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ownv-sample-1.jpg",
+   "source": "Internal 16:9 video sample for relative comparison only.",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ownv-sample-2",
+   "url": "https://pages.example/your-page/",
+   "medium": "video",
+   "pool": "own",
+   "property": "site-b",
+   "title": "Business Explainer Sample, Photo Collage (16:9)",
+   "technique": "video:biz-explainer-photo-collage",
+   "video_lab_id": "GOOGLE_FILE_ID",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ownv-sample-2.jpg",
+   "source": "Internal 16:9 video sample for relative comparison only.",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ownv-sample-3",
+   "url": "https://pages.example/your-page/",
+   "medium": "video",
+   "pool": "own",
+   "property": "YourCompany",
+   "title": "Skill Test - t-opus-oneshot - DEMO-EXPLAINER",
+   "technique": "video:t-opus-oneshot",
+   "video_lab_id": "GOOGLE_FILE_ID",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ownv-sample-3.jpg",
+   "source": "Internal 16:9 video sample for relative comparison only.",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ownv-sample-4",
+   "url": "https://pages.example/your-page/",
+   "medium": "video",
+   "pool": "own",
+   "property": "YourCompany",
+   "title": "Skill Test - exp-every-launch - DEMO-EXPLAINER",
+   "technique": "video:exp-every-launch",
+   "video_lab_id": "GOOGLE_FILE_ID",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ownv-sample-4.jpg",
+   "source": "Internal 16:9 video sample for relative comparison only.",
+   "reviewed": "2026-11-18, agent looked at the still"
+  },
+  {
+   "id": "ownv-sample-5",
+   "url": "https://pages.example/your-page/",
+   "medium": "video",
+   "pool": "own",
+   "property": "YourCompany",
+   "title": "YourCompany Logo Opener 8: Zoom Through - 16x9",
+   "technique": "video:remotion-product-pipeline",
+   "video_lab_id": "GOOGLE_FILE_ID",
+   "family": "own",
+   "traits": {},
+   "status": "approved",
+   "captured": "2026-11-18",
+   "image": "x_System/Attachments/taste-references/ownv-example.jpg",
+   "source": "Internal 16:9 video sample for relative comparison only.",
+   "reviewed": "2026-11-18, agent looked at the still"
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+name: "education-video-weekly"
+prompt: "Run the weekly AI education video agent now. Follow __HARNESS_HOME__/x_System/Skills/automations/education-video-weekly/SKILL.md end to end, inside this single headless turn. Hard limits: never publish or post anything public and never post outside the series thread; drafts only, public posts only as Approve cards. No paid generation without Owner's OK. No em dashes. Never trigger a login, Keychain or Touch ID prompt. Post the weekly draft report to the owner's channel (owner.yaml `approval`; this chat by default) __THREAD_ID__ with x_System/Scripts/notify.py, first line starting WEEKLY EDUCATION VIDEO. Commit with [education-video-weekly] and push."
+calendar: {"Hour": 9, "Minute": 0, "Weekday": 1}

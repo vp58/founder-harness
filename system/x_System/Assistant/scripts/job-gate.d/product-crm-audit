@@ -1,0 +1,5 @@
+#!/bin/bash
+# Weekdays only, never on US public holidays. exit 10 = skip today.
+# JOB_GATE_BYPASS=1 runs anyway when the owner asks for an off-day run.
+if [[ "$1" == record || "${JOB_GATE_BYPASS:-}" == 1 ]]; then exit 0; fi
+exec /usr/bin/python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/us_business_day.py" check

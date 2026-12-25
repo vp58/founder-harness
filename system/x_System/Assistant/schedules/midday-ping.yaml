@@ -1,0 +1,3 @@
+name: "midday-ping"
+prompt: "Read x_System/Skills/thinking/proactive-skill-design/SKILL.md, then do the scheduled run of x_System/Skills/personal/midday-ping/SKILL.md. Read x_System/Assistant/owner.yaml and x_System/Assistant/USER.md first and use only the accounts, tools and goals this owner has. Check every fact at its source today. Do the work you can, then report once to the owner with python3 x_System/Scripts/notify.py, or stay quiet when nothing needs them. Never send, book, pay, publish or change anything outside this folder. One exception: where the skill asks for it and the owner allowed drafts, save an unsent draft in their own mail. Otherwise the text goes in the note."
+calendar: {"Hour": 13, "Minute": 0}

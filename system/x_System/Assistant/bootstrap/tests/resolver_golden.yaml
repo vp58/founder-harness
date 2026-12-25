@@ -1,0 +1,220 @@
+# Golden set for resolver.py --test. Each case: prompt, expect (must all be in the result),
+# optional first (must be the first skill), forbid (must not appear), entities (types detected).
+# Entity skills must resolve when the subject
+# comes up, whatever the task verb is.
+cases:
+# --- person named inside a non-research task
+- prompt: Send PersonA the Recap PersonB Promised
+  expect: [comms/person-research, utilities/recap]
+  first: comms/person-research
+  entities: [person]
+- prompt: "Send PersonA the recap PersonB promised. First check whether Sample Agency (listed in the CRM) is already a paid account."
+  expect: [comms/person-research, comms/company-research, yourcompany/customer-research]
+  entities: [person, company, customer]
+- prompt: Draft a follow-up email to PersonC about pricing
+  expect: [comms/person-research, comms/email, comms/followup-driver]
+  first: comms/person-research
+- prompt: Reply to PersonD on Slack
+  expect: [comms/person-research, comms/slack]
+- prompt: Write a thank-you note to Jane Doe after the demo
+  expect: [comms/person-research, utilities/call-recordings]
+  entities: [person, meeting]
+- prompt: Nudge John Doe about the invoice he owes
+  expect: [comms/person-research, utilities/api/quickbooks-api]
+  entities: [person, invoice]
+- prompt: Ping PersonE about the partner request
+  expect: [comms/person-research]
+- prompt: Prep a recap for PersonF
+  expect: [comms/person-research, utilities/recap]
+- prompt: Schedule a call with PersonG next week
+  expect: [comms/person-research, comms/calendar-management]
+  entities: [person, meeting]
+- prompt: Tell PersonH to send the deck to the prospect
+  expect: [comms/person-research]
+- prompt: email from person@example.com asking about our SOC 2 report
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: PersonI from 1st Sample Energy has not confirmed the demo
+  expect: [comms/person-research, comms/company-research, utilities/call-recordings]
+  entities: [person, company, meeting]
+# --- classic lookup phrasing (must keep working)
+- prompt: who is PersonA
+  expect: [comms/person-research]
+  first: comms/person-research
+- prompt: look up this person for me
+  expect: [comms/person-research]
+- prompt: background on the new contact from the conference
+  expect: [comms/person-research]
+- prompt: what do we know about PersonC
+  expect: [comms/person-research]
+- prompt: find their email address
+  expect: [comms/person-research]
+- prompt: research this company
+  expect: [comms/company-research]
+  first: comms/company-research
+- prompt: What does Acme Robotics Inc do?
+  expect: [comms/company-research]
+  entities: [company]
+- prompt: due diligence on Northwind Capital
+  expect: [comms/company-research]
+  entities: [company]
+- prompt: tell me about CompanyA
+  expect: [comms/company-research]
+- prompt: check out stripe.com for me
+  expect: [comms/company-research]
+  entities: [company]
+# --- companies inside action tasks
+- prompt: Write the Acme proposal due today
+  expect: [utilities/api/proposal-tool]
+  entities: [deal]
+- prompt: Chase CompanyB for the overdue balance
+  expect: [comms/company-research]
+- prompt: Prepare for the Northstar Insurance call on Monday
+  expect: [comms/company-research, comms/meeting-prep]
+  entities: [company, meeting]
+- prompt: Is Sample Agency a paying customer?
+  expect: [yourcompany/customer-research, comms/company-research]
+  first: yourcompany/customer-research
+  entities: [customer, company]
+- prompt: check the customer health for this account
+  expect: [yourcompany/customer-research]
+- prompt: what is the MRR for this customer
+  expect: [yourcompany/customer-research]
+- prompt: renewal research on our biggest client
+  expect: [yourcompany/customer-research]
+# --- vendors, contracts, invoices, deals, investors
+- prompt: Should we renew our Acme vendor subscription?
+  expect: [comms/company-research]
+  entities: [vendor]
+- prompt: sign the NDA from the partner
+  expect: [utilities/sign-documents]
+  first: utilities/sign-documents
+  entities: [contract]
+- prompt: put my signature on this SOW
+  expect: [utilities/sign-documents]
+- prompt: review the MSA redlines and counteroffer
+  expect: [utilities/sign-documents, comms/negotiation]
+  entities: [contract]
+- prompt: pay the invoice from the designer
+  expect: [utilities/api/quickbooks-api]
+  entities: [invoice]
+- prompt: move the deal to closed won in the pipeline
+  expect: [comms/pipeline-review]
+  entities: [deal]
+- prompt: write the monthly investor update
+  expect: [comms/investor-update]
+- prompt: Handle the Northwind capital call notice
+  expect: [comms/investor-update, comms/company-research]
+  entities: [investor]
+# --- meetings
+- prompt: what did we discuss on the call yesterday
+  expect: [utilities/call-recordings]
+  first: utilities/call-recordings
+  entities: [meeting]
+- prompt: prep me for my meeting with PersonF tomorrow
+  expect: [comms/person-research, comms/meeting-prep]
+  entities: [person, meeting]
+- prompt: did we send follow ups for yesterday's meetings
+  expect: [comms/meeting-followup]
+- prompt: pull the transcript of the Zoom debrief
+  expect: [utilities/call-recordings]
+# --- action skills with no entity (must not invent people)
+- prompt: write a blog post about workflow automation
+  expect: [marketing/create/blog]
+  forbid: [comms/person-research]
+- prompt: run an SEO audit on the site
+  expect: [marketing/seo/audit]
+  forbid: [comms/person-research]
+- prompt: generate a youtube thumbnail
+  expect: [marketing/channels/youtube/thumbnails/product]
+  forbid: [comms/person-research]
+- prompt: summarize what happened today
+  expect: [utilities/recap]
+  forbid: [comms/person-research]
+- prompt: process my tasks
+  expect: [task-management/task-processing]
+  forbid: [comms/person-research]
+- prompt: triage my email inbox
+  expect: [triage/email]
+  forbid: [comms/person-research]
+- prompt: transcribe this voice note
+  expect: [utilities/transcribe]
+  forbid: [comms/person-research]
+- prompt: deploy the worker to cloudflare
+  expect: [utilities/cloudflare]
+  forbid: [comms/person-research]
+- prompt: create a pitch deck
+  expect: [marketing/create/pitch-deck]
+  forbid: [comms/person-research]
+- prompt: file a Jira ticket for the bug
+  expect: [utilities/api/linear-api]
+  forbid: [comms/person-research]
+- prompt: Make A Video For The Launch On Monday
+  expect: [marketing/create/video]
+  forbid: [comms/person-research]
+- prompt: Review The Weekly Performance Report
+  forbid: [comms/person-research]
+- prompt: my login wall blocks the browser
+  expect: [utilities/browser-access]
+  forbid: [comms/person-research]
+# --- stemming and plural forms
+- prompt: researching a few contacts from the event
+  expect: [comms/person-research]
+- prompt: send recaps for the calls
+  expect: [utilities/recap, utilities/call-recordings]
+- prompt: look up these companies
+  expect: [comms/company-research]
+# --- duplicate name resolves to the canonical skill
+- prompt: person research on PersonD
+  expect: [comms/person-research]
+  forbid: [second-brain/person-research]
+  first: comms/person-research
+- prompt: dossier on the new candidate
+  expect: [comms/person-research]
+  entities: [person]
+- prompt: who am I meeting today
+  expect: [comms/person-research]
+  entities: [meeting]
+- prompt: Call Northstar Insurance about the Sample Agency account
+  expect: [comms/company-research]
+  entities: [company, meeting]
+- prompt: Send Sample Agency the onboarding checklist
+  expect: [comms/company-research]
+  entities: [company]
+# --- ambiguous proper nouns run BOTH research types
+- prompt: Call Northwind about the renewal
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Follow up with Northwind
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Ping Contoso about the intro
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Draft a reply to Harlow
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Send Meridian the proposal
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Check in with Atlas Ridge on the pilot
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+- prompt: Who is Quill
+  expect: [comms/person-research, comms/company-research]
+  entities: [person, company]
+# --- confident signals still route to one type
+- prompt: Send PersonA the Recap
+  expect: [comms/person-research]
+  forbid: [comms/company-research]
+- prompt: Send Sample Agency the onboarding checklist today
+  expect: [comms/company-research]
+  forbid: [comms/person-research]
+# --- default copy method
+- prompt: rewrite the headline on the YourProduct pricing page
+  expect: [marketing/create/copy/value-equation]
+- prompt: write a cold outreach email to a property manager
+  expect: [marketing/create/copy/value-equation, comms/email]
+- prompt: reply to PersonJ in Slack about the deploy
+  expect: [comms/slack]
+  forbid: [marketing/create/copy/value-equation]

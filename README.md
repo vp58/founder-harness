@@ -1,130 +1,163 @@
 # Founder Harness
 
-### 1 Founder. 15 Growth Workflows. Zero Extra Headcount.
+### 1 Founder. <!-- skills -->300<!-- /skills --> Skills. Zero Extra Headcount.
 
-**Run overnight revenue, growth, coaching, and ops missions from Claude Code, Codex, Gemini CLI, or local Ollama. Safety gates sit underneath.**
+**Run revenue, growth, coaching and ops work from Claude Code, Codex or Gemini CLI, and overnight with Claude Code. Claude Code and Codex get safety hooks; Gemini CLI does not.**
+
+This is the whole system one founder uses to run several companies with AI. Take it and run yours. Growth, sales, content, ads, inbox, meetings, tasks and coaching, handled by agents that share one memory and one set of rules. The aim is every folder, agent file, skill, workflow and schedule we use, with the private parts removed.
+
+<!-- counts -->**In this release: 297 skills, 217 operating rules, 79 schedules and 1551 files in all.** 24 more files are still going through the privacy check and arrive with updates. [Full list, and what is left out and why](COVERAGE.md).<!-- /counts -->
 
 > Independent open-source project (MIT). Not affiliated with Harness Inc.
 
----
+## Install
 
-## What ships in v0.2.0 (honest scope)
-
-This repository contains two clean, inspectable layers with zero third-party dependencies:
-
-1. **Runnable Python safety engine (`founder_harness/`):**
-   - `rules_compiler.py`: compiles one `rules.yaml` into `CLAUDE.md`, `AGENTS.md`, and drift-checked task modules.
-   - `approval_gate.py`: SHA-256 payload-pinned human approval cards with post-approval tamper detection and replay blocking.
-   - `context_sweep.py`: multi-source pre-send checks catching already-replied threads, departed contacts, and prompt-injection patterns.
-   - `router.py`: local CLI routing with a fail-closed consumption guard that strips metered API keys and halts at allowance caps.
-   - `skill_resolver.py`: two-pass entity and action matching across `skills/` and `agents/`.
-   - `checkpoint.py`: hash-verified, read-only (`chmod 0444`) step checkpoints with input invalidation and hard retry caps.
-   - `demo.py`: offline 60-second safety walkthrough and 12-trap operational failure benchmark (`bench`).
-2. **15 portable founder workflow specifications (`agents/`, plus 5 core safety skills in `skills/`):**
-   - Anonymized `SKILL.md` playbooks extracted from the author's daily operating setup (394 custom skills, 177 local scheduled routines, and 238 compiled rules in private production).
-   - **Important:** v0.2.0 does not ship a hosted daemon or live connector runtime for the 15 workflows yet. Pair them with Claude Code, Codex, Gemini CLI, or Ollama using the Python safety modules and [adapters/README.md](adapters/README.md).
-
----
-
-## Try it offline in 30 seconds (zero API keys required)
-
-Requires Python 3.10+. Zero third-party packages required.
+You need Python 3.10+ and Claude Code, Codex or Gemini CLI. It runs on macOS and Linux, on one computer or many. Schedules use launchd on a Mac and cron on Linux. Keys are kept in the Mac Keychain, or on Linux in the desktop's key store (`secret-tool`) or in `pass`. With none of these, work that needs a key stops and says so. The package's own scripts never store your keys in a plain file, and agents are told not to.
 
 ```bash
 git clone https://github.com/vp58/founder-harness.git
 cd founder-harness
-
-# 1. Inspect local workspace status (honest non-demo view)
-python3 -m founder_harness fleet
-
-# 2. Run the offline synthetic overnight simulation (exercises real ApprovalGate, ContextSweep, and Router code)
-python3 -m founder_harness fleet --demo
-
-# 3. Browse all 15 open-source founder workflow specs
-python3 -m founder_harness agents
-
-# 4. Run the 60-second safety walkthrough, 12-trap benchmark, and Level 6 checkpoint-freeze demo
-python3 -m founder_harness demo
-python3 -m founder_harness bench
-python3 -m founder_harness checkpoint --demo
+python3 -m founder_harness init ~/my-company
+cd ~/my-company
+.harness/bin/harness setup
+claude
 ```
 
----
+Keep the `founder-harness` folder you cloned: your jobs, sync and updates run from it. If you move it, run `python3 -m founder_harness update ~/my-company` once from its new place.
 
-## Agent Workflow Catalog (`agents/`, 15 Open-Source Specs)
+`init` asks a few questions first: your name, company, work email, time zone, how you label times, how you close an email and your title line. They go in one settings file, `x_System/Assistant/owner.yaml`, and every rule and script uses them instead of the author's habits. Skip any you like and change them later with `.harness/bin/harness owner key=value`. To install without questions: `init ~/my-company --owner name=Maya --owner time_zone=Europe/Berlin`.
 
-Every workflow spec distinguishes what `founder_harness/` enforces in Python today from workflow-level rules you configure in your connectors and prompts.
+`setup` makes a private Python in `.venv` and adds the packages some skills need. It takes about a minute. Skip it and the skills still work as instructions, but some scripts and schedules will not run, and the rules and the skill index can still name packs you did not install.
 
-### Pack 1: Revenue & Pipeline (`find-revenue`)
-| Workflow | Suggested Cadence | Summary | Spec |
-|---|---|---|---|
-| **Editorial & AI Search Outreach** (`backlink-aio-outreach`) | Daily (morning) | Tracks editorial guides cited by AI search engines and stages value-first inclusion drafts | [SKILL.md](agents/revenue-and-deals/backlink-aio-outreach/SKILL.md) |
-| **Business Dev & Partnerships Pulse** (`bizdev-pulse`) | Weekdays | Ranks named channel partners, reconciles CRM state, and stages tailored outreach drafts | [SKILL.md](agents/revenue-and-deals/bizdev-pulse/SKILL.md) |
-| **Paid Ads Optimizer** (`paid-ads-optimizer`) | Daily (morning) | Reviews cost per qualified signup with read-only KEEP / KILL / WAIT / RAISE calls | [SKILL.md](agents/revenue-and-deals/paid-ads-optimizer/SKILL.md) |
+Then say: **"Interview me and fill in USER.md and SOUL.md."**
 
-### Pack 2: Growth & Distribution (`get-famous`)
-| Workflow | Suggested Cadence | Summary | Spec |
-|---|---|---|---|
-| **Daily Content Driver** (`daily-content-driver`) | Daily (morning) | Mines ship logs and wins into voice-matched social drafts with anti-slop review | [SKILL.md](agents/growth-and-fame/daily-content-driver/SKILL.md) |
-| **Daily SEO & AI Search Agent** (`seo-aeo-agent`) | Daily (morning) | Monitors Search Console, rankings, and AI citations; queues striking-distance refreshes | [SKILL.md](agents/growth-and-fame/seo-aeo-agent/SKILL.md) |
-| **Content Admin Command Center** (`content-admin`) | Daily (morning) | Audits live publishing queues across blog, social, YouTube, and newsletters | [SKILL.md](agents/growth-and-fame/content-admin/SKILL.md) |
-| **Speaking & Podcast Scout** (`speaking-podcast-scout`) | Daily (morning) | Discovers buyer conferences, CFPs, and podcasts; checks calendar and stages pitches | [SKILL.md](agents/growth-and-fame/speaking-podcast-scout/SKILL.md) |
+To connect your inbox and calendar, follow the guide for the one you use: `x_System/Skills/_setup_guides/google-workspace.md` or `x_System/Skills/_setup_guides/microsoft-365.md`.
 
-### Pack 3: Founder Performance (`founder-performance`)
-| Workflow | Suggested Cadence | Summary | Spec |
-|---|---|---|---|
-| **Executive Coach** (`executive-coach`) | Daily + Weekly | Compares actual calendar and tasks against quarterly goals to expose bottlenecks | [SKILL.md](agents/founder-performance/executive-coach/SKILL.md) |
-| **Accountability Coach** (`accountability-coach`) | Weekly | Fact-checks last week's stated priorities against real logs and locks 1 to 3 moves | [SKILL.md](agents/founder-performance/accountability-coach/SKILL.md) |
-| **Wellness & Peak Energy Agent** (`wellness-agent`) | Daily (morning) | Local-model (Ollama) recommended founder energy, sleep, workout, and recovery log | [SKILL.md](agents/founder-performance/wellness-agent/SKILL.md) |
-| **Team Leadership & Network Coach** (`team-spark-coach`) | Weekdays | Surfaces 1 real teammate win to recognize plus advisors/peers overdue for a check-in | [SKILL.md](agents/founder-performance/team-spark-coach/SKILL.md) |
+Your settings live in one place, `owner.yaml`: use `.harness/bin/harness owner`. `.harness/bin/harness fill` is for the few details that are written into the files themselves. It lists them, and `fill <name> <value>` puts yours in.
 
-### Pack 4: Operations & Leverage (`overnight-ops`)
-| Workflow | Suggested Cadence | Summary | Spec |
-|---|---|---|---|
-| **Overnight Asset Factory** (`overnight-asset-factory`) | Nightly | Produces up to 3 read-only local research drafts waiting for morning review | [SKILL.md](agents/operations-and-leverage/overnight-asset-factory/SKILL.md) |
-| **Autonomous Task Governor** (`task-governor`) | Hourly (active window) | Live-verifies stalled tasks across tools, finishes safe prep, and queues 1 decision | [SKILL.md](agents/operations-and-leverage/task-governor/SKILL.md) |
-| **Agency & Vendor Admin** (`agency-vendor-admin`) | Daily (morning) | Audits paid agencies and retainers against shipped deliverables and opt-out dates | [SKILL.md](agents/operations-and-leverage/agency-vendor-admin/SKILL.md) |
-| **Morning Pulse & Executive Rhythm** (`morning-pulse-brief`) | Daily (3 beats) | Three-beat read-only daily brief covering pipeline, meetings, and top 3 decisions | [SKILL.md](agents/operations-and-leverage/morning-pulse-brief/SKILL.md) |
+To check the install at any time, run `.harness/bin/harness doctor`. It tests the files, the safety hooks and the skill finder, and says what to fix.
 
-Plus **5 core safety skills** in [`skills/`](skills/) (`inbox-triage`, `meeting-prep`, `pre-send-check`, `rule-authoring`, `task-liveness`).
+It works on a folder you already use too. It adds what is missing and never overwrites a file of yours. The one file of yours it writes in is `owner.yaml`, if you have one: your answers stay, and it adds the settings you lack and the packs you picked. If you already have your own `CLAUDE.md` or settings, it tells you what to merge.
 
----
+## A core, plus packs
 
-## How it relates to OpenClaw and Hermes Agent
+You start with the **core**: the ACE folders, the agent files, the universal safety rules (show the exact draft before anything is sent, read-only previews, no spending without approval, keys kept in your computer's key store and never in this folder), tasks, notes, inbox and calendar, coaching, research, and eleven starter schedules. It works on its own: no chat server and no product of yours needed. In the core, sending is off: an agent may save an unsent draft in your mail or as a note, it shows you the exact text, and only you send it. Reports to you land in `Inbox/Notifications.md` unless you choose another channel in `owner.yaml`.
 
-Founder Harness is designed to complement full agent runtimes rather than replace them:
-
-| Project | Primary Focus | How Founder Harness Fits |
-|---|---|---|
-| **[OpenClaw](https://github.com/openclaw/openclaw)** | Multi-channel personal assistant gateway and plugin ecosystem | Pair Founder Harness `ApprovalGate` + `ContextSweep` as an outbound safety layer and reuse the 15 founder workflow specs |
-| **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** | Self-improving autonomous agent runtime by Nous Research | Use `rules_compiler.py` (`rules.yaml` drift checks) and SHA-pinned approvals alongside autonomous execution |
-| **Founder Harness** | Founder-specific operating workflows + code-enforced outbound/spend guardrails | Lightweight Python safety toolkit and MIT workflow catalog with zero runtime lock-in |
-
-See [docs/architecture.md](docs/architecture.md) and [adapters/README.md](adapters/README.md) for architecture details and GBrain MCP bridging.
-
----
-
-## Verify everything locally
+Everything else ships too, as **optional packs** that stay off until you turn them on: marketing, websites and search, video, ads, content, CRM and sales, team chat, meetings, product operations, finance and documents, Discord control, running several AI subscriptions, and the author's own writing style and email checks as a worked example. Files still in privacy review arrive with updates.
 
 ```bash
-# Run the full unit test suite
-python3 -m unittest discover -s tests -v
-
-# Run the hardened zero-leak privacy and secret scanner (redacted logs, symlink-blocked)
-python3 scripts/leak_audit.py .
-
-# Compile example rules and verify zero drift
-python3 -m founder_harness compile --config config/rules.example.yaml --out .harness-build
-python3 -m founder_harness compile --config config/rules.example.yaml --out .harness-build --check
+.harness/bin/harness packs                       # list them, with what is on
+.harness/bin/harness packs --enable marketing    # turn one on
+.harness/bin/harness packs --disable marketing   # turn it off; files you edited stay
 ```
 
-## Contributing & Security
+A pack brings its skills, scripts, rules, hooks and schedules. The rules your agent loads and the skill index are rebuilt from what is installed, so it never sends you to a skill you do not have. `x_System/Skills/_PACKS.md` lists what is in each pack and which other packs some of its steps need. When you turn one on, you are told the same, with the command for each.
 
-- Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Security disclosures: see [SECURITY.md](SECURITY.md).
+## What you get
 
-## About, Disclosure & License
+| Folder | What it is |
+|---|---|
+| `Atlas/`, `Calendar/`, `Efforts/`, `Inbox/` | The ACE folders: what you know, what happened, what you are working on, and a place to drop things. Opens as an Obsidian vault. |
+| `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `grok.md` | What each agent reads first. Built from one `rules.yaml` you edit. |
+| `x_System/Skills/` | The workflows: how to triage an inbox, prep a call, write in your voice, run ads, plan a week, and the scripts they call. |
+| `x_System/Assistant/` | The machinery: model router, approval gates, chat bridges, coaching and memory files, and the schedules. |
+| `x_System/Scripts/`, `x_System/Templates/` | Shared tools and note templates. |
+| `.claude/` | Hooks that load the right rules for each task and block risky commands. |
 
-MIT License. Created by [Vinay Patankar](https://abstract-living.com/).
+## Start with these
 
-**Affiliation disclosure:** I also co-founded [Dash](https://dashpup.ai/), a commercial hosted AI teammate for teams across Slack, Microsoft Teams, and email. Founder Harness is my independent MIT-licensed open-source project for solo self-hosted founder workflows. Founder Harness is not affiliated with Harness Inc.
+Say any of them in plain words once your agent is open:
+
+- "Set up my goals and tell me where my week is really going."
+- "Triage my inbox and show me only what needs me."
+- "Prep me for my next call."
+- "Draft a reply to my most urgent email, and do not send it."
+- "What are the three things most likely to grow revenue this week?"
+
+## Turn on the overnight work
+
+Every schedule ships switched off. Schedules run with Claude Code. Read one with `--show` before you turn it on: some fit only the business they were built for.
+
+```bash
+cd ~/my-company
+.harness/bin/harness schedules
+.harness/bin/harness schedules --show morning-pulse
+.harness/bin/harness schedules --run-now morning-pulse
+.harness/bin/harness schedules --enable morning-pulse
+```
+
+`--run-now` runs it once while you watch and turns nothing on. As shown, the job can read and edit files in your folder and runs no commands. A tool you told Claude Code to always allow in this folder stays allowed. `--allow-commands` also lets that one run, or that one schedule, run scripts without asking. Many jobs need it to read your inbox or calendar. Those bring in text from strangers, so add it only for a job you have read and watched run once. Jobs that are a script need both `--allow-commands` and `setup`. Times are in your own time zone (`owner.yaml`), even on a server set to another one.
+
+Every schedule, ad spending limit and auto-publish permission starts off. You turn on each one yourself.
+
+## One computer or many
+
+One computer needs no setup. Add others when you want them: a laptop, a home server, four virtual servers, any mix of Mac and Linux.
+
+They share your folder through one private git repository that you own. They never need to reach each other, so it does not matter whether they sit on one home network, on a private network such as Tailscale, or in different clouds.
+
+```bash
+# on the first computer, once
+.harness/bin/harness network start git@github.com:you/my-company-private.git --name laptop
+
+# on each new computer, each with its own name: server-1, server-2
+git clone https://github.com/vp58/founder-harness.git && cd founder-harness
+python3 -m founder_harness join git@github.com:you/my-company-private.git ~/my-company --name server-1
+cd ~/my-company
+
+# say where a job runs: the first computer runs it, the next ones are backups
+.harness/bin/harness schedules --enable morning-pulse --on server-1,laptop
+# then, on each other computer you named, after its next sync: a job runs there only after a yes given there
+.harness/bin/harness schedules --enable morning-pulse
+.harness/bin/harness network      # every computer, its jobs, and anything that needs you
+```
+
+- **You own the list.** `x_System/Assistant/network.json` names each computer and its jobs. Nothing in the package assumes how many there are or what they are called.
+- **A job runs once.** Each run is claimed in your private repository first, so two computers can never both take it. If the first computer is off or cannot start the job, a backup takes that run 15 minutes later, or at its next hourly look when the first one lost its connection halfway. A new backup starts with the first run after you say yes there. A job that started and then failed is not run again by a backup, because it may have done half its work: you get a message instead. The same goes for a run that a shutdown cut off: you hear about it when that computer next looks, at its next sync or its next job. A run that is still going after 3 hours is stopped, and you get a message too. A line `limit_minutes: 300` in its schedule file changes that. A computer that cannot reach the repository skips the run instead of risking a second one. A job that never stops, such as a chat listener, ends on its old computer before it starts on a new one.
+- **Each computer decides for itself.** A job starts only after a yes on the computer that will run it. Keys belong in each computer's own key store, and a sync stops when it finds one in a format it knows.
+- **Code waits for your yes.** Notes and tasks sync on their own. A new computer shows you every script, skill and setting that differs from its own copy of the release (your notes are not in that list), and runs no job until you say yes. After that, when scripts, skills or settings changed on another computer, that computer's changes wait until you accept them with `harness network accept`. Until then, the files you write on the computer that holds them are not shared either, and you get a message. Short status notes still travel, such as how a job went or which file is stuck. So does a new address for one of your computers. Your profile (`USER.md`, `SOUL.md`, `EA.md`) waits too, because it can say what agents may do without asking. So when you take a permission back, accept that on every computer that runs jobs: until then its jobs follow the profile it has. `MEMORY.md` travels like a note: it records decisions and never gives a permission. If every computer is yours alone, join with `--trust-network` to skip this. A computer that should only read the folder can join with `--read-only`; it runs no jobs.
+- **Text travels, heavy files do not.** Sync leaves out new pictures, PDFs and other files that are not text, and any new file over 10 MB, and names them. A file the others already have keeps travelling when it changes. Keep those in `x_System/Attachments/` and your own cloud drive.
+- **The same lines changed on two computers.** Sync stops, says which file, and keeps both versions. Your agent shows you both, you choose, and `harness network resolve` finishes it. The day's log and the notifications are the exception: both versions of a line stay, so nothing is asked.
+
+The full guide is `Atlas/Reference/Network and Fleet.md` in your folder.
+
+## Get the latest
+
+The system behind this keeps changing, and improvements land here.
+
+```bash
+cd founder-harness      # the folder you cloned
+git pull
+python3 -m founder_harness update ~/my-company
+```
+
+Files you changed stay yours. Files you did not change are brought up to date. When a file you changed has a newer version, it is set aside for your agent to merge. With several computers, update one and the rest receive it. Run `git pull` in the copy on each of the others too: until then, a settings change there stops and says so, so an old copy never undoes the update.
+
+## Grow it with your company
+
+New product, computer, app or migration? Tell your agent what changed and point it at `Atlas/Reference/Growing the System.md`. It lists what each kind of change touches, so the system keeps up with you.
+
+## What to expect
+
+- **What the safety hooks stop, and what they do not.** In Claude Code, a hook reads every shell command and every connected tool (MCP) call before it runs.
+  - **Shell commands:** each command in a chain is judged on its own. Stopped: mail programs, the package's own sender scripts, web requests that write to an email, chat, text message, social, payment, ad or domain service, code on the command line that names such a service or uses one of its common code kits, deleting a main folder, and the git commands that throw away all your unsaved changes in this folder. Deleting or replacing a file or folder you name inside it is **not** stopped. The check knows the common services, kits and commands, not every one. It is there to catch a slip, and a command written in an unusual way can get past it, so keep a private repository or another backup as your way back. A program an agent writes to a file and then runs is **not** opened and checked.
+  - **Connected tools:** reading, searching, saving a draft and saving to your own notes, files, calendar and records pass. Archiving, labelling, moving and marking mail pass too: only the written rule to ask you first covers those. Sending, posting, paying, booking, inviting and deleting stop. So does changing a calendar event, because its guests may be told, unless the call says nobody is notified. A tool whose name does not say what it does stops too, and the message shows the one line to add to `x_System/Assistant/allowed-tools.txt` if you trust it. Only you edit that file. A move to the trash counts as deleting when the call names the folder, not when it gives only a code for it. The check goes by the tool's name, so turn off the sending tools of a connection you do not trust.
+  - **Cost:** a scheduled job runs on the subscription Claude Code is signed in to. The common pay-per-use AI keys in your terminal (Anthropic, OpenAI, Gemini, Google and xAI) are kept from it. If you do want jobs to use that key, add the line `pay_per_use: yes` to `x_System/Assistant/owner.yaml`.
+  - **Codex** gets the same checks on shell commands, connected tools and file edits, once you trust this folder's hooks in Codex. It does not get the hook that hides keys in command output, or the one that loads rules by task: it is told to read all the rules instead.
+  - **Gemini CLI** gets the rules and skills and **no hooks**. Nothing but the written rules stops it, so check its work before anything goes out.
+  - These hooks catch mistakes. They are not a wall against a program that sets out to get round them. Give each account the smallest access that does the job.
+- **Big files stay on one computer.** Images, PDFs and video go in `x_System/Attachments/`, which git leaves out, so they are not shared or backed up with your notes. To have them on every computer, link a synced folder (Dropbox, iCloud Drive, OneDrive, Google Drive) inside it on each one: `ln -s <your synced folder> x_System/Attachments/Synced`.
+- **You bring the accounts.** Email, chat, calendar, CRM and ad accounts are yours to connect. A workflow that needs a tool you do not have will not run until you connect it or change that step.
+- **It is a real system, not a polished product.** It was built for one founder who runs several brands. Placeholders such as `YourCompany` and `YourProduct` mark where your names go. The core (inbox, calls, tasks, writing, planning, coaching) fits any company. The skills under `marketing/websites/` and many schedules are worked examples to copy from.
+- **Some pointers lead nowhere yet.** A few skills mention a file that stayed out because it was private. `x_System/Skills/_NOT_INCLUDED.md` lists them and tells your agent what to do.
+- **Keep your copy private.** It will hold your notes. Put it in a private repository. `harness network start` refuses a public one, and asks you to check when it cannot tell.
+
+## Also in this repository
+
+- `agents/`: 15 short, readable summaries of the main workflows, a quick way to see what the system does.
+- `founder_harness/`: a small Python package with the installer, a rules compiler, an approval gate and an offline demo (`python3 -m founder_harness demo`).
+- [MISSION.md](MISSION.md), [COVERAGE.md](COVERAGE.md), [THIRD-PARTY.md](THIRD-PARTY.md), [docs/architecture.md](docs/architecture.md)
+
+The author also builds [Dash](https://dashpup.ai), an AI teammate for whole companies, and some skills here mention it or its tools.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

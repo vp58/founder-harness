@@ -1,0 +1,141 @@
+{
+  "version": 3,
+  "updated": "2026-11-18",
+  "about": "Taste system settings. One edit here changes behavior everywhere. Read by scripts/taste.py and every calling skill's taste step.",
+  "results_sheet": {
+    "id": "GOOGLE_FILE_ID",
+    "tab": "picks",
+    "url": "https://docs.google.com/spreadsheets/d/GOOGLE_FILE_ID/edit"
+  },
+  "calibration_app": "https://pages.example/your-page/",
+  "discord": {
+    "notice_thread_id": "100000000000329086",
+    "errors_channel_id": "100000000007366903"
+  },
+  "media": {
+    "web": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false
+    },
+    "image": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false
+    },
+    "video": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false,
+      "registry": "marketing/create/video/registry.json"
+    },
+    "deck": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false
+    },
+    "script": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false,
+      "registry": "voice lab (comms/voice-lab)"
+    },
+    "ad": {
+      "mode": "advise",
+      "variations": 3,
+      "kill": false,
+      "start_fresh": false
+    }
+  },
+  "modes_help": "off = taste step skipped. observe = log only. advise = verdict and fixes go back to the caller, caller decides. block = caller holds on a blocker FAIL. Taste never ships in any mode.",
+  "variations": {
+    "rule": "Whenever Owner asks for a creative asset to be made, the calling skill shows him the variations side by side, labelled A, B, C, and asks which one he picks. His pick is the feedback data.",
+    "default_count": 3,
+    "skip_when": [
+      "he asks for exactly one version",
+      "a content-only edit to an existing asset",
+      "an unattended cron with no human in the loop (Quick level)",
+      "a pure text deliverable with no creative choice"
+    ],
+    "explorer_share": "1 of 3: one variation in every set is the novelty slot. It takes a direction seed (a style family in words, least recently used first) and must pass the anti-convergence check.",
+    "max_redo_rounds": 2
+  },
+  "levels": {
+    "quick": "Cron jobs and internal drafts. Champion only, taste checkpoint, no variations.",
+    "standard": "Anything Owner asks for. Three variations (champion, challenger, explorer), he picks.",
+    "flagship": "Homepages, launch videos, paid ad sets, anything he calls flagship. Tournament: three full candidates, the top two each redone on their own judge notes, final pair, he picks."
+  },
+  "promotion": {
+    "mode": "auto_with_notice",
+    "about": "Auto-promote with notice. When his picks clearly favor a technique, it moves up a tier on its own. He gets a notice with a one-line undo. Video tiers stay with the video registry: taste writes a proposal there with the evidence.",
+    "min_picks": 8,
+    "promote_if_lower_bound_above": 0.55,
+    "demote_if_upper_bound_below": 0.4,
+    "confidence_z": 1.645
+  },
+  "judges": {
+    "role": "pre-filter only. Judges never change a tier and never pick the winner.",
+    "claude_model": "claude-sonnet-5-5",
+    "use_codex": true,
+    "audit_reject_share": 0.2,
+    "min_calibration_pairs": 30,
+    "trusted": false
+  },
+  "sameness": {
+    "window": 20,
+    "alert_if_top_technique_share_above": 0.7,
+    "alert_if_mean_image_similarity_above": 0.92
+  },
+  "rule_budget_per_medium": 15,
+  "baseline": {
+    "every_days": 30,
+    "about": "Monthly: the next variation set in each medium uses the bare newest model with no technique as its explorer slot."
+  },
+  "intake": {
+    "max_tests_per_week": 3,
+    "park_after_days": 30,
+    "quarantine_dir": "~/.local/share/harness/taste-quarantine"
+  },
+  "calibration": {
+    "about": "Using only past internal work in calibration constrains future designs to look the same and sets too low a bar. Keep calibration pools mostly outside references, and treat past-work picks as relative only.",
+    "active_set": "cal-2026-11-18b",
+    "min_external_share": 0.8,
+    "max_own_share": 0.2,
+    "own_work_picks": "relative only. Never a quality bar, never move a tier.",
+    "external_picks": "direction signals about traits (taste.py directions). Never templates: no maker gets a reference image, URL or name.",
+    "catalog": "references/catalog.json",
+    "refresh": "Add references from any medium to the catalog, capture, then rebuild the set. Retire a set after one sitting so the same references are never shown twice.",
+    "void_pairs": {
+      "cal-2026-11-18b": {
+        "pairs": [
+          "f01",
+          "f02",
+          "f03",
+          "f04",
+          "f05"
+        ],
+        "reason": "Exclude comparisons between designed title cards and random outside film frames. Unequal frame selection biases the result and cannot establish whether internal work meets the quality bar.",
+        "voided": "2026-11-18"
+      }
+    },
+    "retired_sets": {
+      "cal-2026-11-18b": "Build a new set from fresh references before the next calibration sitting."
+    }
+  },
+  "directions": {
+    "min_picks": 5,
+    "applies_to": "champion and challenger slots at most. The explorer slot ignores leans."
+  },
+  "anti_convergence": {
+    "about": "A candidate is flagged when its still looks too much like our own past work, like a calibration reference, or like a sibling variation. The caller remakes flagged variations. Coarse layout and colour check.",
+    "own_similarity_flag": 0.8,
+    "reference_similarity_flag": 0.85,
+    "set_similarity_flag": 0.85,
+    "brand_exemption": "The champion on an existing brand is exempt from the past-work flag only (brand systems win)."
+  }
+}

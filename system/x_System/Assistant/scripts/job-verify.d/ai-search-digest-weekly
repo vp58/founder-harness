@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for ai-search-digest-weekly. End asset: the
+# "Monday AIO Report" post by the bot in the configured AI SEO Discord thread since the
+# Monday slot, AND this week's dated snapshots from both sections (AI visibility under
+# aio-outreach/state/aeo_volatility, AI search readiness under seo/geo_measurement).
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job ai-search-digest-weekly \
+  --discord 100000000008751378 --marker "Monday AIO Report" \
+  --file-glob "__HARNESS_HOME__/x_System/Assistant/aio-outreach/state/aeo_volatility/20*.json" "$@"

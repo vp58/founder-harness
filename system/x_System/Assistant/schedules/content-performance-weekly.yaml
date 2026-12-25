@@ -1,0 +1,3 @@
+name: "content-performance-weekly"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/content/weekly-performance-review/SKILL.md completely. Read prior guidance, learning state, and #content replies first; refuse status-only tables. Update local performance summary, _performance_guidance.json, and any bounded experiment. Do not publish, schedule, or cross-post. Post verified status to the owner's channel (owner.yaml `approval`; this chat by default) #content via send_message.py --channel-id YOUR_CHANNEL_ID --job-output status (or stay silent when nothing changed)."
+calendar: {"Hour": 6, "Minute": 0, "Weekday": 6}

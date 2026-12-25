@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #FFFFFF; font-family: Arial, Helvetica, sans-serif; }
+      #root { position: relative; }
+      .clip { position: absolute; }
+      .logo { top: 130px; left: 0; right: 0; text-align: center; }
+      .logo img { width: 300px; height: auto; }
+
+      /* the brief: a prompt card, like an agent prompt */
+      .briefcard { top: 400px; left: 50%; width: 1100px; margin-left: -550px; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 22px; padding: 46px 56px; }
+      .brieflabel { color: #374151; font-size: 24px; font-weight: 800; letter-spacing: 1px; margin-bottom: 22px; }
+      .brieftext { color: #1F2937; font-size: 42px; font-weight: 700; line-height: 1.4; }
+      .bword { display: inline-block; }
+      .accent { color: #2F6FED; }
+
+      /* the build: the brief resolves into a clean motion-design scene */
+      .stitle { top: 360px; left: 0; right: 0; text-align: center; color: #1F2937; font-weight: 800; font-size: 88px; letter-spacing: -2.5px; }
+      .pillrow { top: 560px; left: 0; right: 0; text-align: center; }
+      .pill { display: inline-block; background: #FFFFFF; border: 2px solid #DBEAFE; color: #2F6FED; font-size: 32px; font-weight: 700; padding: 18px 38px; border-radius: 999px; margin: 0 14px; }
+      .pill.solid { background: #2F6FED; color: #FFFFFF; border-color: #2F6FED; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1920" data-height="1080">
+      <div id="logo" class="clip logo" data-start="0" data-duration="14" data-track-index="0"><img src="assets/yourco-logo-dark.png" alt="YourCompany" /></div>
+
+      <!-- Brief phase (agent prompt) -->
+      <div id="brief" class="clip briefcard" data-start="0.8" data-duration="6.2" data-track-index="1">
+        <div class="brieflabel">BRIEF</div>
+        <div class="brieftext">
+          <span class="bword" id="w1">Show&nbsp;</span><span class="bword" id="w2">YourProduct&nbsp;</span><span class="bword" id="w3">running&nbsp;</span><span class="bword accent" id="w4">compliance&nbsp;</span><span class="bword" id="w5">on&nbsp;</span><span class="bword accent" id="w6">autopilot.</span>
+        </div>
+      </div>
+
+      <!-- Build phase (the finished motion-design scene) -->
+      <div id="stitle" class="clip stitle" data-start="7.6" data-duration="6.4" data-track-index="2">Compliance, on autopilot</div>
+      <div id="pillrow" class="clip pillrow" data-start="8.6" data-duration="5.4" data-track-index="3">
+        <span class="pill" id="p1">Run</span>
+        <span class="pill" id="p2">Review</span>
+        <span class="pill solid" id="p3">Audit-ready</span>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      tl.from("#logo img", { y: -50, opacity: 0, duration: 0.9, ease: "power3.out" }, 0);
+
+      // brief card eases in
+      tl.from("#brief", { opacity: 0, y: 36, duration: 0.8, ease: "expo.out" }, 0.8);
+
+      // word-by-word reveal (the agent reading/forming the brief), tasteful stagger
+      tl.from(["#w1", "#w2", "#w3", "#w4", "#w5", "#w6"], { opacity: 0, y: 14, duration: 0.42, ease: "power2.out", stagger: 0.28 }, 1.7);
+
+      // brief resolves: card lifts and fades (the agent finishes thinking)
+      tl.to("#brief", { opacity: 0, y: -28, scale: 0.97, duration: 0.7, ease: "power2.in" }, 6.6);
+
+      // build appears: tasteful staggered, calm
+      tl.from("#stitle", { opacity: 0, y: 40, duration: 1.0, ease: "expo.out" }, 7.6);
+      tl.from("#p1", { opacity: 0, y: 26, duration: 0.7, ease: "power3.out" }, 8.6);
+      tl.from("#p2", { opacity: 0, y: 26, duration: 0.7, ease: "power3.out" }, 8.85);
+      tl.from("#p3", { opacity: 0, y: 26, duration: 0.7, ease: "power3.out" }, 9.1);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

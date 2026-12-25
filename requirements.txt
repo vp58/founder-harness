@@ -1,0 +1,13 @@
+# What the scripts import. The comment is the import name, which `harness doctor` checks.
+PyYAML>=6          # yaml
+requests>=2.31     # requests
+Pillow>=10         # PIL
+numpy>=1.26        # numpy
+cryptography>=42   # cryptography
+websockets>=12     # websockets
+google-api-python-client>=2.100  # googleapiclient
+google-auth>=2.23  # google.auth
+google-auth-oauthlib>=1.1        # google_auth_oauthlib
+playwright>=1.44   # playwright
+beautifulsoup4>=4.12             # bs4
+Markdown>=3.5      # markdown

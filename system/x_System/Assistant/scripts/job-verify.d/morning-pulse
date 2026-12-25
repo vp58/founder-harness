@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for the morning-pulse job.
+# Consulted by run-cron.sh verify_outcome() whenever JOB_VERIFY_CMD is not set in the
+# caller's environment. Verify catch-up runs as well, so a
+# run that aborts before writing the brief cannot log reason=success unchecked.
+# Registry model: any job can drop an executable named after itself in job-verify.d/
+# and every invocation path (plist, catch-up, manual run-cron call) gets the same gate.
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/check-daily-brief.sh" "$@"

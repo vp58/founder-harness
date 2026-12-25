@@ -1,0 +1,580 @@
+{
+ "version": 1,
+ "updated": "",
+ "about": "Writing systems to try for posts under the owner's name. Each is a public idea, credited to its author. Results start empty: writing_systems.py records yours and proposes which to keep.",
+ "statuses": [
+  "proven",
+  "testing",
+  "experimental",
+  "retired"
+ ],
+ "rotation": {
+  "daily_variations": 5,
+  "rule": "Every daily set covers at least 4 systems and 3 authors. Least recently used first. A system that led yesterday never leads today.",
+  "promote": "testing to proven after 3 live posts at or above the account's median engagement. Proposal only; the owner decides.",
+  "retire": "after 3 live posts below half the account's median, or two rejections. Proposal only; the owner decides."
+ },
+ "systems": [
+  {
+   "id": "tom-alder-artifact",
+   "name": "Artifact image plus open loop hook",
+   "author": "Tom Alder",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "facebook"
+   ],
+   "what": "One vertical image of a real artifact (memo, chart, screenshot, results sheet) and a two-line open loop above the fold.",
+   "structure": [
+    "Line 1: open loop, a dated story start or a promise of value",
+    "Line 2: raises the stakes, then the see-more fold",
+    "Body: the story of the artifact in first person, short paragraphs",
+    "End: what changed because of it, a real fact or plan"
+   ],
+   "fits": "A real artifact from your company exists and is cleared for sharing.",
+   "source": {
+    "url": "https://x.com/tomaldertweets"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-nobody-tells-you",
+   "name": "Nobody tells you [hidden fact]",
+   "author": "Volume",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Opens on a hidden truth the reader has not been told, anchored in a dated real moment in the same breath.",
+   "structure": [
+    "Line 1: Nobody tells you [hidden fact], tied to a specific moment",
+    "Lines 2 to 3: the dated moment that proves it",
+    "Body: the mundane real cause, with one concrete detail",
+    "End: what you changed and what you will check next"
+   ],
+   "fits": "A surprising lesson from a real incident.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-before-after",
+   "name": "[Thing] before and after [change]",
+   "author": "Volume",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Shows the same thing before and after one change, side by side.",
+   "structure": [
+    "Line 1: [Thing] before and after [change], with the date of the change",
+    "Before: what it looked like, concrete",
+    "After: what it looks like now, concrete",
+    "End: the one change that made the difference"
+   ],
+   "fits": "A process, tool or habit that changed on a known date.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-tier-ranking",
+   "name": "Ranking every [choice] by tier",
+   "author": "Volume",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Ranks a set of real options S to F, one line each, with a reason from experience.",
+   "structure": [
+    "Line 1: I ranked every [choice] by [criterion]",
+    "S, A, B, C, F tiers, one real example each",
+    "Close: what you changed because of the ranking",
+    "Optional: one question asking where readers would put something"
+   ],
+   "fits": "Several comparable things the owner has used firsthand.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-pov",
+   "name": "POV: you [situation]",
+   "author": "Volume",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "x",
+    "linkedin"
+   ],
+   "what": "Drops the reader into a recognisable situation in second person, then tells what really happened.",
+   "structure": [
+    "Line 1: POV: you [specific situation]",
+    "The moment, told plainly",
+    "What the owner did about it",
+    "End: a real fact"
+   ],
+   "fits": "A situation founders and operators know from their own week.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-day-n",
+   "name": "Day [N] of [goal]",
+   "author": "Volume",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "x",
+    "linkedin"
+   ],
+   "what": "A running public log: one day of a real ongoing effort, with the day number.",
+   "structure": [
+    "Line 1: Day N of [goal]",
+    "What happened today, with one number",
+    "What broke or surprised",
+    "Tomorrow's plan"
+   ],
+   "fits": "An effort with a real start date (posting streak, agent rebuild, launch).",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-if-you-know-this",
+   "name": "If you [situation], know this",
+   "author": "Volume",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Speaks to one specific reader in one situation, then gives the one thing they need.",
+   "structure": [
+    "Line 1: If you [specific situation], know this",
+    "The thing, in one or two sentences",
+    "The real story where the owner learned it",
+    "End: what to do on Monday"
+   ],
+   "fits": "A narrow, useful lesson for one kind of operator.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-i-did-this",
+   "name": "I did this and here is what happened",
+   "author": "Volume",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "An experiment told straight: what I tried, for how long, what happened, numbers included.",
+   "structure": [
+    "Line 1: I [did a specific thing] for [time]",
+    "Why",
+    "What happened, with real numbers",
+    "What I am keeping and dropping"
+   ],
+   "fits": "A completed experiment with a result.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "volume-why-do-people",
+   "name": "Why do people [habit]?",
+   "author": "Volume",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "x",
+    "linkedin"
+   ],
+   "what": "Questions a common habit, then answers from the owner's own evidence.",
+   "structure": [
+    "Line 1: Why do people [habit]?",
+    "The evidence from their own work",
+    "What they do instead",
+    "End: a real fact, never a rhetorical question"
+   ],
+   "fits": "A widespread habit the owner has data against.",
+   "source": {
+    "url": "https://x.com/usevolume"
+   },
+   "results": []
+  },
+  {
+   "id": "april-wang-how-to",
+   "name": "How to playbook",
+   "author": "April Wang",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "x-article",
+    "linkedin",
+    "x"
+   ],
+   "what": "A reader-first How to: lede, one unpopular opinion, evidence, a lens from another field, the objection, the system, a checklist.",
+   "structure": [
+    "Title: How to [result the reader wants]",
+    "Lede: you do X every day, yet Y",
+    "Unpopular opinion with small real numbers",
+    "Evidence",
+    "Lens from another field",
+    "The objection, answered",
+    "The system in 4 steps",
+    "Checklist"
+   ],
+   "fits": "Long posts and articles that teach a method the owner uses.",
+   "source": {
+    "url": "https://x.com/april_wangtong"
+   },
+   "results": []
+  },
+  {
+   "id": "miguel-rovira-how-i",
+   "name": "How I diary, dated before and after",
+   "author": "Miguel Rovira",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "x-article",
+    "linkedin"
+   ],
+   "what": "A dated before and after story with an honest caveat, the day things changed, and copyable steps.",
+   "structure": [
+    "Title or line 1: How I got [result] in [time] using [tool]",
+    "Honest note up front",
+    "Where I started, dated",
+    "The day I changed course",
+    "What it does today",
+    "Copyable steps, told as paragraphs on LinkedIn"
+   ],
+   "fits": "A product or team story with dated numbers.",
+   "source": {
+    "url": "https://x.com/miguelrodrov"
+   },
+   "results": []
+  },
+  {
+   "id": "ankur-build-note",
+   "name": "Plain first-person build note",
+   "author": "Ankur Nagpal",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Says what you built, what it did and real numbers, in plain words, with an honest admission.",
+   "structure": [
+    "Line 1: an honest admission or the plain fact of what was built",
+    "What it does",
+    "Real numbers",
+    "What surprised you",
+    "End: what is next"
+   ],
+   "fits": "Something your company really built.",
+   "source": {
+    "url": "https://x.com/ankurnagpal"
+   },
+   "results": []
+  },
+  {
+   "id": "repost-winner-new-hook",
+   "name": "Repost a winner with a new hook",
+   "author": "Tom Alder and Ankur Nagpal",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Takes one of the owner's own posts that already performed and retells it with a fresh hook.",
+   "structure": [
+    "Pick a past post with the best results on file",
+    "Keep the story and facts",
+    "New line 1 and line 2 from another system in this registry",
+    "Never the same opening as the original"
+   ],
+   "fits": "Once results exist for at least one live post older than 30 days.",
+   "source": {
+    "url": "https://x.com/tomaldertweets"
+   },
+   "results": []
+  },
+  {
+   "id": "mitchell-adjacent-structure",
+   "name": "Borrow a viral structure from adjacent media",
+   "author": "Mitchell (Shown Media)",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "x",
+    "linkedin"
+   ],
+   "what": "Finds the top-performing title or post structure in an adjacent category, keeps the structure, swaps in the owner's story.",
+   "structure": [
+    "Find the ceiling post in an adjacent category",
+    "Name its structural pattern",
+    "Apply that pattern to the owner's real story",
+    "Cite the borrowed post under the draft"
+   ],
+   "fits": "Launch moments and big announcements.",
+   "source": {
+    "url": "https://x.com/MitcheIl"
+   },
+   "results": []
+  },
+  {
+   "id": "storyworthy-five-second-moment",
+   "name": "Storyworthy: five-second moment story",
+   "author": "Matthew Dicks",
+   "kind": "structure",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "x-article",
+    "facebook",
+    "threads",
+    "instagram",
+    "blog"
+   ],
+   "what": "A true personal story built around one five-second moment of change: open in the scene as the opposite of who the teller becomes, join beats with but and therefore, end on what changed in them.",
+   "structure": [
+    "Open in motion, as the opposite of the ending",
+    "Stakes in the first few lines",
+    "Events in the order they were learned",
+    "Slow down at the moment of change",
+    "End on what changed, not on advice"
+   ],
+   "fits": "Something true that happened to the owner and changed how they see things.",
+   "source": {
+    "url": "https://www.storyworthymd.com/"
+   },
+   "results": [],
+   "offer": "always",
+   "layer": "x_System/Skills/marketing/voice-lab/voice/story.md"
+  },
+  {
+   "id": "will-older-i-get",
+   "name": "The older I get, the more I realize [one plain truth]",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Time served earns the lesson.",
+   "structure": [
+    "The older I get, the more I realize one plain truth",
+    "one small concrete example",
+    "stop, no lesson label"
+   ],
+   "fits": "Personal posts: lessons from years of running a company. Warm, not a debate.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-stat-shock",
+   "name": "Stat shock: a startling number, then what you did about it",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Open with one number that sounds wrong.",
+   "structure": [
+    "a startling percent of a group does something",
+    "second line turns the stat into a reason to keep reading",
+    "what we did about it"
+   ],
+   "fits": "A real number from your own data or published research. Never invented.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-hidden-price",
+   "name": "The cost of the comfortable choice is higher than the scary one",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Show the safe choice has a bill too.",
+   "structure": [
+    "The cost of the comfortable choice is higher than the scary one",
+    "you pay it in a currency the reader feels",
+    "two-line version that is easy to save"
+   ],
+   "fits": "The cost of the way your customer does it today.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-dont-instead",
+   "name": "Don't [common advice]. [Hard fact]. Instead, [your move].",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Tell readers to skip what they were told to do, earn it with one hard fact, give the better route.",
+   "structure": [
+    "Don't common advice",
+    "one hard fact that earns the right to say it",
+    "Instead, your move",
+    "advice from someone who did it"
+   ],
+   "fits": "You have a better route than the popular one, and evidence for it.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-everybody-wants",
+   "name": "Everybody wants [the result]. Nobody wants [the boring part it takes].",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Wish and price in two short sentences.",
+   "structure": [
+    "Everybody wants the result",
+    "Nobody wants the boring part it takes",
+    "the matching shape makes it easy to remember",
+    "turn to who or what does the boring part"
+   ],
+   "fits": "The dull part is what your product or habit takes care of.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-changed-my-life-named-system",
+   "name": "The [system] that changed my life. Its name:",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Promise one method and give it a name so it sounds repeatable.",
+   "structure": [
+    "The system or habit that changed my life",
+    "its name, after a colon",
+    "the method, step by step",
+    "easy to save"
+   ],
+   "fits": "A named habit the owner really uses.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-trend-ride",
+   "name": "[Big name] just did [thing]. Here is what it means for [your reader]",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Ride a real, dated move by a known company or person, then say what it changes for the reader.",
+   "structure": [
+    "[Named company or person] just [did a real, dated thing]",
+    "what it changes for the reader, from what you see in your own work",
+    "one concrete consequence or move, stop"
+   ],
+   "fits": "News in your field within 48 hours. The event must be real, linked and dated.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  },
+  {
+   "id": "will-asked-n-people",
+   "name": "I asked [N real people] [one question]. What they told me:",
+   "author": "William Salim (@WillStrategist)",
+   "kind": "hook",
+   "status": "experimental",
+   "channels": [
+    "linkedin",
+    "x",
+    "facebook"
+   ],
+   "what": "Report what a real number of real people said.",
+   "structure": [
+    "I asked [real N] [named group] [one question]",
+    "the two or three answers that repeated, in their words",
+    "what it means, stop"
+   ],
+   "fits": "Built on real calls, messages or conversations. The number and every answer must come from a record.",
+   "source": {
+    "url": "https://x.com/WillStrategist"
+   },
+   "results": []
+  }
+ ],
+ "history": [],
+ "intake": [],
+ "hook_evidence": {
+  "about": "Add outside hit rates for opening lines here if you have a source you trust.",
+  "sets": []
+ }
+}

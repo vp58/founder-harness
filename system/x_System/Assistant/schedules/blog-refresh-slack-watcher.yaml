@@ -1,0 +1,3 @@
+name: "blog-refresh-slack-watcher"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Skills/marketing/websites/yourcompany/blog-refresh/scripts/slack_announce_watcher.py"]
+interval: 1800

@@ -1,0 +1,38 @@
+name: Privacy Check
+
+# Runs on every push to confirm the vault repo is private.
+# If the repo is accidentally made public, this action FAILS immediately
+# and prints a clear warning with remediation steps.
+#
+# This is part of the Brain Boot security layer.
+# Do not disable this workflow.
+
+on: workflow_dispatch  # Disabled: privacy check now runs locally via .git/hooks/pre-push
+
+jobs:
+  check-visibility:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if repo is public
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo ""
+          echo "WARNING: This repository is PUBLIC."
+          echo ""
+          echo "Your second brain data, including notes, credentials, and personal"
+          echo "information, is currently visible to anyone on the internet."
+          echo ""
+          echo "To fix this immediately:"
+          echo "  1. Go to your repository on GitHub"
+          echo "  2. Click Settings > General > Danger Zone"
+          echo "  3. Click 'Change visibility' > 'Make private'"
+          echo "  4. Confirm with your repository name"
+          echo ""
+          echo "Or using the GitHub CLI:"
+          echo "  gh repo edit --visibility private"
+          echo ""
+          exit 1
+
+      - name: Confirm repo is private
+        run: |
+          echo "Repository is private. Your second brain is protected."

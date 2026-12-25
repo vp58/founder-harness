@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for gtm-ledger-weekly.
+# Passes only on a clean completed Monday run with zero FAILED or PUBLISH BLOCKED markers.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+LOG = Path("__HARNESS_HOME__/x_System/Assistant/logs/gtm-ledger-weekly.log")
+if not LOG.exists():
+    print("FAILED: gtm-ledger-weekly log missing")
+    sys.exit(1)
+
+now = dt.datetime.now(ET)
+# Most recent Monday 05:15 ET at or before now (weekday 0 = Monday)
+days_since_mon = now.weekday()
+slot = (now - dt.timedelta(days=days_since_mon)).replace(hour=5, minute=15, second=0, microsecond=0)
+if slot > now:
+    slot -= dt.timedelta(days=7)
+
+text = LOG.read_text(encoding="utf-8", errors="ignore")
+matches = list(re.finditer(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [A-Z]{3,4}\] Starting gtm-ledger-weekly$", text, re.M))
+for idx in range(len(matches) - 1, -1, -1):
+    m = matches[idx]
+    ts = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+    if ts < slot:
+        break
+    end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+    seg = text[m.start():end]
+    if "Worker exited via agent=direct" in seg and "FAILED gtm-ledger-weekly" not in seg and "PUBLISH BLOCKED" not in seg:
+        print(f"OK: gtm-ledger-weekly verified run at {ts.isoformat()}")
+        sys.exit(0)
+
+print(f"FAILED: no verified gtm-ledger-weekly run since {slot.isoformat()}")
+sys.exit(1)
+PY

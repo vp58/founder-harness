@@ -1,0 +1,189 @@
+# Multi-subscription router: account registry (v1).
+# No secrets live here. Only where each login lives and what it may do.
+# Plan page: https://pages.example/your-page/
+#
+# Rollback: set `enabled: false` below, or export ROUTER_DISABLE=1.
+# With the router off, claude.sh uses only the main login (pre-router behavior),
+# run-cron.sh keeps its codex-first order, and ai_account.py uses its old c2/c3/main walk.
+
+enabled: true
+
+# scope: personal | company | both. A personal task never reaches a company-only account.
+# tier A = full Claude hook layer (send gate, payment gate, em-dash guard). Only tier A
+# may take sends, vault writes or credential work.
+accounts:
+  claude-c2:
+    provider: anthropic
+    launcher: claude
+    config_dir: ~/.claude-second
+    listener_default_hosts: [mac-mini]  # verified default Discord plugin; never a cron alias
+    email: ops@company.example
+    plan: Verify the subscription tier against the account profile because cached CLI metadata can be stale.
+    scope: both
+    tier: A
+    capabilities: [coding, research, vision, web_search, vault_skills, sends, vault_write, long_context, mcp_local]
+    limits: five-hour rolling window plus weekly cap
+    
+    priority: 10
+    model: opus
+    enabled: true
+  claude-main:
+    discord_orchestrator: chat
+    orchestrator: true
+    provider: anthropic
+    launcher: claude
+    config_dir: default
+    email: you@personal.example
+    plan: your subscription plan
+    scope: both
+    tier: A
+    capabilities: [coding, research, vision, web_search, vault_skills, sends, vault_write, browser, discord, mcp, mcp_local, long_context]
+    
+    limits: five-hour rolling window plus weekly cap; the live chat listener depends on it, keep it lightest
+    priority: 20
+    model: opus
+    enabled: true
+  claude-c3:
+    prefer: [video]
+    allowed_lanes: [discord_worker, claude, cron, sends, planning, qa, coding, research, video]
+    provider: anthropic
+    launcher: claude
+    config_dir: ~/.claude-third
+    email: you@company.example
+    plan: your subscription plan
+    scope: company
+    tier: A
+    capabilities: [coding, research, vision, web_search, vault_skills, sends, vault_write]
+    limits: Apply seat limits and organization-approved capabilities.
+    
+    priority: 30
+    model: opus
+    enabled: true
+  codex-max:
+    discord_orchestrator: chatgpt
+    provider: openai
+    launcher: codex
+    email: you@personal.example
+    config_dir: ~/.codex
+    plan: ChatGPT Pro
+    scope: both
+    tier: B
+    capabilities: [coding, research, web_search, long_context, mcp_local, image_gen]
+    limits: five-hour and weekly windows; Spark model has its own limit
+    
+    priority: 40
+    model: gpt-5.6-sol
+    effort: medium
+    models_by_lane:
+      video: gpt-6.3-astra
+    enabled: true
+  codex-o2:
+    provider: openai
+    launcher: codex
+    email: you@company.example
+    # Verify subscription ownership independently of the email domain.
+    personal_subscription_email: you@company.example
+    config_dir: ~/.codex-company
+    profile_by_host: {mac-mini: ~/.codex}
+    plan: ChatGPT Pro
+    scope: both
+    tier: B
+    capabilities: [research, web_search, coding, vision, long_context, mcp_local, image_gen]
+    model: gpt-5.6-sol
+    effort: medium
+    models_by_lane:
+      video: gpt-6.3-astra
+    enabled: true
+  codex-o3:
+    provider: openai
+    launcher: codex
+    email: you@personal.example
+    # Keep the original directory so macOS Keychain retains this identity.
+    config_dir: ~/.codex-o2
+    plan: ChatGPT Free
+    scope: both
+    tier: B
+    capabilities: [research, web_search]
+    public_only: true
+    enabled: false  # Free profile retained for identity only.
+  antigravity:
+    plan: Google AI Ultra
+    provider: google
+    launcher: agy
+    email: you@personal.example
+    storage: file
+    model: gemini-4-neon-xhigh
+    prefer_google_claude: true
+    scope: both
+    tier: B
+    capabilities: [coding, research, long_context, web_search, image_gen]
+    enabled: true
+  antigravity-work:
+    provider: google
+    launcher: agy
+    email: you@company.example
+    storage: keychain
+    model: gemini-helium-high
+    models_by_lane:
+      cx_research_low: gemini-4-hydrogen-low
+      research: gemini-4-hydrogen-high
+      cx_analysis: gemini-4-hydrogen-xhigh
+      coding: gemini-helium-xhigh
+      planning: gemini-helium-xhigh
+    scope: company
+    work_brief: true
+    allowed_lanes: [company_brief, discord_worker, cx_research_low, cx_analysis, coding, research, planning, qa]
+    tier: B
+    capabilities: [research, web_search, coding, long_context]
+    enabled: true
+  cursor:
+    provider: cursor
+    launcher: cursor
+    email: you@personal.example
+    plan: Cursor subscription (includes Grok models)
+    scope: both
+    tier: B
+    capabilities: [coding, research, x_posts, web_search, image_gen, shell]
+    
+    limits: unknown, learned from limit messages
+    model: grok-4.7-high
+    priority: 60
+    enabled: true
+
+# Each enabled account automatically joins compatible policies. These are
+# launcher classes, not account IDs. Public and restricted profiles never
+# inherit a general worker role. Optional allowed_lanes can narrow eligibility.
+lane_rules:
+  company_brief: [codex_work, personal_pro, agy_work]
+  discord_worker: [agy_partner, agy, codex_work, agy_work, cursor, claude, codex]
+  public_codex: [codex_work, codex_public, codex]
+  cx_research_low: [agy_work, agy_restricted, agy, codex_work, codex_public, personal_pro]
+  cx_analysis: [agy_partner, agy, codex_work, agy_work, codex_public, personal_pro]
+  claude: [claude, orchestrator]
+  cron: [codex_work, codex, cursor, agy, claude, orchestrator]
+  sends: [claude, orchestrator]
+  planning: [agy, agy_partner, codex_work, agy_work, codex, claude, orchestrator]
+  qa: [agy_partner, codex_work, agy_work, codex, claude, agy, orchestrator]
+  coding: [agy, codex_work, agy_work, claude, codex, cursor, orchestrator]
+  research: [agy_partner, codex_work, agy_work, codex, agy, cursor, claude, orchestrator]
+  x_posts: [cursor, codex, claude]
+  video: [codex_work, personal_pro, claude, orchestrator]
+lane_capabilities:
+  public_codex: research
+  cx_research_low: research
+  cx_analysis: research
+  sends: sends
+  coding: coding
+  research: research
+  video: vision
+rotation:
+  scopes: [company]
+  pinned_lanes: [video]
+rotation_rules:
+  pool: [claude]
+  cx_research_low: [agy_work, agy_restricted, agy]
+
+# Needs that force tier A (Claude with hooks), whatever the lane says.
+tier_a_needs: [sends, vault_write, credentials]
+
+default_cooldown_minutes: 60

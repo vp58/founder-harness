@@ -1,0 +1,7 @@
+interface:
+  display_name: "Negotiation"
+  short_description: "chris Voss style negotiation for pricing and terms"
+  default_prompt: "Use $negotiation to prepare strategy, draft responses, and run a tactical empathy based negotiation workflow."
+
+policy:
+  allow_implicit_invocation: true

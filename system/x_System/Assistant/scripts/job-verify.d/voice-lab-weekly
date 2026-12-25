@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for voice-lab-weekly. End asset: the
+# "VOICE LAB WEEKLY" summary posted by the bot in the Voice Lab Discord thread
+# (100000000001664321) since the Monday slot. Without this gate the job never scored
+# as verified, so weekly-catchup can repeat the run and post
+# duplicate reports.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job voice-lab-weekly \
+  --discord 100000000001664321 --marker "VOICE LAB WEEKLY" "$@"

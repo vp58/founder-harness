@@ -1,0 +1,3 @@
+name: "content-candidate-builder"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/personal/daily-content-written/SKILL.md in batch mode for one content candidate. Read _performance_guidance.json, prior learning state, and #content replies first; refuse status-only output. Create the complete draft and required assets, pass every QA gate, and stop at the explicit approval gate (never publish, schedule, or cross-post). Post the approval-ready draft to the owner's channel (owner.yaml `approval`; this chat by default) #content via send_message.py --channel-id YOUR_CHANNEL_ID --job-output status."
+calendar: {"Hour": 18, "Minute": 0}

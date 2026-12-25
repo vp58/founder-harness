@@ -1,0 +1,3 @@
+name: "weekly-podcast"
+prompt: "Load x_System/Skills/thinking/proactive-skill-design/SKILL.md (Vault active-agent contract) first, then execute x_System/Skills/utilities/personal-podcast/SKILL.md and x_System/Skills/utilities/personal-podcast/weekly-cron-runbook.md end to end for the canonical Saturday-to-Friday week. Read prior learning state and the owner's channel replies first. Curl the live feed first (if already published for that Friday, post one confirmation line to the owner's channel and exit 0). Otherwise assemble the 7-day bundle, generate, and wait until publish_episode.py exits 0 live-verified or alerts failure in <ALERT_CHANNEL_ID>. No em dashes anywhere."
+calendar: {"Hour": 20, "Minute": 0, "Weekday": 5}

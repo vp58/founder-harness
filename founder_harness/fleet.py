@@ -272,7 +272,7 @@ def inspect_local_fleet(
     if mission_filter:
         print(f"Mission filter active:      {mission_filter}")
     print("")
-    print("Execution status: No live LLM execution loop or scheduler is wired in v0.2.0.")
+    print("Execution status: No live LLM execution loop or scheduler is wired in v0.3.0.")
     print("This release ships the Python safety engine (ApprovalGate, ContextSweep,")
     print("LocalCLIRouter, RulesCompiler) plus portable SKILL.md workflow specifications.")
     print("")

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for launch-ticker. End asset: the Launch Board
+# note. The tick must stamp `last_tick:` with today's date and rewrite the board within the
+# last 2 hours, and the board must reach origin/main (pushed). Exit 0 only when all hold.
+set -euo pipefail
+VAULT=__HARNESS_HOME__
+BOARD="${VAULT}/Efforts/YourProduct/Launch Board.md"
+[ -s "${BOARD}" ] || { echo "launch-ticker verify: board missing"; exit 1; }
+today="$(TZ=America/New_York date +%Y-%m-%d)"
+grep -qE "^last_tick: \"${today} " "${BOARD}" || { echo "launch-ticker verify: last_tick not stamped for ${today}"; exit 1; }
+age=$(( $(date +%s) - $(stat -f %m "${BOARD}") ))
+[ "${age}" -le 7200 ] || { echo "launch-ticker verify: board not rewritten this run (age ${age}s)"; exit 1; }
+cd "${VAULT}"
+git fetch -q origin main 2>/dev/null || true
+if ! git diff --quiet origin/main -- "Efforts/YourProduct/Launch Board.md"; then
+  echo "launch-ticker verify: board changes not pushed to origin/main"; exit 1
+fi
+echo "launch-ticker verify: ok (board stamped ${today}, age ${age}s, pushed)"

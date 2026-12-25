@@ -1,0 +1,88 @@
+{
+ "_note": "One entry per channel: what counts as one real thing. The owner sets these. A category with no definition still shows up, under No definition yet.",
+ "stages": {
+  "dead": "superseded|do not build|not live|not listed|^closed|covered by|\\b404\\b|reject|disqualif|deprecat|\\bdead\\b|removed|bounced|skipped|duplicate|already.covered|moved to|reconciled|declin|\\blost\\b|api_error|cancel|unavailable",
+  "plan": "^wait|^agreed|approval required|backlog|queued|proposed|planned?\\b|\\bidea|not started|research|needs.contact|^new$|draft|prepared|ready|parked|blocked|scheduled|needs review|tracker$|tracker count",
+  "in_progress": "not complete|needs.repair|in progress|in revision|submitted|pending|running|card filled|awaiting|paused|^active$",
+  "done": "^live|\\blive\\b|publish|complet|^done|listed|^sent|responded|delivered"
+ },
+ "verified_sources": [
+  "Meta Ads API",
+  "HubSpot marketing emails"
+ ],
+ "mention_sources": [
+  "Slack",
+  "Teams",
+  "Vault daily logs",
+  "Vault tasks",
+  "Google Drive",
+  "Google Calendar",
+  "Gmail sent",
+  "Gmail receipts"
+ ],
+ "channels": [
+  {
+   "id": "events",
+   "name": "Events",
+   "section": "Events",
+   "categories": [
+    "Events and webinars"
+   ],
+   "key": "activity",
+   "counts": "An outside event you attended or sponsored that has already happened",
+   "excludes": "Planned events and internal meetups"
+  },
+  {
+   "id": "listings",
+   "name": "Listings",
+   "section": "Listings",
+   "categories": [
+    "Directories and listings"
+   ],
+   "key": "activity",
+   "counts": "A page on another site that shows your product today",
+   "excludes": "Submissions still waiting"
+  },
+  {
+   "id": "social",
+   "name": "Social posts",
+   "section": "Social posts",
+   "categories": [
+    "Organic social"
+   ],
+   "key": "activity",
+   "counts": "A post that is live",
+   "excludes": "Drafts and scheduled posts"
+  },
+  {
+   "id": "articles",
+   "name": "Articles and videos",
+   "section": "Articles and videos",
+   "categories": [
+    "Articles and videos"
+   ],
+   "key": "activity",
+   "counts": "A piece that is live",
+   "excludes": "Drafts"
+  },
+  {
+   "id": "outreach",
+   "name": "Outreach",
+   "section": "Outreach",
+   "categories": [
+    "Email outreach"
+   ],
+   "key": "activity",
+   "counts": "An email that was sent",
+   "excludes": "Drafts"
+  }
+ ],
+ "radar_categories": [
+  "Needs review",
+  "Uncategorized"
+ ],
+ "events": [],
+ "events_unconfirmed": [],
+ "swing_share": 0.3,
+ "swing_min": 10
+}

@@ -1,0 +1,226 @@
+views:
+  - type: table
+    name: Table
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks")
+        - '!file.name.contains("Task Index")'
+        - '!file.name.contains("_Task Index")'
+        - '!file.name.contains("state.json")'
+        - '!file.name.contains("_task")'
+        - '!file.ext.contains("base")'
+        - '!file.folder.contains("Archive")'
+        - '!file.folder.contains("Efforts/Tasks/Jobs")'
+        - '!file.name.startsWith("Job - ")'
+    groupBy:
+      property: file.folder
+      direction: ASC
+    order:
+      - file.name
+      - due
+      - task_status
+      - owner
+      - check_in
+      - next_action
+      - waiting_on
+      - blocker
+      - source_link
+      - came_up
+      - file.folder
+      - context
+      - priority
+      - file.ctime
+      - date
+      - project
+      - file.ext
+      - source
+      - created_from
+      - snooze_until
+      - source_id
+      - file.path
+    sort:
+      - property: check_in
+        direction: ASC
+      - property: task_status
+        direction: ASC
+      - property: file.ctime
+        direction: DESC
+      - property: date
+        direction: DESC
+    columnSize:
+      file.name: 401
+      note.owner: 82
+      file.folder: 163
+      note.context: 352
+      note.date: 194
+  - type: table
+    name: Owner Today
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - task_status == "active"
+        - or:
+            - owner == "Owner"
+            - '!owner'
+        - next_action
+        - suspected_done != true
+    order:
+      - priority_rank
+      - file.name
+      - next_action
+      - due
+      - priority
+      - project
+      - verdict
+      - source_link
+    sort:
+      - property: priority_rank
+        direction: ASC
+    limit: 50
+  - type: table
+    name: Waiting
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - task_status == "waiting"
+    order:
+      - file.name
+      - waiting_on
+      - check_in
+      - owner
+      - source_link
+    sort:
+      - property: check_in
+        direction: ASC
+  - type: table
+    name: Delegated
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - task_status == "active"
+        - owner
+        - owner != "Owner"
+    order:
+      - file.name
+      - owner
+      - check_in
+      - next_action
+      - source_link
+    sort:
+      - property: check_in
+        direction: ASC
+  - type: table
+    name: Running Jobs
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Jobs")
+    order:
+      - file.name
+      - task_status
+      - owner
+      - blocker
+      - next_action
+      - running_since
+    sort:
+      - property: task_status
+        direction: ASC
+  - type: table
+    name: Next 24 Hours
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - due <= today() + "1d"
+    order:
+      - file.name
+      - due
+      - task_status
+      - owner
+      - next_action
+      - blocker
+  - type: table
+    name: Next 7 Days
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - due <= today() + "7d"
+    order:
+      - file.name
+      - due
+      - task_status
+      - owner
+      - next_action
+  - type: table
+    name: Waiting or Blocked
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - or:
+            - task_status == "waiting"
+            - task_status == "blocked"
+    order:
+      - file.name
+      - owner
+      - waiting_on
+      - blocker
+      - check_in
+  - type: table
+    name: Done Last 7 Days
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Completed")
+        - file.mtime >= today() - "7d"
+    order:
+      - file.name
+      - owner
+      - file.mtime
+  - type: table
+    name: Now
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - priority_rank
+        - priority_rank <= 20
+        - suspected_done != true
+        - task_status != "snoozed"
+        - task_status != "waiting"
+        - task_status != "running"
+        - task_status != "blocked"
+    order:
+      - priority_rank
+      - file.name
+      - priority_score
+      - rank_reason
+      - due
+      - owner
+      - next_action
+      - source_link
+      - ranked_at
+    sort:
+      - property: priority_rank
+        direction: ASC
+  - type: table
+    name: Backlog
+    filters:
+      and:
+        - file.folder.contains("Efforts/Tasks/Active")
+        - '!file.name.startsWith("Job - ")'
+        - priority_rank > 20
+        - task_status == "active"
+    order:
+      - priority_rank
+      - file.name
+      - priority_score
+      - rank_reason
+      - due
+      - owner
+      - next_action
+    sort:
+      - property: priority_rank
+        direction: ASC

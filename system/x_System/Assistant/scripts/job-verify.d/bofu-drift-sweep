@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for bofu-drift-sweep. End asset: the sweep report
+# written since the Monday slot, covering at least one live page, with no could_not_read rows
+# (an unreadable page is drift we cannot rule out, so that week is NOT covered and a re-run is
+# the right call). Real content drift still counts as a completed sweep: it was reported to
+# #errors by the sweep itself and remediation is a human decision.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job bofu-drift-sweep \
+  --json-file __HARNESS_HOME__/x_System/Assistant/logs/bofu-drift-sweep-latest.json \
+  --json-ts swept_at --json-min pages_swept=1 --json-empty by_rule.could_not_read "$@"

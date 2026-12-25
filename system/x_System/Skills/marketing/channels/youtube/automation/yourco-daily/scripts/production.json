@@ -1,0 +1,168 @@
+{
+  "_comment": "PRODUCTION POINTER for the YourCompany daily video system. This is the hard-swap registry. To swap any stage, repoint the 'production' field to a different module path and bump 'version'. NEVER edit a module in place to change behavior; build a new versioned module dir and repoint here. Mirrors the Skill Registry tab in the Google Sheet (kept in sync by hand or by yourco_video_daily.py).",
+  "sheet_id": "GOOGLE_FILE_ID",
+  "sheet_tab_queue": "Content Queue",
+  "sheet_tab_channels": "Channel Matrix",
+  "sheet_tab_registry": "Skill Registry",
+  "yourco_youtube_channel_id": "YOUTUBE_CHANNEL_ID",
+  "yourco_youtube_refresh_secret": "youtube-refresh-token-yourco",
+  "render_repo": "__HOME__/Websites/side-project-videos",
+  "drive_account": "work",
+  "drive_shared_drive_id": "GOOGLE_SHARED_DRIVE_ID",
+  "drive_shared_drive_name": "Marketing",
+  "drive_video_folder_id": "GOOGLE_FILE_ID",
+  "drive_video_folder_name": "Video (Marketing > Marketing Ops & Execution > Video)",
+  "drive_system_folder_id": "GOOGLE_FILE_ID",
+  "drive_system_folder_name": "YourCompany Feature Videos",
+  "drive_system_folder_link": "https://drive.google.com/drive/folders/GOOGLE_FILE_ID",
+  "_fallback_comment": "SELF-HEAL config. The daily run must NEVER post a raw FAILED and must almost always ship a real video. evergreen_pool is a curated set of registered, QA-known-good full-bleed compositions. When the sheet queue has no eligible/buildable row, or a queue row's composition fails validation/QA/render, the runner falls back to rotating this pool (least-recently-used first) so a real, proven feature video still ships. Only a truly unrecoverable state (even the whole evergreen pool cannot render) emits ONE deduped, human-readable soft notice (never a red FAILED, never daily spam).",
+  "_campaign_direction": "Daily videos must be newly-generated demos of the queue feature in the brand theme. evergreen_pool holds only compliant brand-theme feature-demo comps.",
+  "evergreen_pool": [
+    "YourCoWorkflowTemplate",
+    "YourCoCondLogic30",
+    "YourCoApprovals30",
+    "YourCoDataSets",
+    "YourCoAutomations",
+    "YourCoForms30",
+    "YourCoAIWorkflowGenerator30",
+    "YourCoVisibility30",
+    "YourCoComplianceOpsV3",
+    "YourCoWorkflow"
+  ],
+  "evergreen_features": {
+    "YourCoWorkflowTemplate": "Workflows",
+    "YourCoCondLogic30": "Conditional Logic",
+    "YourCoApprovals30": "Approvals",
+    "YourCoDataSets": "Data Sets",
+    "YourCoAutomations": "Automations",
+    "YourCoForms30": "Forms",
+    "YourCoAIWorkflowGenerator30": "AI Workflow Generator",
+    "YourCoVisibility30": "Reports and visibility",
+    "YourCoComplianceOpsV3": "Compliance operations",
+    "YourCoWorkflow": "Workflows"
+  },
+  "fallback": {
+    "render_attempts": 2,
+    "transient_attempts": 3,
+    "backoff_base_sec": 5,
+    "max_evergreen_attempts": 3,
+    "softnotice_cooldown_days": 7,
+    "upload_evergreen_to_drive": false
+  },
+  "drive_layout": "Save videos directly in the configured shared folder for YourCompany feature videos. Each daily render lands as cleanly-named files directly in that folder (no dated subfolder), named 'YourCompany <Feature> - <aspect> - <YYYY-MM-DD>.mp4' (aspect = 16x9 master / 9x16 vertical / 1x1 square), so they read cleanly alongside the curated videos. The qa_report.json is kept local in the run dir, not uploaded.",
+  "stages": {
+    "content_queue": {
+      "production": "scripts/queue_picker.py",
+      "version": "v1",
+      "contract": "in: today's date -> out: next due video row JSON (video_id, topic, feature, composition, embed_url)"
+    },
+    "scriptwriting": {
+      "production": "modules/script/remotion-narration-v1",
+      "version": "v1",
+      "contract": "in: {topic, feature, duration} -> out: narration JSON at side-project-videos/scripts/narrations/<slug>.json",
+      "note_2026-10-24": "Studio Kit projects carry their own one-take ElevenLabs narration (assets/vo/narration.mp3 + src/vo.json) written under create/video/reference/script-writing-system.md. Auto-generating a new project from a backlog topic is not wired yet; see SKILL.md."
+    },
+    "video_generation": {
+      "production": "modules/videogen/studio-kit-v1",
+      "version": "v1-studio-kit",
+      "previous": "modules/videogen/remotion-v1 (v1, Remotion repo side-project-videos; kept intact, repoint here to roll back)",
+      "candidates": [
+        "fable",
+        "remotion-image-2",
+        "gemini-veo",
+        "hyperframe"
+      ],
+      "contract": "in: {composition = YourCompany Studio Kit project name under videos/ (hf-studio-cut), slug, run dir} -> out: native 16:9 master 1920x1080 + native 9:16 1080x1920 rendered through the configured renderer, both passing final_delivery_gate.py, plus a derived 1:1 square."
+    },
+    "theme": {
+      "production": "side-project-videos/src/themes/yourco.ts",
+      "version": "v1-clean-kinetic",
+      "contract": "Remotion theme module exporting YOURCO_COLORS/YOURCO_FONTS/YOURCO_TYPE/YOURCO_UI/YOURCO_SPRINGS/YOURCO_LAYOUT + logo bookends",
+      "production_studio": "videos/yourco-studio-shared (kit.js, ART-DIRECTION.md)"
+    },
+    "multi_format": {
+      "production": "modules/derive/remotion-native-v2",
+      "version": "v2",
+      "contract": "in: {landscape master MP4, composition_id} -> out: {vertical 1080x1920, square 1080x1080}. Vertical is RENDERED NATIVELY in Remotion from the composition's portrait sibling (explicit native_vertical_comps map, else <Composition>Vertical in Root.tsx). If no native portrait comp exists, or the native render fails, it falls back to the v1 blurred-fill reframe so the run still ships, and reports vertical_mode=derived-fallback plus a warning (surfaced to Discord #errors by the runner). All outputs ffprobe-verified.",
+      "native_vertical_comps": {
+        "YourCoApprovals30": "YourCoApprovals30Vertical",
+        "YourCoAIWorkflowGenerator30": "YourCoAIWorkflowGenerator30Vertical",
+        "YourCoDataSets": "YourCoDataSetsPremiumPortrait",
+        "YourCoWorkflowTemplate": "YourCoWorkflowTemplateVertical",
+        "YourCoWorkflow": "YourCoWorkflowVertical",
+        "YourCoComplianceOpsV3": "YourCoComplianceOpsV3Vertical",
+        "YourCoAutomations": "YourCoAutomationsVertical",
+        "YourCoVisibility30": "YourCoVisibility30Vertical",
+        "YourCoForms30": "YourCoForms30Vertical",
+        "YourCoCondLogic30": "YourCoCondLogic30Vertical"
+      },
+      "native_square_comps": {},
+      "_native_gap_2026-09-02": "All 10 evergreen pool comps have a native portrait sibling. Seven use distinct formats from reference/format-slate.md (screen-recording, typographic, scenario, data-number, split-before-after, pov-waiting, anatomy-exploded) and use no stock photography. Squares are still all derived; no native square comps exist.",
+      "previous": "modules/derive/ffmpeg-reframe-v1 (v1, blurred-fill only; retained as the fallback path)",
+      "portrait_formats": {
+        "YourCoWorkflowTemplateVertical": "screen-recording",
+        "YourCoWorkflowVertical": "typographic",
+        "YourCoComplianceOpsV3Vertical": "scenario",
+        "YourCoAutomationsVertical": "data-number",
+        "YourCoVisibility30Vertical": "split-before-after",
+        "YourCoForms30Vertical": "pov-waiting",
+        "YourCoCondLogic30Vertical": "anatomy-exploded"
+      },
+      "note_2026-10-24": "Under studio-kit-v1 the native 9:16 comes from the project's -vertical sibling (built by yourco-studio-shared/build.py) and the square is derived by ffmpeg-reframe-v1 inside the videogen module; derive/remotion-native-v2 is used only by the remotion-v1 engine."
+    },
+    "thumbnail_seo": {
+      "production": "../../publish",
+      "version": "v1",
+      "contract": "in: {topic, feature, master} -> out: {title, per-channel description, 1280x720 thumbnail}"
+    },
+    "qa_gate": {
+      "production": "modules/qa/visual-v1/qa_gate.py",
+      "version": "v1",
+      "fail_closed": true,
+      "manifests_dir": "qa/manifests",
+      "contract": "in: master MP4 (+ optional layout manifest) -> out: PASS/FAIL. Checks edge-clip, blank-frame, manifest geometry (title-safe, text-overlap, line-through-text), and pixel-anchored accent-line-through-label. Emits a sampled-frame contact sheet for the mandatory visual spot-check. Non-zero exit HARD-blocks Drive-save and approval.",
+      "note_2026-10-24": "Under studio-kit-v1 the fail-closed gate is final_delivery_gate.py on BOTH aspects (the full Studio Kit suite), run inside the videogen module. visual-v1 stays the gate for remotion-v1."
+    },
+    "distribution": {
+      "production": "modules/distribute",
+      "version": "v1-scaffold",
+      "contract": "in: {master, derivatives, title, descriptions, thumbnail, gate=approved} -> out: published links per channel (yt_publish.py for YourCompany YouTube, blotato post.py for socials)"
+    }
+  },
+  "_variation_2026-08-30": "Vary formats using novelty-weighted selection. pick_variant() draws stochastically with a novelty bias over BOTH composition and FORMAT (see marketing/create/video/reference/format-slate.md), hard-excluding the previous run's format whenever two or more formats are actually available. evergreen_formats below tags each pool comp with its slate format. Check whether the available compositions cover enough distinct formats to support variety. Each run therefore also writes runs/.build_requests.json naming the (format, feature) pairs the library is missing. Variety comes from BUILDING those, not from picking.",
+  "evergreen_formats": {
+    "YourCoWorkflowTemplate": "template-a",
+    "YourCoCondLogic30": "template-a",
+    "YourCoApprovals30": "template-a",
+    "YourCoDataSets": "template-a",
+    "YourCoAutomations": "template-a",
+    "YourCoForms30": "template-a",
+    "YourCoAIWorkflowGenerator30": "template-a",
+    "YourCoVisibility30": "template-a",
+    "YourCoComplianceOpsV3": "dark-evidence",
+    "YourCoWorkflow": "template-a"
+  },
+  "format_slate": [
+    "screen-recording",
+    "typographic",
+    "scenario",
+    "data-number",
+    "split-before-after",
+    "pov-waiting",
+    "anatomy-exploded"
+  ],
+  "render_repo_note": "render_repo is used only when video_generation points at remotion-v1.",
+  "_studio_comment_2026-10-24": "Under studio-kit-v1 the evergreen fall-back draws from studio_evergreen_pool (YourCompany Studio Kit projects) instead of the Remotion evergreen_pool. Same novelty rules: never re-ship, no repeat format back to back.",
+  "studio_evergreen_pool": [
+    "yourco-cl-studio",
+    "yourco-ap-studio"
+  ],
+  "studio_evergreen_features": {
+    "yourco-cl-studio": "Conditional Logic",
+    "yourco-ap-studio": "Approvals"
+  },
+  "studio_evergreen_formats": {
+    "yourco-cl-studio": "studio-explainer",
+    "yourco-ap-studio": "studio-ad"
+  }
+}

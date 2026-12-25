@@ -1,0 +1,936 @@
+version: 1
+about: Which people, companies and phrases lead to which skill. Read by resolver.py. A new skill can declare `subjects:` in its own SKILL.md instead.
+aliases: {}
+entity_routes:
+  person:
+    skills:
+    - comms/person-research
+    - vault-ace/mention-sync
+  company:
+    skills:
+    - comms/company-research
+  customer:
+    skills:
+    - yourcompany/customer-research
+    - comms/company-research
+    - utilities/api/dropbox-sign-api
+  vendor:
+    skills:
+    - comms/company-research
+    - utilities/api/dropbox-sign-api
+  contract:
+    skills:
+    - utilities/api/dropbox-sign-api
+    - utilities/sign-documents
+    - comms/negotiation
+  invoice:
+    skills:
+    - utilities/api/quickbooks-api
+  deal:
+    skills:
+    - comms/pipeline-review
+    - utilities/api/hubspot
+    - utilities/api/dropbox-sign-api
+  investor:
+    skills:
+    - comms/person-research
+    - comms/company-research
+  meeting:
+    skills:
+    - utilities/call-recordings
+    - comms/meeting-prep
+    - comms/meeting-followup
+entity_cues:
+  person:
+  - person
+  - contact
+  - lead
+  - candidate
+  - attendee
+  - recipient
+  - prospect
+  - hire
+  - teammate
+  - who is
+  company:
+  - company
+  - agency
+  - firm
+  - org
+  - organization
+  - business
+  - startup
+  - account
+  customer:
+  - customer
+  - client
+  - paying account
+  - arr
+  - mrr
+  - renewal
+  - churn
+  - paid account
+  vendor:
+  - vendor
+  - supplier
+  - contractor
+  - agency we use
+  - subscription to
+  - software provider
+  contract:
+  - contract
+  - msa
+  - sow
+  - nda
+  - dpa
+  - agreement
+  - order form
+  - terms
+  - signature
+  invoice:
+  - invoice
+  - bill
+  - receipt
+  - payment due
+  - overdue payment
+  - charge
+  deal:
+  - deal
+  - pipeline
+  - opportunity
+  - proposal
+  - quote
+  investor:
+  - investor
+  - vc
+  - fund
+  - capital call
+  - lp
+  - fundraising
+  meeting:
+  - meeting
+  - call
+  - zoom
+  - sync
+  - demo
+  - debrief
+  - transcript
+  - recording
+  - '1:1'
+entity_priority:
+- customer
+- person
+- company
+- vendor
+- investor
+- contract
+- deal
+- invoice
+- meeting
+curated_triggers:
+  marketing/create/copy/value-equation:
+  - website copy
+  - homepage copy
+  - landing page copy
+  - page copy
+  - web copy
+  - headline
+  - headlines
+  - subhead
+  - subheading
+  - copywriting
+  - improve the copy
+  - improve this copy
+  - rewrite the copy
+  - update the copy
+  - copy variations
+  - value equation
+  - hormozi lens
+  - hormozi copy
+  - cold outreach email
+  - cold email
+  - outreach email
+  - marketing email
+  - email copywriting
+  - ad copy
+  - button copy
+  - cta copy
+  thinking/proactive-skill-design:
+  - proactive skill
+  - create a proactive skill
+  - build a proactive agent
+  - proactive agent
+  - new recurring job
+  - make a new job
+  - nudge job
+  - weekly nudge
+  - daily beat
+  - weekly beat
+  - daily pulse
+  - weekly pulse
+  - recurring job
+  - proactive coach
+  - scheduled agent
+  - dash schedule prompt
+  - channel agent
+  - tune up a beat
+  utilities/api/dropbox-sign-api:
+  - signed agreement
+  - signed contract
+  - did they sign
+  - is it signed
+  - signed copy
+  - order form
+  - statement of work
+  - contract terms
+  - renewal date
+  - what did we sign
+  - what we signed
+  - what have we signed
+  - signed with
+  - agreement with
+  - customer contract
+  - vendor contract
+  - deal contract
+  - nda with
+  - hellosign
+  - dropbox sign
+  utilities/pdf-forms:
+  - fill this pdf
+  - fill out the pdf
+  - fill the form
+  - fill out this form
+  - complete this pdf
+  - complete the form
+  - pdf form
+  - fillable pdf
+  - redline this pdf
+  - clean up the contract
+  utilities/sign-documents:
+  - sign this
+  - sign the contract
+  - sign this document
+  - countersign
+  - put my signature on it
+  comms/company-research:
+  - company research
+  - research this company
+  - look up this company
+  - who is this company
+  - what does this company do
+  - background on a company
+  - company background
+  - company brief
+  - company profile
+  - account research
+  - due diligence
+  - prospect research
+  - vendor research
+  - partner research
+  - investor research
+  - acquisition target
+  - competitor company lookup
+  - tell me about acme
+  - what do we know about this company
+  - company funding
+  - company headcount
+  - company hq
+  - company leadership
+  - firmographics
+  - enrich company
+  - company enrichment
+  - apollo company
+  - hubspot company
+  - attio company
+  - atlas/companies
+  - company note
+  - check out this business
+  - dig into this company
+  - org research
+  - domain lookup
+  - owner mentions a company
+  - company came up in conversation
+  - drafting an email to a company
+  - follow-up to an account
+  - recap for a customer
+  - task mentions a company
+  comms/person-research:
+  - person research
+  - who is x
+  - who is this person
+  - look up this person
+  - background on
+  - background check on someone
+  - research this contact
+  - contact research
+  - lead research
+  - candidate research
+  - linkedin profile lookup
+  - find info on
+  - what do we know about
+  - tell me about this person
+  - profile this person
+  - person brief
+  - dossier
+  - enrich contact
+  - contact enrichment
+  - attio person
+  - atlas/people
+  - people note
+  - job title and company
+  - work history
+  - find their email
+  - prospect person
+  - meeting attendee research
+  - investor person research
+  - who am i meeting
+  - person mentioned in email
+  - new contact came up
+  - owner mentions a person
+  - talking about someone
+  - someone came up in conversation
+  - drafting an email to someone
+  - writing a reply
+  - writing a follow-up
+  - follow up with
+  - writing a recap
+  - meeting recap
+  - before messaging a contact
+  - task mentions a person
+  - who is he
+  - who is she
+  yourcompany/customer-research:
+  - customer research
+  - existing customer
+  - yourcompany customer
+  - ps customer
+  - research a customer
+  - customer account
+  - customer health
+  - customer usage
+  - account review
+  - customer background
+  - who is this customer
+  - look up customer
+  - chartmogul customer
+  - mrr for customer
+  - subscription details
+  - customer churn risk
+  - renewal research
+  - expansion research
+  - customer success prep
+  - qbr prep
+  - customer history
+  - support history
+  - customer plan
+  - paying customer
+  - customer profile
+  - customer brief
+  - account health check
+  utilities/research-routing:
+  - research routing
+  - research source order
+  - source ladder
+  - where to look
+  - which sources to search
+  - research order
+  - verify a fact
+  - unverified
+  - could not find
+  - search every source
+  - research ladder
+  - sources tried
+  - find information
+  - research protocol
+  - lookup order
+  - search strategy
+  - research checklist
+  - fact finding
+  - deep search
+  - where is this info
+  - research anything
+  - what sources
+  - verify before claiming
+  - no hedging research
+  - exhaust sources
+  task-management/task-processing:
+  - process my tasks
+  - process tasks
+  - process the task list
+  - task hygiene
+  - clean up my tasks
+  - work my tasks
+  - need processing tasks
+  - research new tasks
+  - deep research on tasks
+  - run task processing
+  comms/followup-driver:
+  - follow-up email
+  - follow up email
+  - draft a follow-up
+  - draft a follow up
+  - follow up with
+  - promised recap
+  - recap we promised
+  - send the recap
+  - owe a follow up
+  - chase a reply
+  - open follow-ups
+  - follow-up obligations
+  - unsent follow up drafts
+synonyms:
+  email:
+  - send an email
+  - write an email
+  - mail
+  - gmail
+  slack:
+  - slack message
+  - slack channel
+  teams:
+  - microsoft teams
+  - teams chat
+  linkedin:
+  - linkedin post
+  - linkedin profile
+  seo:
+  - search engine optimization
+  - google ranking
+  - organic traffic
+  video:
+  - clip
+  - make a video
+  - edit a video
+  blog:
+  - blog post
+  - article
+  - write a post
+  meeting:
+  - call
+  - sync
+  - zoom
+  - meeting notes
+  calendar:
+  - schedule
+  - book a time
+  - availability
+  tax:
+  - taxes
+  - tax return
+  youtube:
+  - youtube video
+  - yt
+  tweet:
+  - x post
+  - twitter
+  deck:
+  - slides
+  - presentation
+  pitch:
+  - pitch deck
+  - investor deck
+  research:
+  - look up
+  - find out about
+  - background on
+  - dig into
+  triage:
+  - sort through
+  - what needs action
+  task:
+  - todo
+  - action item
+  tasks:
+  - todos
+  - action items
+  api:
+  - api call
+  - integration
+  - endpoint
+  crm:
+  - crm record
+  - contact record
+  attio:
+  - crm
+  - attio record
+  hubspot:
+  - crm
+  - hubspot deal
+  image:
+  - picture
+  - graphic
+  - generate an image
+  thumbnail:
+  - youtube thumbnail
+  - cover image
+  travel:
+  - trip
+  - flight
+  - hotel
+  investing:
+  - stocks
+  - portfolio
+  - brokerage
+  nutrition:
+  - diet
+  - meal plan
+  wellness:
+  - health
+  - sleep
+  - exercise
+  n8n:
+  - n8n workflow
+  - automation workflow
+  cloudflare:
+  - workers
+  - dns
+  git:
+  - github
+  - repo
+  - pull latest
+  - stale clone
+  transcript:
+  - transcription
+  - what was said
+  transcribe:
+  - transcription
+  - speech to text
+  design:
+  - ui
+  - layout
+  proposal:
+  - quote
+  - scope doc
+  follow:
+  - follow up
+  - chase
+  - nudge
+  intro:
+  - introduction
+  - warm intro
+  recap:
+  - summary
+  - what happened
+  digest:
+  - summary
+  - roundup
+  metrics:
+  - kpis
+  - numbers
+  audit:
+  - review
+  - health check
+  credential:
+  - password
+  - api key
+  - token
+  - keychain
+  podcast:
+  - audio
+  - episode
+  screenshots:
+  - screen capture
+  - screengrab
+  backlinks:
+  - link building
+  - inbound links
+  keywords:
+  - keyword research
+  - search terms
+  competitors:
+  - competitor analysis
+  website:
+  - site
+  - web page
+  loom:
+  - loom video
+  - screen recording
+  discord:
+  - discord channel
+  jira:
+  - ticket
+  - yourcompany ticket
+  linear:
+  - ticket
+  - dash ticket
+  notion:
+  - notion page
+  quickbooks:
+  - accounting
+  - expenses
+  chartmogul:
+  - mrr
+  - arr
+  sign:
+  - signature
+  - e-sign
+  insurance:
+  - claim
+  negotiation:
+  - negotiate
+  - counteroffer
+  investor:
+  - fundraising
+  - vc
+  ads:
+  - paid ads
+  - advertising
+  browser:
+  - login wall
+  - chrome
+  qa:
+  - test
+  - quality check
+  deploy:
+  - ship
+  - release
+  - go live
+subjects:
+  automations/case-study-launcher: []
+  automations/cfo-daily: []
+  automations/convo: []
+  automations/cx-chat-coverage: []
+  automations/daily-nudge: []
+  automations/education-video-weekly: []
+  automations/launch-ticker: []
+  automations/meeting-mining:
+  - meeting
+  automations/morning-pulse: []
+  automations/nightly-helper: []
+  automations/product-healthcheck: []
+  automations/product-launch-tracker: []
+  automations/product-metrics-dashboard: []
+  automations/routine-governor: []
+  automations/task-helper: []
+  automations/ultra-repair: []
+  automations/unfinished-objectives: []
+  comms: []
+  comms/calendar-management:
+  - meeting
+  comms/call-prep:
+  - meeting
+  - person
+  - company
+  comms/capture: []
+  comms/chat: []
+  comms/claim-verification: []
+  comms/company-research:
+  - company
+  - vendor
+  comms/email: []
+  comms/email-qa: []
+  comms/email/intro-email-writing: []
+  comms/followup-driver:
+  - meeting
+  - person
+  comms/intro:
+  - person
+  comms/linkedin: []
+  comms/loom: []
+  comms/manage-attio-lead-lists:
+  - person
+  comms/meeting-followup:
+  - meeting
+  comms/meeting-prep:
+  - meeting
+  - person
+  - company
+  comms/negotiation:
+  - contract
+  - deal
+  comms/outbound-consistency: []
+  comms/person-research:
+  - person
+  comms/pipeline-review:
+  - deal
+  comms/product-bd-pulse: []
+  comms/relationship-nudge:
+  - person
+  comms/research: []
+  comms/send-audit: []
+  comms/slack: []
+  comms/teams: []
+  content: []
+  content/cadence: []
+  content/capture: []
+  content/lsd: []
+  content/mine: []
+  content/organize: []
+  content/track-performance: []
+  content/weekly-performance-review: []
+  eli5: []
+  integrate: []
+  log: []
+  log/codex: []
+  marketing: []
+  marketing/agency-admin: []
+  marketing/channels/social/blotato-post: []
+  marketing/channels/social/product-social-profiles: []
+  marketing/channels/youtube/api: []
+  marketing/channels/youtube/automation/yourco-daily: []
+  marketing/channels/youtube/publish: []
+  marketing/channels/youtube/thumbnails/product: []
+  marketing/channels/youtube/transcript: []
+  marketing/content-admin: []
+  marketing/create: []
+  marketing/create/blog: []
+  marketing/create/clip-description: []
+  marketing/create/content-editor: []
+  marketing/create/copy: []
+  marketing/create/copy/value-equation: []
+  marketing/create/diagram: []
+  marketing/create/flyer: []
+  marketing/create/google-docs: []
+  marketing/create/google-sheets: []
+  marketing/create/image: []
+  marketing/create/image/character: []
+  marketing/create/image/product: []
+  marketing/create/in-app-card: []
+  marketing/create/instagram: []
+  marketing/create/linkedin: []
+  marketing/create/meta-ad: []
+  marketing/create/one-pager: []
+  marketing/create/pitch-deck: []
+  marketing/create/pitch-deck-typed: []
+  marketing/create/pitch-deck-typed/themes/yourco: []
+  marketing/create/pitch-deck/themes/customer-palette: []
+  marketing/create/pitch-deck/themes/side-project: []
+  marketing/create/pitch-deck/themes/theme-b: []
+  marketing/create/pitch-deck/themes/yourco: []
+  marketing/create/presentation-narrative: []
+  marketing/create/tiktok: []
+  marketing/create/tweet: []
+  marketing/create/twitter-thread: []
+  marketing/create/two-pager: []
+  marketing/create/two-pager/themes/yourco: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-1: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-10: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-11: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-12: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-2: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-3: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-4: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-5: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-6: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-7: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-8: []
+  marketing/create/two-pager/themes/yourco/yourco-theme-9: []
+  marketing/create/video: []
+  marketing/create/video/experimental/cpp-3d-styles: []
+  marketing/create/video/experimental/every-launch: []
+  marketing/create/video/experimental/explainer-styles: []
+  marketing/create/video/experimental/higgsfield: []
+  marketing/create/video/experimental/product-launch-motion: []
+  marketing/create/video/experimental/seedance-kling-addon: []
+  marketing/create/video/experimental/varg-ugc-ad: []
+  marketing/create/video/experimental/video-shotcraft: []
+  marketing/create/video/experimental/website-to-video: []
+  marketing/create/video/formats/cinematic-live-action-ad: []
+  marketing/create/video/formats/editing-router: []
+  marketing/create/video/formats/editing-router/linkedin: []
+  marketing/create/video/formats/editing-router/reels: []
+  marketing/create/video/formats/editing-router/shorts: []
+  marketing/create/video/formats/editing-router/tiktok: []
+  marketing/create/video/formats/editing-router/x: []
+  marketing/create/video/formats/editing-router/youtube: []
+  marketing/create/video/formats/page-scroll-recording: []
+  marketing/create/video/formats/social-formats: []
+  marketing/create/video/planning/youtube-script: []
+  marketing/create/video/production/hyperframes/explainer: []
+  marketing/create/video/production/hyperframes/motion-agent: []
+  marketing/create/video/production/remotion/product-pipeline: []
+  marketing/create/writing-systems: []
+  marketing/create/x-article: []
+  marketing/google-ads: []
+  marketing/industry-scan: []
+  marketing/launch-playbook: []
+  marketing/post: []
+  marketing/press-release: []
+  marketing/promote: []
+  marketing/seo: []
+  marketing/seo/audit: []
+  marketing/seo/backlinks: []
+  marketing/seo/competitors: []
+  marketing/seo/content-ideas: []
+  marketing/seo/daily-agent: []
+  marketing/seo/geo: []
+  marketing/seo/keywords: []
+  marketing/seo/rankings: []
+  marketing/seo/report: []
+  marketing/seo/serp: []
+  marketing/speaking-slots: []
+  marketing/taste: []
+  marketing/tracker-sync: []
+  marketing/voice-lab: []
+  marketing/websites/owner-blog: []
+  marketing/websites/owner-blog/cross-post: []
+  marketing/websites/owner-blog/image-generation: []
+  marketing/websites/owner-pages: []
+  marketing/websites/site-b: []
+  marketing/websites/site-b/blog-post-publish: []
+  marketing/websites/site-b/blog-post-research: []
+  marketing/websites/site-b/blog-refresh: []
+  marketing/websites/site-b/email: []
+  marketing/websites/site-d: []
+  marketing/websites/site-d/image-generation: []
+  marketing/websites/yourcompany: []
+  marketing/websites/yourcompany/battle: []
+  marketing/websites/yourcompany/blog: []
+  marketing/websites/yourcompany/blog-refresh: []
+  marketing/websites/yourcompany/blog/case-study: []
+  marketing/websites/yourcompany/blog/diagram: []
+  marketing/websites/yourcompany/blog/opinion: []
+  marketing/websites/yourcompany/blog/seo: []
+  marketing/websites/yourcompany/bofu-page: []
+  marketing/websites/yourcompany/demand-page: []
+  marketing/websites/yourcompany/demand-page-refresh: []
+  marketing/websites/yourcompany/page: []
+  marketing/websites/yourcompany/page-performance: []
+  marketing/websites/yourcompany/use-case: []
+  marketing/websites/yourproduct-web: []
+  marketing/websites/yourproduct-web/customer-story: []
+  personal/accountability-coach: []
+  personal/batch-content-publish: []
+  personal/content-idea-generation: []
+  personal/content-ideas: []
+  personal/content-queue: []
+  personal/daily-content-driver: []
+  personal/daily-content-written: []
+  personal/day-planning: []
+  personal/evening-recap: []
+  personal/executive-coach: []
+  personal/flight-booking: []
+  personal/growth/Hormozi: []
+  personal/investing: []
+  personal/midday-ping: []
+  personal/personal-brand: []
+  personal/personality-entry-weekly: []
+  personal/speech-coach: []
+  personal/travel: []
+  personal/wellness: []
+  product-linear: []
+  second-brain-populate: []
+  second-brain/llm-wiki: []
+  second-brain/travel-email: []
+  security/credential-access: []
+  security/post-quantum-readiness: []
+  security/second-brain-guard: []
+  skill-doctor: []
+  skill-drafts: []
+  skill-finder: []
+  skill-update: []
+  social/loom-community-post: []
+  task-management: []
+  task-management/task-processing: []
+  thinking/approval-asks: []
+  thinking/council: []
+  thinking/principle-first: []
+  thinking/proactive-skill-design: []
+  thinking/right-problem-first: []
+  triage: []
+  triage/attio: []
+  triage/email: []
+  triage/email/auto-process: []
+  triage/notes: []
+  triage/slack: []
+  triage/tasks: []
+  triage/whatsapp: []
+  triage/yourco: []
+  utilities/api/apple-mail-api: []
+  utilities/api/asc-api: []
+  utilities/api/blotato-api: []
+  utilities/api/canva-api: []
+  utilities/api/chartmogul-api:
+  - customer
+  utilities/api/clearbit-api:
+  - company
+  utilities/api/cloudflare-api: []
+  utilities/api/discord-api: []
+  utilities/api/dropbox-sign-api:
+  - contract
+  - customer
+  - vendor
+  - deal
+  utilities/api/github-api: []
+  utilities/api/gmail-api: []
+  utilities/api/gong-api:
+  - meeting
+  - customer
+  utilities/api/google-calendar-api:
+  - meeting
+  utilities/api/google-drive-api: []
+  utilities/api/google-search-performance: []
+  utilities/api/higgsfield-api: []
+  utilities/api/hubspot:
+  - deal
+  - person
+  - company
+  utilities/api/hunter-api:
+  - person
+  utilities/api/ideogram-api: []
+  utilities/api/jira-api: []
+  utilities/api/linear-api: []
+  utilities/api/linkedin: []
+  utilities/api/microsoft-365: []
+  utilities/api/n8n-yourcompany-api: []
+  utilities/api/proposal-tool:
+  - deal
+  - contract
+  utilities/api/quickbooks-api:
+  - invoice
+  utilities/api/slack-api: []
+  utilities/api/teams-api: []
+  utilities/api/whatsapp-api: []
+  utilities/api/x-api: []
+  utilities/api/zoom:
+  - meeting
+  utilities/attio:
+  - person
+  - company
+  utilities/browser-access: []
+  utilities/call-recordings:
+  - meeting
+  utilities/cloudflare: []
+  utilities/computers: []
+  utilities/dashboard: []
+  utilities/discord-token-rotate: []
+  utilities/git: []
+  utilities/gws-auth: []
+  utilities/handoff: []
+  utilities/hunter:
+  - person
+  utilities/message-to-audio: []
+  utilities/overnight-digest: []
+  utilities/pdf-forms: []
+  utilities/personal-podcast: []
+  utilities/railway: []
+  utilities/recap: []
+  utilities/record-enrichment:
+  - person
+  - company
+  utilities/research-routing: []
+  utilities/screenshots: []
+  utilities/sign-documents:
+  - contract
+  utilities/slack-file-download-workaround: []
+  utilities/transcribe: []
+  utilities/vault-asset-guard: []
+  vault-ace: []
+  vault-ace/demo-showcase: []
+  vault-ace/mention-sync:
+  - person
+  - company
+  vault-ace/update-profile:
+  - person
+  - company
+  vault-ace/weekly-review: []
+  yourcompany/company-pulse:
+  - company
+  yourcompany/customer-research:
+  - customer
+  - company
+  yourcompany/l-and-d: []
+  yourcompany/saas-analyst: []
+  yourcompany/screenshot-sanitizer: []
+  yourcompany/yourco-daily-content: []
+  yourcompany/yourcompany-metrics: []

@@ -1,0 +1,38 @@
+name: Deploy Brain Board
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'x_System/Dashboards/brain-board/src/**'
+      - 'x_System/Dashboards/brain-board/package.json'
+      - 'x_System/Dashboards/brain-board/astro.config.mjs'
+      - 'x_System/Dashboards/brain-board/wrangler.jsonc'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Skip vault backup auto-commits
+    if: "!contains(github.event.head_commit.message, 'vault backup')"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: x_System/Dashboards/brain-board
+        run: npm ci || npm install
+
+      - name: Build
+        working-directory: x_System/Dashboards/brain-board
+        run: npx astro build
+
+      - name: Deploy to Cloudflare Workers
+        working-directory: x_System/Dashboards/brain-board
+        run: npx wrangler deploy --config dist/server/wrangler.json
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: you@personal.example

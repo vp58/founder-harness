@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs a safety hook with a Python that works on this computer. Nothing here names a folder or a computer, so the hooks
+# keep working after the folder is renamed, moved or opened on a second computer.
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit 2
+[ -x "$root/.harness/bin/python3" ] && exec "$root/.harness/bin/python3" "$@"      # chosen by the installer
+new_enough='import sys; raise SystemExit(sys.version_info < (3, 10))'
+for py in "$root/.venv/bin/python3" /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 python3; do
+  command -v "$py" >/dev/null 2>&1 && "$py" -I -S -c "$new_enough" 2>/dev/null && exec "$py" "$@"
+done
+echo "BLOCKED: the safety hooks need Python 3.10 or later and found none on this computer. Install it from python.org, then run .harness/bin/harness doctor." >&2
+exit 2

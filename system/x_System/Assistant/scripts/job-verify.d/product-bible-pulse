@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for product-bible-pulse. Without one, the job's shadow
+# contract never stamps a success heartbeat, so weekly-catchup.py re-ran a delivered pulse and
+# reported "last success: never". End asset: the job's own required last step, a commit tagged
+# [product-bible-pulse] on the live remote (origin/main) since the Tuesday slot, plus a
+# "## [product-bible-pulse]" entry in a daily log dated on or after the slot. Read-only (no fetch).
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt, importlib.util, subprocess, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("cwea", "__HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+job = "product-bible-pulse"
+vault = Path("__HARNESS_HOME__")
+try:
+    slot = m.weekly_slot(job, dt.datetime.now().astimezone())
+    r = subprocess.run(["git", "-C", str(vault), "log", "origin/main", "--since", slot.isoformat(),
+                        "--fixed-strings", "--grep", f"[{job}]", "--format=%h %cI %s", "-n", "1"],
+                       capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        raise RuntimeError(f"git log failed: {(r.stderr or '')[:200]}")
+    commit = r.stdout.strip()
+    if not commit:
+        raise RuntimeError(f"no [{job}] commit on origin/main since {slot.isoformat()}")
+    day, entry = slot.date(), None
+    while day <= dt.date.today() and not entry:
+        f = vault / f"x_System/Assistant/daily/{day.isoformat()}.md"
+        if f.exists() and f"## [{job}]" in f.read_text(errors="ignore"):
+            entry = f.name
+        day += dt.timedelta(days=1)
+    if not entry:
+        raise RuntimeError(f"no ## [{job}] daily log entry since {slot.date()}")
+    print(f"HEALTHY: {job} slot {slot.isoformat()}: pushed commit {commit}; daily log {entry}")
+except Exception as exc:
+    print(f"FAILED: {job}: {exc}"); sys.exit(1)
+PY

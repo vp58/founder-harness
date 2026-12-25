@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# End-asset proof-of-work verifier for content-admin-daily.
+# Confirms today's deterministic snapshot and control-loop artifacts landed fresh,
+# golden_check.py passes, and premise_gate.py passes on all surviving suggestions.
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+SKILL="${VAULT}/x_System/Skills/marketing/content-admin"
+TODAY="$(TZ=America/New_York date +%Y-%m-%d)"
+RUN_DIR="${SKILL}/state/runs/${TODAY}"
+SNAP="${RUN_DIR}/snapshot.json"
+LOOP="${RUN_DIR}/control-loop.json"
+PREM="${RUN_DIR}/premises.json"
+
+[ -s "${SNAP}" ] || { echo "content-admin-daily verify: missing ${SNAP}"; exit 1; }
+[ -s "${LOOP}" ] || { echo "content-admin-daily verify: missing ${LOOP}"; exit 1; }
+
+age=$(( $(date +%s) - $(stat -f %m "${LOOP}") ))
+[ "${age}" -le 7200 ] || { echo "content-admin-daily verify: control-loop.json stale (age ${age}s)"; exit 1; }
+
+/usr/bin/python3 -m json.tool "${SNAP}" >/dev/null
+/usr/bin/python3 -m json.tool "${LOOP}" >/dev/null
+/usr/bin/python3 "${SKILL}/scripts/golden_check.py" >/dev/null
+
+if [ -s "${PREM}" ]; then
+  /usr/bin/python3 "${VAULT}/x_System/Scripts/premise_gate.py" check "${PREM}" >/dev/null
+fi
+
+echo "content-admin-daily verify: ok (${TODAY}, age ${age}s, golden + premise gates pass)"

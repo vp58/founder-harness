@@ -1,0 +1,3 @@
+name: "wellness-morning-prompt"
+prompt: "EXEC python3 \"__HARNESS_HOME__/x_System/Skills/personal/wellness/scripts/morning_prompt.py\""
+calendar: {"Minute": 0}

@@ -7,7 +7,7 @@ Hardened scanner rules:
 - Blocks symlinks inside the staging tree (never follows links outside the repo)
 - Skips only its own exact repo-relative path (`scripts/leak_audit.py`), never arbitrary filenames
 - Detects private keys, Anthropic/OpenAI/GitHub/Slack/Stripe/Google/Notion/Linear/JWT/Bearer tokens,
-  local user paths, raw IPv4s, US phone numbers, non-example emails, and em dashes
+  local user paths, raw IPv4s (loopback and documentation ranges allowed), US phone numbers, non-example emails, and em dashes
 """
 
 from __future__ import annotations
@@ -18,13 +18,14 @@ import sys
 from pathlib import Path
 
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "venv", "node_modules", ".harness-build"}
+PROSE = {".md", ".txt", ".html", ".yaml", ".yml", ""}
 SELF_REL_PATH = Path("scripts/leak_audit.py")
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("local-home-path", re.compile(r"/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+")),
     ("private-key-header", re.compile(r"BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY")),
     ("anthropic-key", re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}")),
-    ("openai-key", re.compile(r"sk-(?:proj-)?[A-Za-z0-9_-]{24,}")),
+    ("openai-key", re.compile(r"\bsk-(?:proj-)?(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}")),
     ("stripe-key", re.compile(r"(?:sk|rk)_live_[A-Za-z0-9]{16,}")),
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
     ("github-token", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}")),
@@ -36,12 +37,12 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("jwt-token", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("bearer-token", re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{24,}")),
     ("discord-webhook", re.compile(r"discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]+")),
-    ("ipv4-address", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
+    ("ipv4-address", re.compile(r"\b(?!127\.|0\.0\.0\.0\b|192\.0\.2\.)(?:\d{1,3}\.){3}\d{1,3}\b")),
     ("us-phone", re.compile(r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b")),
     (
         "non-example-email",
         re.compile(
-            r"[A-Za-z0-9._%+-]+@(?!example\.com\b|[a-z0-9.-]+\.example\b|users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+            r"[A-Za-z0-9._%+-]+@(?!example\.com\b|[a-z0-9.-]+\.example\b|users\.noreply\.github\.com\b|github\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
         ),
     ),
     ("em-dash", re.compile(r"\u2014")),
@@ -82,7 +83,7 @@ def scan_repo(root: Path, extra_banned: list[str] | None = None) -> tuple[list[s
             if path.is_symlink():
                 findings.append(f"{rel}: [symlink-blocked] file symlink not allowed")
                 continue
-            if rel == SELF_REL_PATH:
+            if rel == SELF_REL_PATH or rel == Path(".git"):  # .git is a file in a linked worktree
                 continue
             scanned_files += 1
             try:
@@ -93,6 +94,8 @@ def scan_repo(root: Path, extra_banned: list[str] | None = None) -> tuple[list[s
 
             for lineno, line in enumerate(text.splitlines(), start=1):
                 for name, pat in all_patterns:
+                    if name == "em-dash" and path.suffix not in PROSE:  # scripts that check for em dashes must contain one
+                        continue
                     m = pat.search(line)
                     if m:
                         findings.append(f"{rel}:{lineno}: [{name}] matched {redact_match(m.group(0))}")

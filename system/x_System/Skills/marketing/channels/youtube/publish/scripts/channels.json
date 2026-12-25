@@ -1,0 +1,43 @@
+{
+  "_comment": "Channel registry for the youtube-publish orchestrator. One entry per brand channel. No playlists by design. qa_slack_channel is the Slack channel id that the QA preview is posted to before any live publish; set per brand. Until a dedicated marketing/video channel exists, the safe default is a private staging channel. Change qa_slack_channel here when the brand video channel is created.",
+  "yourcompany": {
+    "label": "YourCompany",
+    "channel_id": "UC_YOURCOMPANY_CHANNEL_ID",
+    "refresh_secret": "youtube-refresh-token-yourcompany",
+    "category_id": 28,
+    "default_tags": ["yourcompany", "workflow", "ai", "compliance operations", "process management"],
+    "default_privacy": "private",
+    "thumbnail_skill": "yourcompany",
+    "qa_slack_channel": "C0EXRWS000",
+    "homepage": "https://company.example",
+    "tone": "Confident, practical, operator-to-operator. YourCompany is an operations platform: workflows, AI, audit-ready process. No hype, concrete nouns, plain verbs.",
+    "cta_lines": [
+      "Try YourCompany free: https://company.example",
+      "Book a demo: https://company.example/demo"
+    ],
+    "hashtags": ["#YourCompany", "#Workflow", "#AI", "#ComplianceOps"]
+  },
+  "site-b": {
+    "label": "site-b",
+    "channel_id": "UC_SITE_B_CHANNEL_ID",
+    "refresh_secret": "youtube-refresh-token-site-b",
+    "category_id": 27,
+    "default_tags": ["site-b", "guides", "templates", "operations", "best practices"],
+    "default_privacy": "private",
+    "thumbnail_skill": "site-b",
+    "qa_slack_channel": "C0EXRWS000",
+    "homepage": "https://site-b.example",
+    "tone": "Use the channel's approved voice and verified product description. Keep instructional content clear and accurate.",
+    "cta_lines": [
+      "Get ready-to-edit templates: https://site-b.example",
+      "Browse the template library: https://site-b.example/library"
+    ],
+    "hashtags": ["#site-b", "#Templates", "#Operations", "#Guides"],
+    "bookends": {
+      "_comment": "Brand 'slide wipe' intro + outro. The product-video generation cron (product-refresh/scripts/daily_product_video.py) already bakes these onto every video it generates, so videos from that pipeline are PRE-BOOKENDED and must NOT be bookended again here. These paths exist so the publish orchestrator can apply them to a ONE-OFF video that did not go through the generation cron, via --bookends. Default OFF to avoid double bookends.",
+      "intro": "x_System/Skills/marketing/websites/site-b/product-refresh/assets/bookends/site-b-intro-slide-wipe.mp4",
+      "outro": "x_System/Skills/marketing/websites/site-b/product-refresh/assets/bookends/site-b-outro-slide-wipe.mp4",
+      "concat_script": "x_System/Skills/utilities/notebooklm/scripts/add_bookends.sh"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+name: Conflict markers
+
+# Backstop for commits that never pass through a local git hook,
+# including edits written through the GitHub API.
+# Fails the run, which emails the repo owner,
+# when a pushed .md file holds <<<<<<< / ======= / >>>>>>> markers.
+# Light by design: no checkout; reads only the changed files through the API.
+
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    # Skip machine backup and merge commits.
+    # They already pass the local pre-commit hook. API edits still run.
+    if: "!startsWith(github.event.head_commit.message, 'vault backup') && !startsWith(github.event.head_commit.message, 'Merge ')"
+    timeout-minutes: 5
+    steps:
+      - name: Scan changed Markdown files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -u
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
+          gh api "repos/$REPO/compare/$BEFORE...$AFTER" --paginate \
+            --jq '.files[] | select(.status != "removed") | .filename' \
+            | grep -E '\.md$' | grep -v '\.obsidian/plugins/obsidian-git/' | sort -u > files.txt || true
+          bad=0
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$f")
+            gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/$enc?ref=$AFTER" > body.md 2>/dev/null || continue
+            if grep -qE '^conflict-markers: allow[[:space:]]*$' body.md; then continue; fi
+            if awk '/^[ \t]*(```|~~~)/{f=!f;next} f{next}
+                    /^<<<<<<<( |$)/{s=1;next} s==1&&/^=======[ \t]*$/{s=2;next}
+                    s==2&&/^>>>>>>>( |$)/{found=1} END{exit !found}' body.md; then
+              echo "::error file=$f::git conflict markers committed"; bad=1
+            fi
+          done < files.txt
+          exit $bad

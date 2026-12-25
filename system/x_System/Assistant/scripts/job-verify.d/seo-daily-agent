@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# End-asset verifier for seo-daily-agent.
+# Exits 0 only when today's SEO daily run recorded real work:
+#   - [seo-daily-agent] entry in today's daily log, OR
+#   - git commit tagged [seo-daily-agent] today, OR
+#   - seo daily-agent learning/state file updated today (ET).
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+
+/usr/bin/python3 - "${VAULT}" "${TODAY}" <<'PY'
+import datetime as dt
+import subprocess
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+vault = Path(sys.argv[1])
+today = sys.argv[2]
+et = ZoneInfo("America/New_York")
+
+daily = vault / f"x_System/Assistant/daily/{today}.md"
+if daily.exists() and "[seo-daily-agent]" in daily.read_text(errors="ignore"):
+    print(f"OK seo-daily-agent {today}: daily log entry present")
+    sys.exit(0)
+
+try:
+    out = subprocess.check_output(
+        ["git", "-C", str(vault), "log", f"--since={today} 00:00:00", "--grep=\\[seo-daily-agent\\]", "--oneline", "-n", "1"],
+        text=True, timeout=15
+    ).strip()
+    if out:
+        print(f"OK seo-daily-agent {today}: commit {out[:60]}")
+        sys.exit(0)
+except Exception:
+    pass
+
+state_dir = vault / "x_System/Skills/marketing/seo/daily-agent/state"
+if state_dir.exists():
+    for f in state_dir.glob("*"):
+        if f.is_file():
+            mday = dt.datetime.fromtimestamp(f.stat().st_mtime, et).strftime("%Y-%m-%d")
+            if mday == today:
+                print(f"OK seo-daily-agent {today}: state file {f.name} updated today")
+                sys.exit(0)
+
+print(f"FAIL seo-daily-agent {today}: no daily log entry, commit, or state update found")
+sys.exit(1)
+PY

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #FFFFFF; font-family: Arial, Helvetica, sans-serif; }
+      #root { position: relative; }
+      .clip { position: absolute; }
+      .logo { top: 130px; left: 0; right: 0; text-align: center; }
+      .logo img { width: 320px; height: auto; }
+      .stage { top: 0; left: 0; width: 1920px; height: 1080px; }
+      /* tasteful: single focus, generous whitespace, one accent used once */
+      .kline { position: absolute; left: 0; right: 0; text-align: center; color: #1F2937; font-weight: 800; letter-spacing: -2.5px; line-height: 1.04; }
+      .l1 { top: 430px; font-size: 92px; }
+      .l2 { top: 560px; font-size: 92px; }
+      .accent { color: #2F6FED; }
+      .rule { position: absolute; top: 715px; left: 50%; width: 0; height: 5px; margin-left: 0; background: #2F6FED; border-radius: 3px; transform: translateX(-50%); }
+      .end { top: 470px; left: 0; right: 0; text-align: center; color: #1F2937; font-weight: 800; font-size: 80px; letter-spacing: -2px; }
+      .endsub { top: 615px; left: 0; right: 0; text-align: center; color: #2F6FED; font-weight: 700; font-size: 36px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1920" data-height="1080">
+      <div id="logo" class="clip logo" data-start="0" data-duration="13" data-track-index="0"><img src="assets/yourco-logo-dark.png" alt="YourCompany" /></div>
+
+      <div id="l1" class="clip kline l1" data-start="1.0" data-duration="7.0" data-track-index="1">Motion design,</div>
+      <div id="l2" class="clip kline l2" data-start="1.0" data-duration="7.0" data-track-index="2">handled by your <span class="accent">agent</span>.</div>
+      <div id="rule" class="clip rule" data-start="2.6" data-duration="5.4" data-track-index="3"></div>
+
+      <div id="end" class="clip end" data-start="8.6" data-duration="4.4" data-track-index="4">Describe it. Ship it.</div>
+      <div id="endsub" class="clip endsub" data-start="9.4" data-duration="3.6" data-track-index="5">company.example</div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // logo: calm settle, no bounce (tasteful = restraint)
+      tl.from("#logo img", { y: -60, opacity: 0, duration: 1.0, ease: "power3.out" }, 0);
+
+      // layered staggered reveal, slow expo, each line rises into place
+      tl.from("#l1", { opacity: 0, y: 44, duration: 1.0, ease: "expo.out" }, 1.0);
+      tl.from("#l2", { opacity: 0, y: 44, duration: 1.0, ease: "expo.out" }, 1.35);
+
+      // accent rule draws out once, the single deliberate flourish
+      tl.to("#rule", { width: 260, duration: 0.9, ease: "power3.inOut" }, 2.6);
+
+      // calm exit: fade up and out, no snap
+      tl.to(["#l1", "#l2", "#rule"], { opacity: 0, y: -24, duration: 0.7, ease: "power2.in" }, 7.9);
+
+      // end card: gentle scale-in, generous hold
+      tl.from("#end", { opacity: 0, y: 30, duration: 0.9, ease: "expo.out" }, 8.6);
+      tl.from("#endsub", { opacity: 0, duration: 0.8, ease: "power2.out" }, 9.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

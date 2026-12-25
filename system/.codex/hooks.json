@@ -1,0 +1,94 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/live-page-gate-hook.sh || exit 2",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/deck-qa-gate-hook.sh || exit 2"
+          },
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/image-qa-gate-hook.sh || exit 2"
+          },
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/.claude/hooks/security-validator.sh || exit 2"
+          },
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/outbound-send-gate-hook.sh || exit 2"
+          },
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/payment-gate-hook.sh || exit 2"
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/live-page-gate-hook.sh || exit 2",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|mcp__plugin_playwright_playwright__.*|mcp__playwright__.*|mcp__computer-use__.*|mcp__claude-in-chrome__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/meta-browser-block-hook.sh || exit 2"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__meta-ads__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/meta-ads-mcp-gate.sh || exit 2"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/hook-python \"$r\"/.claude/hooks/secret-write-validator.py || exit 2",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/hook-python -I -S \"$r\"/x_System/Scripts/connected-tool-gate.py || exit 2",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/hook-python -I -S \"$r\"/x_System/Scripts/connected-tool-gate.py || exit 2",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

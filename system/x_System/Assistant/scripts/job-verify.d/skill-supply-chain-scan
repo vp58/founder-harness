@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for skill-supply-chain-scan. Without one, the job's
+# shadow contract never stamps a success heartbeat, so weekly-catchup.py re-ran a clean scan three
+# times a week and reported "last success: never". End asset: a scan record in
+# x_System/Assistant/logs/skill-supply-chain-scan.jsonl written since the weekly slot in which all
+# required hosts were actually read. Findings still count as a completed scan:
+# the scan posts them to the alerts channel itself. A required host it could not read is NOT covered, so a
+# re-run is the right call.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt, importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("cwea", "__HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+job = "skill-supply-chain-scan"
+log = Path("__HARNESS_HOME__/x_System/Assistant/logs/skill-supply-chain-scan.jsonl")
+try:
+    slot = m.weekly_slot(job, dt.datetime.now().astimezone())
+    lines = log.read_text().splitlines() if log.exists() else []
+    for line in reversed(lines):
+        try:
+            rec = json.loads(line)
+            ts = dt.datetime.strptime(rec["ts"], "%Y-%m-%dT%H:%M:%S%z")
+        except Exception:
+            continue
+        if ts < slot:
+            break
+        hosts = {h.get("label"): h for h in rec.get("hosts", [])}
+        if hosts and all(h.get("ok") for h in hosts.values()):
+            n = sum(len(h.get("findings") or []) for h in hosts.values())
+            print(f"HEALTHY: {job} slot {slot.isoformat()}: scan at {ts.isoformat()} read all required hosts, {n} findings")
+            sys.exit(0)
+    raise RuntimeError(f"no scan since {slot.isoformat()} that read all required hosts")
+except SystemExit:
+    raise
+except Exception as exc:
+    print(f"FAILED: {job}: {exc}"); sys.exit(1)
+PY

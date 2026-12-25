@@ -1,0 +1,4 @@
+interface:
+  display_name: "X API"
+  short_description: "Post to X via the official API"
+  default_prompt: "Use this skill to draft and publish a post or thread to X through the local API script."

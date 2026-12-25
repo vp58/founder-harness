@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "description": "Local Vault active-agent contract golden fixtures. Zero live YourProduct data.",
+  "cases": [
+    {
+      "id": "status-only-pulse-fails",
+      "expect": "fail",
+      "run": {
+        "job": "aio-outreach-daily-pulse",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Increase verified third-party citations for YourCompany and YourProduct",
+          "owner_role": "CEO",
+          "primary_measure": "verified placements per week",
+          "review_horizon": "7 days",
+          "harm_if_stalled": "fewer people hear about the company"
+        },
+        "read_prior_state": true,
+        "silent": false,
+        "output_text": "Outreach pulse\nTargets tracked: N | pitches drafted: N | staged/sent: N\nErrors: none",
+        "moves": [],
+        "experiment": null,
+        "verified_learning": []
+      }
+    },
+    {
+      "id": "status-only-launch-ticker-fails",
+      "expect": "fail",
+      "run": {
+        "job": "launch-ticker",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Close remaining launch blockers before launch day",
+          "owner_role": "CEO",
+          "primary_measure": "blockers cleared per week",
+          "review_horizon": "7 days",
+          "harm_if_stalled": "launch ships late or misses core assets"
+        },
+        "read_prior_state": true,
+        "silent": false,
+        "output_text": "Launch readiness status update: no readiness change today, all milestones checked.",
+        "moves": [],
+        "experiment": null,
+        "verified_learning": []
+      }
+    },
+    {
+      "id": "goal-driven-quiet-when-no-move-passes",
+      "expect": "pass",
+      "run": {
+        "job": "product-bd-pulse",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Advance verified partner conversations for YourProduct distribution",
+          "owner_role": "CEO",
+          "primary_measure": "verified partner replies and pilots",
+          "review_horizon": "14 days",
+          "harm_if_stalled": "partner channel stalls before launch"
+        },
+        "read_prior_state": true,
+        "silent": true,
+        "output_text": "",
+        "moves": [],
+        "experiment": null,
+        "verified_learning": []
+      }
+    },
+    {
+      "id": "goal-driven-confirmation-no-update-passes",
+      "expect": "pass",
+      "run": {
+        "job": "product-bd-pulse",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Advance verified partner conversations for YourProduct distribution",
+          "owner_role": "CEO",
+          "primary_measure": "verified partner replies and pilots",
+          "review_horizon": "14 days",
+          "harm_if_stalled": "partner channel stalls before launch"
+        },
+        "read_prior_state": true,
+        "silent": false,
+        "confirmation_required": true,
+        "output_text": "No update.",
+        "moves": [],
+        "experiment": null,
+        "verified_learning": []
+      }
+    },
+    {
+      "id": "deterministic-deadline-check-quiet-passes",
+      "expect": "pass",
+      "run": {
+        "job": "filing-deadline-watch",
+        "routine_type": "deterministic",
+        "has_finding": false,
+        "silent": true,
+        "output_text": "",
+        "experiment": null
+      }
+    },
+    {
+      "id": "deterministic-security-scan-alert-passes",
+      "expect": "pass",
+      "run": {
+        "job": "live-page-guard",
+        "routine_type": "deterministic",
+        "has_finding": true,
+        "silent": false,
+        "output_text": "Public page https://company.example/example/ returned HTTP 404; check restore plan.",
+        "experiment": null
+      }
+    },
+    {
+      "id": "deterministic-inventing-experiment-fails",
+      "expect": "fail",
+      "run": {
+        "job": "live-page-guard",
+        "routine_type": "deterministic",
+        "has_finding": false,
+        "silent": true,
+        "output_text": "",
+        "experiment": {
+          "hypothesis": "Adding a random poll improves uptime",
+          "baseline": "99.9%",
+          "changed_variable": "poll interval",
+          "primary_measure": "uptime",
+          "guardrail_measure": "false alerts",
+          "review_date_or_min_sample": "2026-12-27",
+          "stop_rule": "stop if 429 rate > 0",
+          "result_and_next_decision": "pending"
+        }
+      }
+    },
+    {
+      "id": "goal-driven-with-move-and-link-passes",
+      "expect": "pass",
+      "run": {
+        "job": "seo-daily-agent",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Grow non-brand organic signups across YourCompany, site-b, and site-c",
+          "owner_role": "CEO",
+          "primary_measure": "verified qualified organic signups",
+          "review_horizon": "28 days",
+          "harm_if_stalled": "organic pipeline decays while competitors capture search demand"
+        },
+        "read_prior_state": true,
+        "silent": false,
+        "output_text": "Queued one high-intent YourCompany refresh and opened its control comparison at https://company.example/hub/example-category/.",
+        "direct_link": "https://company.example/hub/example-category/",
+        "moves": [
+          {"id": "seo-2026-12-20-1", "kind": "queue_refresh"}
+        ],
+        "discovery": {"is_discovery_run": true, "rounds": 2},
+        "experiment": {
+          "hypothesis": "Adding a concrete comparison table above the fold raises organic trial starts",
+          "baseline": "baseline CTR and qualified signups over 28 days",
+          "changed_variable": "above-the-fold comparison block",
+          "primary_measure": "qualified organic signups over 28 days",
+          "guardrail_measure": "bounce rate and non-brand clicks vs matched control pages",
+          "review_date_or_min_sample": "2027-01-17 or 200 non-brand clicks",
+          "stop_rule": "revert block if clicks drop more than 15% vs control for 14 days",
+          "result_and_next_decision": "running; review on 2027-01-17"
+        }
+      }
+    },
+    {
+      "id": "experiment-missing-decision-date-fails",
+      "expect": "fail",
+      "run": {
+        "job": "content-performance-weekly",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Increase qualified audience engagement on weekly content",
+          "owner_role": "CEO",
+          "primary_measure": "median engagement per post within platform",
+          "review_horizon": "14 days",
+          "harm_if_stalled": "content repeats low-performing hooks"
+        },
+        "read_prior_state": true,
+        "silent": false,
+        "output_text": "Testing shorter LinkedIn hooks https://pages.example/your-page",
+        "direct_link": "https://pages.example/your-page",
+        "moves": [{"id": "exp-1", "kind": "experiment"}],
+        "experiment": {
+          "hypothesis": "Two-line hooks double LinkedIn saves",
+          "baseline": "baseline saves per post",
+          "changed_variable": "hook length <= 2 lines",
+          "primary_measure": "saves per post",
+          "guardrail_measure": "impressions",
+          "review_date_or_min_sample": "",
+          "stop_rule": "stop if impressions drop 25%",
+          "result_and_next_decision": "running"
+        }
+      }
+    },
+    {
+      "id": "uncertain-move-without-experiment-fails",
+      "expect": "fail",
+      "run": {
+        "job": "daily-content-driver",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Maintain daily founder publishing with rising engagement",
+          "owner_role": "CEO",
+          "primary_measure": "published posts per week and engagement rate",
+          "review_horizon": "7 days",
+          "harm_if_stalled": "founder organic reach drops"
+        },
+        "read_prior_state": true,
+        "next_move_uncertain": true,
+        "silent": false,
+        "output_text": "Drafted one LinkedIn post https://docs.google.com/document/d/example/edit",
+        "direct_link": "https://docs.google.com/document/d/example/edit",
+        "moves": [{"id": "post-1", "kind": "draft"}],
+        "experiment": null
+      }
+    },
+    {
+      "id": "missing-prior-state-read-fails",
+      "expect": "fail",
+      "run": {
+        "job": "team-spark-coach-daily",
+        "routine_type": "goal_driven",
+        "outcome_spec": {
+          "outcome": "Increase timely founder recognition of real team wins",
+          "owner_role": "CEO",
+          "primary_measure": "recognition moves acted on per week",
+          "review_horizon": "7 days",
+          "harm_if_stalled": "high-impact team wins go unrecognized"
+        },
+        "read_prior_state": false,
+        "silent": false,
+        "local_only_privacy_surface": true,
+        "output_text": "Send kudos to the person who shipped the fix.",
+        "moves": [{"id": "kudos-1", "kind": "kudos"}]
+      }
+    }
+  ]
+}

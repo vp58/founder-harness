@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for weekly-podcast: the private feed must list
+# this week's episode and its MP3 must be live. Applies on every invocation path.
+exec __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-podcast.sh "$@"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,8 +30,11 @@ class OutboundDraft:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def canonical_bytes(self) -> bytes:
+        cents = float(self.spend_usd) * 100
+        if not math.isfinite(cents) or abs(cents - round(cents)) > 1e-6:
+            raise GateBlockedError(f"{self.spend_usd} has parts of a cent. Give the exact amount in whole cents.")
         payload = {
-            "channel": self.channel.strip().lower(),
+            "channel": self.channel,      # exactly as the sender gets it
             "recipients": sorted(r.strip().lower() for r in self.recipients),
             "subject": self.subject,
             "body": self.body,
@@ -69,12 +73,23 @@ class ApprovalGate:
     def _record_path(self, sha: str) -> Path:
         return self.state_dir / f"{sha[:16]}.json"
 
-    def stage(self, draft: OutboundDraft) -> ApprovalRecord:
+    def _claim_path(self, sha: str) -> Path:
+        return self.state_dir / f"{sha[:16]}.sending"
+
+    def stage(self, draft: OutboundDraft, send_again: bool = False) -> ApprovalRecord:
         if draft.spend_usd > self.max_preapproved_spend_usd and self.max_preapproved_spend_usd >= 0:
             # Spend above policy cap is still stageable only if explicitly flagged for human approval,
             # but automatic execution without approval is always impossible.
             pass
         sha = draft.sha256()
+        if not send_again and self._record_path(sha).exists() and self.load(sha).status == "executed":
+            raise GateBlockedError("This exact draft already went out. Pass send_again=True only when the owner asked to send it a second time.")
+        if self._claim_path(sha).exists():
+            if self.load(sha).status == "approved":
+                raise GateBlockedError("This draft is being sent, or its sending was cut off. Check whether it arrived, then void it before staging it again.")
+            if self.load(sha).status == "blocked" and not send_again:
+                raise GateBlockedError("This draft was sent, and its arrival could not be confirmed. Check whether it arrived. Pass send_again=True only when it did not.")
+            self._claim_path(sha).unlink()
         rec = ApprovalRecord(
             sha=sha,
             status="pending",
@@ -90,6 +105,8 @@ class ApprovalGate:
             raise GateBlockedError("Draft was already executed; refusing duplicate replay.")
         if rec.status == "voided":
             raise GateBlockedError("Draft was voided; stage a fresh draft for approval.")
+        if self._claim_path(sha).exists():
+            raise GateBlockedError("This draft was already tried once. Check whether it arrived, then void it and stage it again.")
         rec.status = "approved"
         rec.approved_by = approver
         rec.approved_at = _utc_now()
@@ -98,6 +115,10 @@ class ApprovalGate:
 
     def void(self, sha: str, reason: str) -> ApprovalRecord:
         rec = self.load(sha)
+        if rec.status == "executed":
+            raise GateBlockedError("This draft already went out, so there is nothing to void. Its record stays, so it is not sent twice by accident.")
+        if rec.status == "blocked" and self._claim_path(sha).exists():
+            raise GateBlockedError("This draft was sent, and its arrival could not be confirmed, so its record stays. If it did not arrive, stage it again with send_again=True.")
         rec.status = "voided"
         rec.block_reason = reason
         self._save(rec)
@@ -130,6 +151,12 @@ class ApprovalGate:
                 f"Spend ${draft.spend_usd:.2f} exceeds cap ${self.max_preapproved_spend_usd:.2f}."
             )
 
+        try:      # one sender only: whoever makes this file first. It stays after a crash, so an unsure send is never repeated by itself
+            self._claim_path(approved_sha).open("x").close()
+        except FileExistsError:
+            raise GateBlockedError("This draft is being sent, or its sending was cut off. Check whether it arrived, then void it and stage it again.") from None
+        if self.load(approved_sha).status != "approved":
+            raise GateBlockedError("This draft was already handled by another worker.")
         delivery = sender(draft)
         if verifier is not None and not verifier(delivery):
             rec.status = "blocked"

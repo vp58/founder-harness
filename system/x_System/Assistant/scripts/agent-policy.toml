@@ -1,0 +1,28 @@
+# Agent selection policy for the cron wrapper (run-cron.sh).
+# Hand-maintained. Edits take effect on the next cron run.
+
+[default]
+# Order tried per cron run. First eligible agent runs the job.
+preference_order = ["codex", "claude"]
+
+[rate_limit]
+# When an agent reports rate-limit, mark it dead for this many hours.
+initial_window_hours = 24
+# If the window expires and the agent is STILL rate-limited, extend by this much.
+extension_hours = 24
+
+# Per-agent overrides (empty for now). Add later if needed.
+# Example:
+# [agents.codex]
+# priority = 1
+# [agents.claude]
+# priority = 2
+
+# If you use the Command Center bridge server, its order is reversed: Claude first,
+# Codex fallback. This is enforced inside src/scripts/bridge-server.ts (it does
+# not parse this file). The selection order comments here are documentation only,
+# the production behavior lives in the bridge code.
+[command_center]
+preference_order = ["claude", "codex"]
+# Bridge writes to the same agent-quota.json the cron uses, so a Claude rate-limit
+# triggered by an Execute click is honored by the next morning-pulse and vice versa.

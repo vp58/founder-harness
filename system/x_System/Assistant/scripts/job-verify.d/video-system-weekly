@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for video-system-weekly. End asset: the bot's
+# "Weekly video check-in" digest in the video system thread since the Thursday slot. Without
+# it the shadow-mode ledger can miss completed runs and weekly-catchup can post
+# duplicate digests.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job video-system-weekly \
+  --discord 100000000002999410 --marker "Weekly video check-in" "$@"

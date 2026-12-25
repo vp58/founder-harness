@@ -1,0 +1,51 @@
+name: Skill resolver
+
+# Rebuilds x_System/Skills/RESOLVER.md, skills.json and _index.md whenever a
+# SKILL.md changes, so every new or edited skill is routable by every agent.
+# Commits only when the generated files are stale.
+
+on:
+  push:
+    branches: [main]
+    paths: ['x_System/Skills/**/SKILL.md', 'x_System/Assistant/bootstrap/skill_subjects.yaml', 'x_System/Assistant/bootstrap/build_skills.py', 'x_System/Assistant/bootstrap/skill_routing.py', 'x_System/Assistant/bootstrap/resolver.py', 'x_System/Assistant/bootstrap/tests/resolver_golden.yaml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skill-resolver
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Rebuild resolver
+        run: python3 x_System/Assistant/bootstrap/build_skills.py
+      - name: Commit if stale
+        run: |
+          git add x_System/Skills/skills.json x_System/Skills/_index.md x_System/Skills/RESOLVER.md x_System/Assistant/bootstrap/skill_subjects.yaml
+          if git diff --cached --quiet; then echo "resolver up to date"; exit 0; fi
+          git config user.name "skill-resolver-bot"
+          git config user.email "actions@github.com"
+          # vault-sync pushes every minute: on a race, rebuild from the newest main and retry.
+          # Generated files are never rebased or hand-merged: each attempt resets to
+          # origin/main and regenerates, so a race can never leave unmerged files.
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 x_System/Assistant/bootstrap/build_skills.py
+            git add x_System/Skills/skills.json x_System/Skills/_index.md x_System/Skills/RESOLVER.md x_System/Assistant/bootstrap/skill_subjects.yaml
+            if git diff --cached --quiet; then echo "resolver up to date on newest main"; exit 0; fi
+            git commit -m "Regenerate skill resolver [skip ci]"
+            git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Resolver lint and golden set (2026-10-24; runs after the regen commit so it never blocks it)
+        run: |
+          python3 x_System/Assistant/bootstrap/tests/test_register_subjects.py
+          python3 x_System/Assistant/bootstrap/resolver.py --all

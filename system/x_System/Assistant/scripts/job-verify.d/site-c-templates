@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for site-c-templates.
+# Passes only when today's 10 templates are Published in the sheet AND
+# load live, and the Ready queue is not running dry. A failure goes to #errors through run-cron.sh.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Scripts/saas_email_templates/verify_daily_templates.py --target 10 "$@"

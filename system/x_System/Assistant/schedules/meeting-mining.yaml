@@ -1,0 +1,3 @@
+name: "meeting-mining"
+prompt: "EXEC python3 __HARNESS_HOME__/x_System/Skills/automations/meeting-mining/scripts/mine_transcripts.py"
+calendar: {"Hour": 2, "Minute": 15}

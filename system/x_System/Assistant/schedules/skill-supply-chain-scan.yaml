@@ -1,0 +1,3 @@
+name: "skill-supply-chain-scan"
+prompt: "EXEC /usr/bin/python3 __HARNESS_HOME__/x_System/Scripts/skill_supply_chain_scan.py --all"
+calendar: {"Hour": 10, "Minute": 15, "Weekday": 1}

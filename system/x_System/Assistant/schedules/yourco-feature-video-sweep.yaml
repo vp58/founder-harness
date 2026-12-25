@@ -1,0 +1,3 @@
+name: "yourco-feature-video-sweep"
+prompt: "EXEC __HOME__/.local/share/harness/bin/python3 __HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/scripts/yourco_feature_video_sweep.py --make --max-builds 3"
+calendar: {"Hour": 9, "Minute": 0, "Weekday": 1}

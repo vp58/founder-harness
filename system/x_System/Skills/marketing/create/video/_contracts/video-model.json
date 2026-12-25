@@ -1,0 +1,20 @@
+{
+  "_about": "The one place that chooses the model for video work. Set by the owner: move video generation to this model. Read by video_model.py, which run-cron.sh, ai_account.py, video_fallback.py and listicle_daily.py call. Change the model here, nowhere else.",
+  "build": {
+    "role": "concept, script, shot list, build code (HyperFrames, Remotion, ffmpeg edits) and review notes for every video type",
+    "engine": "codex",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "medium",
+    "persistent_mode": false,
+    "min_codex_cli": "0.177.1",
+    "headroom_pct": 85,
+    "fallback": "Claude on the fallback video lane when Codex is above headroom_pct of its configured limit, unavailable, or out of date."
+  },
+  "not_codex": {
+    "picture_checks": "The vision and design checks stay on Claude: in testing, Codex missed a design defect Claude caught and failed a video Claude passed (video_fallback.py principle 8).",
+    "stills_motion_voice": "Stills, motion clips and voice are not Codex models: GPT Image, Kling or Hailuo through the video tool on plan credits, local Kokoro or ElevenLabs voice. They do not change.",
+    "discord_workers": "Chat workers that answer Owner in Discord stay on Claude (dispatch routing unchanged); they hand build steps to the build engine above."
+  },
+  "set_by": "Owner",
+  "evidence": "Test: a five-style run and three sample ads, graded internally before the switch."
+}

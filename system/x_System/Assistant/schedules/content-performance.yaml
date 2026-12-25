@@ -1,0 +1,3 @@
+name: "content-performance"
+prompt: "EXEC __HARNESS_HOME__/x_System/Assistant/scripts/run-content-performance.sh"
+calendar: {"Hour": 4, "Minute": 20}

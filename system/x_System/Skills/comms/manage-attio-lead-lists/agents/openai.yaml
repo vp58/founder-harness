@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage Attio Lead Lists"
+  short_description: "Classify and audit Attio outreach list statuses"
+  default_prompt: "Manage this Attio lead list using evidence-backed statuses, deduplication, and audit comments."

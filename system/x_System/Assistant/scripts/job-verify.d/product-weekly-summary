@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for product-weekly-summary. End asset: the bot's
+# "YourProduct weekly summary posted/updated/corrected" one-liner in Discord #daily-brief since the
+# Tuesday 08:00 slot (the line is only emitted after the YourProduct Weekly Agenda Doc write).
+# Without this gate the shadow-mode ledger never counts a run as done, and weekly-catchup
+# would re-run the job (Doc rewrite plus a duplicate #daily-brief post) up to 3 times.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job product-weekly-summary \
+  --discord 100000000003674300 --marker "YourProduct weekly summary" --limit 100 "$@"

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for second-brain-export.
+#
+# With rollout=shadow, the success heartbeat can remain stale
+# and last-attempt.json keeps only the latest attempt. Verify the
+# live export directly to prevent weekly-catchup from repeating
+# a completed export. The
+# resulting load spike tripped the keychain circuit breaker, and that one burst
+# produced the second-brain-export, brain-board and live-page-guard credential
+# alerts in #errors. A delivered week must count as covered.
+#
+# End asset: the most recent successful export (R2 upload with zero errors and
+# the verification page updated) must be newer than the latest scheduled slot
+# (Saturday 05:00 local, from the job's plist), and the live verification page
+# must show that export's bundle and manifest hashes.
+# Read-only. Exit 0 = live, 1 = missing or unreachable (reason on stdout).
+set -euo pipefail
+exec /usr/bin/python3 - "$@" <<'PY'
+import datetime, json, sys, time, urllib.request
+from pathlib import Path
+
+HISTORY = Path("__HARNESS_HOME__/x_System/Skills/founder-harness-export/export_history.jsonl")
+SLOT_WEEKDAY, SLOT_HOUR = 5, 5  # Python weekday 5 = Saturday (launchd Weekday 6)
+
+now = datetime.datetime.now().astimezone()
+days_back = (now.weekday() - SLOT_WEEKDAY) % 7
+slot = (now - datetime.timedelta(days=days_back)).replace(hour=SLOT_HOUR, minute=0, second=0, microsecond=0)
+if slot > now:
+    slot -= datetime.timedelta(days=7)
+
+good = None
+try:
+    for line in HISTORY.read_text().splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if (e.get("upload_errors") == 0 and e.get("verification_page_status") == "updated"
+                and e.get("bundle_sha256") and e.get("manifest_sha256")):
+            good = e
+except OSError as exc:
+    print(f"FAILED: cannot read export history: {exc}"); sys.exit(1)
+if not good:
+    print("FAILED: no successful export in history"); sys.exit(1)
+ts = datetime.datetime.fromisoformat(good["timestamp"])
+if ts < slot:
+    print(f"FAILED: last successful export {ts.isoformat()} predates slot {slot.isoformat()}"); sys.exit(1)
+
+url = good.get("verification_page_url") or "https://company.example/export-verify/"
+body, last = None, None
+for i in range(4):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            body = r.read().decode("utf-8", "replace")
+        break
+    except Exception as exc:
+        last = exc
+        time.sleep(3 * (i + 1))
+if body is None:
+    print(f"FAILED: {url} unreachable: {last}"); sys.exit(1)
+if good["bundle_sha256"] not in body or good["manifest_sha256"] not in body:
+    print(f"FAILED: {url} does not show bundle {good['bundle_sha256'][:12]} / manifest {good['manifest_sha256'][:12]}")
+    sys.exit(1)
+print(f"HEALTHY: export {ts.isoformat()} (bundle {good['bundle_sha256'][:12]}) live on {url}, slot {slot.isoformat()}")
+PY

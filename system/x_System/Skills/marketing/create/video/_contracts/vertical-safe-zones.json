@@ -1,0 +1,27 @@
+{
+  "_doc": "One source of truth for 9:16 platform UI zones (Reels, Shorts, TikTok), 1080x1920 reference frame. Read by videos/listicle-shared/kit.js (via build.py), videos/yourco-studio-shared/kit.js (SAFE9), scripts/vertical_layout_lint.py (pre-render) and scripts/polish_vision.py (judge rubric). Created so 9:16 renders stop failing.",
+  "frame": [
+    1080,
+    1920
+  ],
+  "top_band_px": 172,
+  "bottom_band_px": 384,
+  "rail": {
+    "width_px": 96,
+    "y_from_px": 864,
+    "y_to_px": 1536
+  },
+  "side_margin_px": 64,
+  "content_fill": {
+    "min_bottom_frac": 0.58,
+    "top_heavy_top_frac": 0.35,
+    "min_hold_s": 1.5
+  },
+  "end_hold": {
+    "window_s": 1.0,
+    "min_move_px": 1.0
+  },
+  "tolerance_px": 6,
+  "pass_inset_px": 24,
+  "_doc_pass_inset": "safe9.js places components this far inside the band, so a camera push-in (scale up to about 1.06) does not carry them back across it."
+}

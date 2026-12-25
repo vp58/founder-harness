@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# End-asset verifier for paid-ads-daily.
+# Exits 0 only when today's Paid Ads daily report exists and is substantive (>= 300 bytes).
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+REPORT="${VAULT}/Efforts/YourProduct/Paid Ads Daily Reports/Paid Ads Report ${TODAY}.md"
+
+if [ -s "${REPORT}" ] && [ "$(wc -c < "${REPORT}")" -ge 300 ]; then
+  echo "OK paid-ads-daily ${TODAY}: ${REPORT} present"
+  exit 0
+fi
+
+echo "FAIL paid-ads-daily ${TODAY}: missing or empty ${REPORT}"
+exit 1

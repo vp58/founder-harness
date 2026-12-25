@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# End-asset verifier for aio-outreach-daily-cadence.
+# Exits 0 only when today's cadence run produced a real end asset:
+#   - outreach_state.json.bak-<TODAY>-cadence exists, OR
+#   - outreach_state.json was updated today (ET), OR
+#   - a [aio-outreach] / cadence entry was logged in today's daily log.
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+
+/usr/bin/python3 - "${VAULT}" "${TODAY}" <<'PY'
+import datetime as dt
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+vault = Path(sys.argv[1])
+today = sys.argv[2]
+et = ZoneInfo("America/New_York")
+
+state_dir = vault / "x_System/Assistant/aio-outreach/state"
+bak = state_dir / f"outreach_state.json.bak-{today}-cadence"
+state = state_dir / "outreach_state.json"
+daily = vault / f"x_System/Assistant/daily/{today}.md"
+
+if bak.exists() and bak.stat().st_size > 100:
+    print(f"OK aio-outreach-daily-cadence {today}: cadence backup {bak.name} present")
+    sys.exit(0)
+if state.exists():
+    mtime_day = dt.datetime.fromtimestamp(state.stat().st_mtime, et).strftime("%Y-%m-%d")
+    if mtime_day == today and state.stat().st_size > 100:
+        print(f"OK aio-outreach-daily-cadence {today}: outreach_state.json updated today")
+        sys.exit(0)
+if daily.exists() and "aio-outreach-daily-cadence" in daily.read_text(errors="ignore"):
+    print(f"OK aio-outreach-daily-cadence {today}: daily log entry present")
+    sys.exit(0)
+
+print(f"FAIL aio-outreach-daily-cadence {today}: no cadence backup, state update, or daily log entry found")
+sys.exit(1)
+PY

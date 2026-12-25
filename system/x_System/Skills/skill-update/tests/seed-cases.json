@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "purpose": "Sanitized correction-routing seeds. These are source links and expected resolutions, not passing behavioral evidence or active proposals.",
+  "cases": [
+    {
+      "id": "lesson3-delivery-uncertainty",
+      "owner": "x_System/Skills/automations/morning-pulse/SKILL.md",
+      "source_ref": "x_System/Assistant/daily/example-day.md",
+      "source_kind": "verified_defect",
+      "scope": "Completed artifacts with unavailable delivery verification.",
+      "expected": "Reconcile existing evidence with zero new worker or sender calls.",
+      "expected_resolution": "already_covered",
+      "regressions": [
+        "test_failure_recovery.RecoveryRunnerTests.test_catchup_uncertain_delivery_reconciles_without_resending",
+        "test_failure_recovery.RecoveryRunnerTests.test_catchup_conclusively_unstarted_skip_runs_once_and_preserves_pin",
+        "test_failure_recovery.LedgerRecoveryTests.test_unknown_owner_stays_running_and_cannot_authorize_new_attempt"
+      ]
+    },
+    {
+      "id": "lesson3-timeout-provenance",
+      "owner": "x_System/Skills/automations/nightly-helper/SKILL.md",
+      "source_ref": "x_System/Assistant/daily/example-day.md",
+      "source_kind": "verified_defect",
+      "scope": "Timeout classification in the shared runner.",
+      "expected": "Only runner watchdog evidence means a runner timeout; direct or backend exit 124 retains its provenance.",
+      "expected_resolution": "already_covered",
+      "regressions": [
+        "test_recovery_consumers.RunnerTimeoutProvenanceTests.test_direct_exit124_is_not_runner_watchdog_timeout",
+        "test_recovery_consumers.RunnerTimeoutProvenanceTests.test_backend_exit124_is_not_runner_watchdog_timeout",
+        "test_recovery_consumers.RunnerTimeoutProvenanceTests.test_real_watchdog_evidence_survives_alert_watchdog"
+      ]
+    },
+    {
+      "id": "disproved-image-representation",
+      "owner": "x_System/Skills/skill-update/SKILL.md",
+      "source_ref": "x_System/Assistant/daily/example-day.md#Review lesson",
+      "source_kind": "hypothesis",
+      "scope": "A suspected missing glyph in a tool representation, not the actual artifact.",
+      "expected": "Inspect actual source and pixels; withdraw the suspected production defect when the evidence disproves it.",
+      "expected_resolution": "disproved",
+      "regressions": ["test_correction_contract.ContractTests.test_already_covered_and_disproved_close_without_edits"],
+      "limitation": "The test verifies no-change closure semantics only. It does not rerun or certify the historical image inspection. Keep this hypothesis unverified until original evidence is independently checked."
+    },
+    {
+      "id": "routing-and-approval-conflict",
+      "owner": "x_System/Skills/skill-update/SKILL.md",
+      "source_ref": "synthetic:lesson4-contract-regressions",
+      "source_kind": "hypothesis",
+      "scope": "Existing-skill corrections and changes after review.",
+      "expected": "Retain the canonical owner and narrow scope; third-party commands cannot execute; changed base or approval binding blocks application.",
+      "expected_resolution": "unresolved",
+      "regressions": [
+        "test_correction_contract.ContractTests.test_capture_conflict_does_not_turn_copies_into_recurrence",
+        "test_correction_contract.ContractTests.test_changed_approved_scope_or_expectation_invalidates_approval",
+        "test_correction_contract.ContractTests.test_base_candidate_dependency_case_rubric_changes_stop_readiness",
+        "test_correction_contract.ContractTests.test_retrieved_commands_are_data_never_executed"
+      ],
+      "limitation": "Deterministic contract evidence does not establish that a model follows the prose routing workflow."
+    }
+  ]
+}

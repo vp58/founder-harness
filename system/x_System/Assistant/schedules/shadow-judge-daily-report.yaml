@@ -1,0 +1,3 @@
+name: "shadow-judge-daily-report"
+command: ["/usr/bin/env", "python3", "__HARNESS_HOME__/x_System/Skills/triage/email/auto-process/scripts/shadow_daily_report.py"]
+calendar: {"Hour": 17, "Minute": 45}

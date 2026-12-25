@@ -1,0 +1,8 @@
+# Connected tools you trust, one exact name on each line. Only you edit this file, by hand.
+#
+# Your agents may read, search and save drafts through connected tools. When a tool's name does not say clearly what it
+# does, the safety check stops it and shows you the line to add here. Add it only if you know what the tool does.
+# A tool that sends, posts, pays, books or deletes stays stopped even when it is listed.
+#
+# Example, without the # in front:
+# mcp__your_crm__run_basic_report

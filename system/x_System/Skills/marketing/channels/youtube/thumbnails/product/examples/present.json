@@ -1,0 +1,40 @@
+{
+ "purpose": "YouTube thumbnail art for the fictional demo video 'The Moon Cheese Delivery', headline type is added later on the empty left side",
+ "moment": "A fictional delivery helper shows off a moon-cheese order. A large order count will sit over the empty left side.",
+ "product": {
+  "thought": "Look what came in last night.",
+  "emotion": "proud, playful confidence",
+  "facial_expression": "eyes bright, one eyebrow slightly raised, small confident grin, ears relaxed",
+  "gaze": "the viewer, direct camera contact",
+  "attention": "locked on the viewer, greeting them like a new teammate",
+  "stance": "standing",
+  "posture": "standing tall on two legs, feet planted shoulder width, chest out, chin slightly up",
+  "body_language": "presenting something to his left like a showman",
+  "left_paw": "on his hip",
+  "right_paw": "raised to shoulder height, open rounded cartoon paw palm-up, presenting toward the empty left side of the frame",
+  "outfit": "a crisp white button-down shirt with sleeves rolled to the forearms, tucked into charcoal trousers with a dark navy belt, no tie",
+  "scale": "alone in frame; the top of his head sits near the top edge and his feet on the floor line near the bottom edge, so his shoulder is at about one quarter of the frame height from the top",
+  "position": "right side of the frame, body in slight three-quarter view turned toward the empty left side"
+ },
+ "people": [],
+ "interaction": "no other people; YourProduct addresses the viewer directly as a confident teammate, peer to peer, never as a pet",
+ "setting": {
+  "place": "a seamless plain studio backdrop in one flat saturated azure blue (#0376F7), no walls, no furniture, just a soft floor shadow under his feet",
+  "audience": "small and mid-size business owners and teams scrolling YouTube on a phone",
+  "time_and_light": "bright even studio light from the upper left, one soft shadow"
+ },
+ "props": [
+  {
+   "item": "soft floor shadow only, no objects",
+   "support": "cast on the studio floor under his feet"
+  }
+ ],
+ "camera": {
+  "shot": "full-body shot of YourProduct from ears to feet, filling about 85 percent of the frame height",
+  "angle": "straight on at his chest height",
+  "composition": "YourProduct stands in the right 40 percent of the frame; the left 55 percent is empty flat azure backdrop reserved for a headline; the eye goes first to his face, then to his paw gesture"
+ },
+ "easter_egg": "a tiny paw print embossed on his belt buckle",
+ "size": "2048x1152",
+ "extra_avoid": "no text, no letters, no logos, nothing in the left half of the frame, no floating objects "
+}

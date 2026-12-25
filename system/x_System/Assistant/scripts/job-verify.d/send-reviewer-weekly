@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for send-reviewer-weekly. Without one, the job's
+# shadow contract never stamps a success heartbeat, so weekly-catchup.py re-ran the reviewer
+# three times a week and reported "last success: never". End asset: the run record
+# outbound-consistency/state/send-reviewer.json finished since the Monday slot with tests actually
+# run, and the report note Atlas/Reference/Send Reviewer - Latest Report.md rewritten since the slot.
+# A worse result is still a completed run: the reviewer posts it to the alerts channel itself.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt, importlib.util, json, sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+spec = importlib.util.spec_from_file_location("cwea", "__HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+job = "send-reviewer-weekly"
+vault = Path("__HARNESS_HOME__")
+state = vault / "x_System/Skills/comms/outbound-consistency/state/send-reviewer.json"
+report = vault / "Atlas/Reference/Send Reviewer - Latest Report.md"
+try:
+    slot = m.weekly_slot(job, dt.datetime.now().astimezone())
+    run = json.loads(state.read_text())
+    # finished is written as "Dec 22, 2026 11:22 PM ET" (send_reviewer.now_et)
+    fin = dt.datetime.strptime(run["finished"].replace(" ET", ""), "%b %d, %Y %I:%M %p").replace(tzinfo=ZoneInfo("America/New_York"))
+    if fin < slot:
+        raise RuntimeError(f"send-reviewer.json finished {fin.isoformat()} predates slot {slot.isoformat()}")
+    total = int((run.get("tests") or {}).get("total") or 0)
+    if total < 1:
+        raise RuntimeError("send-reviewer.json ran no tests")
+    rep = dt.datetime.fromtimestamp(report.stat().st_mtime).astimezone()
+    if rep < slot:
+        raise RuntimeError(f"report note last written {rep.isoformat()}, before slot {slot.isoformat()}")
+    print(f"HEALTHY: {job} slot {slot.isoformat()}: run finished {fin.isoformat()}, {total} tests, report written {rep.isoformat()}")
+except Exception as exc:
+    print(f"FAILED: {job}: {exc}"); sys.exit(1)
+PY

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# End-asset verifier for daily-content-driver (daily proactive content agent).
+# End asset: the marker post in the Daily Content Driver Discord thread since today's 8:15 AM ET slot.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt, importlib.util, sys
+from zoneinfo import ZoneInfo
+spec = importlib.util.spec_from_file_location("cwea", "__HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+now = dt.datetime.now(ZoneInfo("America/New_York"))
+slot = now.replace(hour=8, minute=15, second=0, microsecond=0)
+if now < slot:
+    slot -= dt.timedelta(days=1)
+try:
+    print(m.check_discord("100000000000820359", "DAILY CONTENT DRIVER", slot, 50))
+except Exception as exc:
+    print(f"FAILED: daily-content-driver: {exc}"); sys.exit(1)
+PY

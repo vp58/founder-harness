@@ -1,0 +1,59 @@
+# Quarterly Revenue Targets
+# Updated each quarter by Owner. The yourcompany-metrics skill reads this
+# file and compares actuals from your configured reporting sources against these targets.
+#
+# HOW TO FILL IN (Q4-2026): replace each `target: null` with a whole-dollar number
+# and each `owner: null` with a name. Nothing else needs to change.
+# Rules for readers: a target of null means "not set". Report it as
+# "target not set" and skip the pace check for that row. Never invent a number.
+# Before quarter_start, report "Q4 targets take effect Oct 1" and do not pace Q3
+# actuals against Q4 targets.
+
+current_quarter: "Q4-2026"
+quarter_start: "2026-10-01"
+quarter_end: "2026-12-31"
+quarter_days: 92
+
+targets:
+  yourco_arr_closed:
+    label: "YourCompany ARR Closed (New Business)"
+    target: null        # USD, whole-dollar target
+    currency: USD
+    owner: null         # person accountable
+    notes: "New business ARR closed in the quarter, from closed-won deals in your active CRM's sales pipeline. Use archived CRM data only for historical reporting."
+
+  total_arr:
+    label: "Total YourCompany ARR"
+    target: null        # USD, end-of-quarter ARR target
+    currency: USD
+    owner: null
+    notes: "From ChartMogul /metrics/arr."
+
+  quarterly_sales_target:
+    label: "Quarterly Sales Target (All)"
+    target: null        # USD, combined new business closed
+    currency: USD
+    owner: null
+    notes: ""
+
+# Monthly sub-targets (optional). Leave null if not used.
+monthly:
+  october: { yourco_arr_closed: null }
+  november: { yourco_arr_closed: null }
+  december: { yourco_arr_closed: null }
+
+# History (for trend context)
+history:
+  Q3-2026:
+    notes: "Example: no targets set for this quarter; pace not tracked."
+  Q2-2026:
+    yourco_arr_closed: null
+    yourco_arr_closed_owner: null
+    total_arr: null
+    quarterly_sales_target: null
+    oldproduct_revenue_closed: null
+    notes: "Example note for a retired product line: do not report once sunset."
+  Q1-2026:
+    quarterly_sales_target: null
+    actual_closed: null
+    notes: "Example: note any major variance or context for the quarter."

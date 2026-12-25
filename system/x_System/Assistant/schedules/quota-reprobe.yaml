@@ -1,0 +1,3 @@
+name: "quota-reprobe"
+prompt: "EXEC /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/agent_quota.py probe-due"
+interval: 3600

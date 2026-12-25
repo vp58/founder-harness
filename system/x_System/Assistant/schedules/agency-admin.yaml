@@ -1,0 +1,3 @@
+name: "agency-admin"
+command: ["__HARNESS_HOME__/x_System/Skills/marketing/agency-admin/scripts/run_daily.sh"]
+calendar: {"Hour": 7, "Minute": 30}

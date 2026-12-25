@@ -1,0 +1,3 @@
+name: "batch-content-publish"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Skills/personal/batch-content-publish/run.py"]
+calendar: {"Hour": 8, "Minute": 55}

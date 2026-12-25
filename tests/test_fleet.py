@@ -68,7 +68,7 @@ class FleetAndCatalogTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         out = buf.getvalue()
         self.assertIn("LOCAL WORKSPACE STATUS (NON-DEMO)", out)
-        self.assertIn("No live LLM execution loop or scheduler is wired in v0.2.0", out)
+        self.assertIn("No live LLM execution loop or scheduler is wired in v0.3.0", out)
         self.assertNotIn("SYNTHETIC SIMULATION", out)
 
     def test_demo_fleet_executes_real_python_engine_checks_and_filters_packs(self) -> None:

@@ -51,7 +51,7 @@ rules:
     title: "Never Take a Live Page Offline"
     tier: P0
     home: ops
-    enforced_in_code: true
+    enforced_in_code: false
     core_line: "Never unpublish, delete, noindex, or redirect a live public URL without explicit per-page approval."
     invariant: "Protect live web traffic, links, and published assets from silent regressions."
     statement: "Every static or CMS deployment must diff built URLs against the live manifest and refuse any deploy that drops a live page without explicit approval."

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  READY-BUT-NOT-ENABLED safety watchdog for Codex Voice.
+
+  It runs `drain_voice.py monitor`: inspect liveness, consume completion
+  checkpoints, bound retries, and write voice-status.md. It never dispatches a
+  worker, never sends a message, and never performs consequential work.
+
+  Install only after the supervised first run:
+    cp com.harness.codex-voice-watchdog.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.harness.codex-voice-watchdog.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.harness.codex-voice-watchdog</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice.py</string>
+        <string>monitor</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator</string>
+    <key>StartInterval</key>
+    <integer>60</integer>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>StandardOutPath</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice_watchdog.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice_watchdog.log</string>
+</dict>
+</plist>

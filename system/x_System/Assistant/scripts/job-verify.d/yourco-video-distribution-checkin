@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for yourco-video-distribution-checkin.
+exec __HARNESS_HOME__/x_System/Assistant/scripts/check-yourco-video-distribution-checkin.sh "$@"

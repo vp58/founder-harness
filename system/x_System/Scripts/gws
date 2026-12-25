@@ -1,0 +1,10 @@
+#!/bin/bash
+# The short name some scripts use for gws-acct. They choose the account with GOOGLE_WORKSPACE_CLI_CONFIG_DIR; new scripts call gws-acct and name it.
+set -euo pipefail
+here="$(cd -- "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
+case "$(/usr/bin/basename "${GOOGLE_WORKSPACE_CLI_CONFIG_DIR:-none}")" in
+  gws-work)         account=work ;;
+  gws-personal|gws) account=personal ;;
+  *) echo "gws: name the account. Use: x_System/Scripts/gws-acct work ... (or personal)" >&2; exit 78 ;;
+esac
+exec "$here/gws-acct" "$account" "$@"

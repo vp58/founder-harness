@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for product-ai-answers-fanout.
+# Without a verifier, run-cron.sh marks weekly runs unverified and weekly-catchup
+# re-fires product-ai-answers-fanout even after it succeeded and added AIO targets.
+# End asset: a clean completed run in product-ai-answers-fanout.log at or after the most
+# recent Monday 5:00 AM ET slot.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+LOG = Path("__HARNESS_HOME__/x_System/Assistant/logs/product-ai-answers-fanout.log")
+if not LOG.exists():
+    print("FAILED: product-ai-answers-fanout log missing")
+    sys.exit(1)
+
+now = dt.datetime.now(ET)
+# Most recent Monday 05:00 ET at or before now (weekday 0 = Monday)
+days_since_mon = now.weekday()
+slot = (now - dt.timedelta(days=days_since_mon)).replace(hour=5, minute=0, second=0, microsecond=0)
+if slot > now:
+    slot -= dt.timedelta(days=7)
+
+text = LOG.read_text(encoding="utf-8", errors="ignore")
+matches = list(re.finditer(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [A-Z]{3,4}\] Starting product-ai-answers-fanout$", text, re.M))
+for idx in range(len(matches) - 1, -1, -1):
+    m = matches[idx]
+    ts = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+    if ts < slot:
+        break
+    end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+    seg = text[m.start():end]
+    if "Worker exited via agent=direct" in seg and "FAILED product-ai-answers-fanout" not in seg and ("placement candidates" in seg or "AIO outreach" in seg):
+        print(f"OK: product-ai-answers-fanout verified run at {ts.isoformat()}")
+        sys.exit(0)
+
+print(f"FAILED: no verified product-ai-answers-fanout run since {slot.isoformat()}")
+sys.exit(1)
+PY

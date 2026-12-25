@@ -1,0 +1,17 @@
+# How git joins two copies of a file that changed on two computers.
+# Files where every line stands alone keep both sides' lines. The worst case is a line that appears twice.
+x_System/Assistant/daily/*.md merge=union
+Inbox/Notifications.md merge=union
+
+# Each computer keeps its own window layout, if one was ever saved in git.
+.obsidian/workspace.json merge=ours
+.obsidian/workspace-mobile.json merge=ours
+
+# Used only with a pack that brings these files and the script that joins them. Without it, git joins them as ordinary text.
+x_System/Assistant/hive-mind.md merge=union
+x_System/Assistant/conversations/INDEX.md merge=union
+x_System/Assistant/conversations/_registry.json merge=convo-registry
+x_System/Assistant/conversations/active/*.md merge=task-note
+x_System/Assistant/conversations/archived/*.md merge=task-note
+Efforts/Tasks/**/*.md merge=task-note
+x_System/Skills/**/state/active-agent-learning.jsonl merge=state-json

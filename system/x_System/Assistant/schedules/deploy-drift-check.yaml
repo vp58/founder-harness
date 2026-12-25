@@ -1,0 +1,3 @@
+name: "deploy-drift-check"
+command: ["__HARNESS_HOME__/x_System/Assistant/scripts/run-deploy-drift-check.sh"]
+calendar: {"Hour": 8, "Minute": 20}

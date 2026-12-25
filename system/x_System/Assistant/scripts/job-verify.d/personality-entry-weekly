@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for personality-entry-weekly. Register the gate so runs are
+# verified against the end asset instead of relying on exit
+# code alone. Applies on every invocation path (schedule, weekly-catchup kickstart, manual).
+exec __HARNESS_HOME__/x_System/Assistant/scripts/check-personality-entry-weekly.sh "$@"

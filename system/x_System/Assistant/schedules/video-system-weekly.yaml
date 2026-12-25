@@ -1,0 +1,3 @@
+name: "video-system-weekly"
+prompt: "EXEC /usr/bin/python3 __HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/scripts/video_system.py weekly"
+calendar: {"Hour": 10, "Minute": 0, "Weekday": 5}

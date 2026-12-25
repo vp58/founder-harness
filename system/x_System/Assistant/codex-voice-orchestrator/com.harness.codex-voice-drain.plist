@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  READY-BUT-NOT-ENABLED launchd job for the Codex Voice lane drainer.
+
+  This template is intentionally NOT installed. It is left here ready to enable
+  after a supervised first run. To enable:
+
+      cp com.harness.codex-voice-drain.plist ~/Library/LaunchAgents/
+      launchctl load ~/Library/LaunchAgents/com.harness.codex-voice-drain.plist
+
+  What it runs: `drain_voice.py dispatch`, the SAFE mode only. dispatch claims
+  ready voice rows on the standing Codex Voice lane, runs the idempotent reply
+  dispatch (appends the turn, eye-acks the thread), and spools a worker prompt.
+  It NEVER spawns a worker and NEVER sends anything, so even enabled it cannot
+  auto-act. Producing a user-visible result still requires the supervised
+  `drain_voice.py spawn` step (or a live Claude orchestrator session), where the
+  hooks and the Discord `send sha:` approval gate are live.
+
+  Do NOT add `spawn` to this job without a deliberate decision: that would make
+  the voice lane run workers unattended.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.harness.codex-voice-drain</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice.py</string>
+        <string>dispatch</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator</string>
+
+    <key>StartInterval</key>
+    <integer>90</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice.log</string>
+</dict>
+</plist>

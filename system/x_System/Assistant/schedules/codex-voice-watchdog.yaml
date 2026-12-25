@@ -1,0 +1,3 @@
+name: "codex-voice-watchdog"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Assistant/codex-voice-orchestrator/drain_voice.py", "monitor"]
+interval: 60

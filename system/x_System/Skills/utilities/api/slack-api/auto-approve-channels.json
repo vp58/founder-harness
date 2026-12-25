@@ -1,0 +1,4 @@
+{
+  "_doc": "Channels where an automated status report may post without the owner approving each one. Empty until the owner adds a channel. Add one only for a fixed report with a limited schedule, never for messages that need judgment. Each entry: id, name, purpose, added, added-by.",
+  "channels": []
+}

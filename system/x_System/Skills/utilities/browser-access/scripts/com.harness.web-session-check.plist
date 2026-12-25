@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>__HOME__/.local/share/harness/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+		<key>TZ</key>
+		<string>America/New_York</string>
+	</dict>
+	<key>Label</key>
+	<string>com.harness.web-session-check</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__HARNESS_HOME__/x_System/Assistant/scripts/run-cron.sh</string>
+		<string>web-session-check</string>
+		<string>EXEC python3 __HARNESS_HOME__/x_System/Skills/utilities/browser-access/scripts/check_web_sessions.py --cron</string>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>StandardErrorPath</key>
+	<string>__HARNESS_HOME__/x_System/Assistant/logs/web-session-check-launchd-error.log</string>
+	<key>StandardOutPath</key>
+	<string>__HARNESS_HOME__/x_System/Assistant/logs/web-session-check-launchd.log</string>
+	<key>StartCalendarInterval</key>
+	<dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>40</integer></dict>
+	<key>WorkingDirectory</key>
+	<string>__HARNESS_HOME__</string>
+</dict>
+</plist>

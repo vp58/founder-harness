@@ -1,0 +1,7 @@
+interface:
+  display_name: "Content Ideas"
+  short_description: "Capture and manage personal brand content ideas"
+  default_prompt: "Use $content-ideas to log, organize, and track personal brand content ideas and publishing status."
+
+policy:
+  allow_implicit_invocation: true

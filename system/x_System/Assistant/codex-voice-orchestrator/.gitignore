@@ -1,0 +1,7 @@
+# Runtime artifacts, never committed.
+spool/
+drain_voice.log
+drain_voice_watchdog.log
+standing_thread.json
+voice_session.json
+voice-status.md

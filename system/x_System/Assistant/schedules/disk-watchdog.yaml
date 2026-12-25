@@ -1,0 +1,3 @@
+name: "disk-watchdog"
+prompt: "EXEC /usr/bin/python3 __HARNESS_HOME__/x_System/Scripts/disk_watchdog.py"
+interval: 3600

@@ -1,0 +1,3 @@
+name: "rotate-logs"
+command: ["__HARNESS_HOME__/x_System/Assistant/scripts/rotate-logs.sh"]
+calendar: {"Hour": 4, "Minute": 10}

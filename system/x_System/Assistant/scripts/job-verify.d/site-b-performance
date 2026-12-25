@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for site-b-performance. End asset: the
+# "Site B weekly performance" report posted by the bot to its Discord channel since the Sunday
+# slot. Without this gate the job's shadow contract scores every run "unverified"
+# (adapter verifier_missing, candidate_outcome blocked), no success heartbeat is ever
+# written, and weekly-catchup can repeat an already-delivered run.
+
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job site-b-performance \
+  --discord 100000000001057723 --marker "Site B weekly performance" --limit 100 "$@"

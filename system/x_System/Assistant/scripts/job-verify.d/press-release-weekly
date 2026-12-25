@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for press-release-weekly (gate applies on every
+# invocation path, not only the plist that happens to set JOB_VERIFY_CMD).
+exec __HARNESS_HOME__/x_System/Assistant/scripts/check-press-release-weekly.sh "$@"

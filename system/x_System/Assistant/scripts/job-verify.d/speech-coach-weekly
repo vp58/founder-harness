@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for speech-coach-weekly.
+# End asset: the bot's SPEECH COACH marker post in the configured Discord thread
+# posted at or after the Monday 8:10 AM ET slot.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job speech-coach-weekly \
+  --discord 100000000007529026 --marker "SPEECH COACH" "$@"

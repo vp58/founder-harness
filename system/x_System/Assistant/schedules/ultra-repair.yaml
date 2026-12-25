@@ -1,0 +1,3 @@
+name: "ultra-repair"
+prompt: "Load thinking/proactive-skill-design then execute x_System/Skills/automations/ultra-repair/SKILL.md. Repair both unfinished integrations. No permission expansion, remote submissions, spend, login prompts or external sends. One meaningful status only to the originating thread as specified in the skill. Stop if scripts/check.py reports none."
+calendar: {"Hour": 10, "Minute": 17}

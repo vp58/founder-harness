@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #FFFFFF; font-family: Arial, Helvetica, sans-serif; }
+      #root { position: relative; }
+      .clip { position: absolute; }
+      .logo { top: 130px; left: 0; right: 0; text-align: center; }
+      .logo img { width: 300px; height: auto; }
+
+      .lead { top: 360px; left: 0; right: 0; text-align: center; color: #4B5563; font-weight: 700; font-size: 38px; letter-spacing: 0.5px; }
+      .metric { top: 430px; left: 0; right: 0; text-align: center; color: #2F6FED; font-weight: 800; font-size: 240px; letter-spacing: -8px; line-height: 1; }
+      .ctx { top: 740px; left: 0; right: 0; text-align: center; color: #1F2937; font-weight: 700; font-size: 44px; letter-spacing: -1px; }
+
+      .end { top: 470px; left: 0; right: 0; text-align: center; color: #1F2937; font-weight: 800; font-size: 76px; letter-spacing: -2px; }
+      .endsub { top: 610px; left: 0; right: 0; text-align: center; color: #2F6FED; font-weight: 700; font-size: 36px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13" data-width="1920" data-height="1080">
+      <div id="logo" class="clip logo" data-start="0" data-duration="13" data-track-index="0"><img src="assets/yourco-logo-dark.png" alt="YourCompany" /></div>
+
+      <div id="lead" class="clip lead" data-start="1.0" data-duration="7.4" data-track-index="1">Teams running on YourCompany could recover</div>
+      <div id="metric" class="clip metric" data-start="1.4" data-duration="7.0" data-track-index="2"><span id="num">0</span><span id="unit">h</span></div>
+      <div id="ctx" class="clip ctx" data-start="3.8" data-duration="4.6" data-track-index="3">of audit prep (example figure), every quarter</div>
+
+      <div id="end" class="clip end" data-start="9.0" data-duration="4.0" data-track-index="4">Run it once. Prove it forever.</div>
+      <div id="endsub" class="clip endsub" data-start="9.8" data-duration="3.2" data-track-index="5">company.example</div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      tl.from("#logo img", { y: -50, opacity: 0, duration: 0.9, ease: "power3.out" }, 0);
+
+      tl.from("#lead", { opacity: 0, y: 28, duration: 0.8, ease: "expo.out" }, 1.0);
+
+      // hero number eases up in scale, then counts (deterministic counter via onUpdate on a tween proxy)
+      tl.from("#metric", { opacity: 0, y: 40, scale: 0.86, duration: 0.9, ease: "expo.out" }, 1.4);
+      const counter = { v: 0 };
+      tl.to(counter, {
+        v: 120,
+        duration: 1.8,
+        ease: "power2.out",
+        onUpdate: function () {
+          document.getElementById("num").textContent = Math.round(counter.v);
+        }
+      }, 1.9);
+
+      tl.from("#ctx", { opacity: 0, y: 22, duration: 0.7, ease: "power3.out" }, 3.8);
+
+      // calm exit
+      tl.to(["#lead", "#metric", "#ctx"], { opacity: 0, y: -22, duration: 0.7, ease: "power2.in" }, 8.3);
+
+      // end card
+      tl.from("#end", { opacity: 0, y: 30, duration: 0.9, ease: "expo.out" }, 9.0);
+      tl.from("#endsub", { opacity: 0, duration: 0.8, ease: "power2.out" }, 9.8);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

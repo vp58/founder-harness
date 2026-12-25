@@ -1,0 +1,3 @@
+name: "site-b-blog-post-research"
+prompt: "EXEC __HARNESS_HOME__/x_System/Skills/marketing/websites/site-b/blog-post-research/scripts/run-site-b-blog-post-research.sh"
+calendar: {"Hour": 18, "Minute": 0, "Weekday": 0}

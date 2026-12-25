@@ -1,0 +1,729 @@
+{
+  "weekly-podcast": {
+    "step_source": "x_System/Skills/utilities/personal-podcast/SKILL.md",
+    "occurrence": "week-friday",
+    "steps": [
+      "1: compute the week window and slug",
+      "2: assemble the source bundle",
+      "2b: research and context pass",
+      "2c: weekly context enrichment",
+      "3: NotebookLM audio and mp3 download",
+      "4: episode artwork",
+      "5: add the feed item",
+      "6: deploy owner-pages",
+      "7: verify feed, mp3 and cover live",
+      "8: report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "3": "if the episode mp3 for this slug exists and is non-zero, reuse it; never generate a second NotebookLM episode",
+      "4": "if cover-<slug>.png exists and is square, reuse it",
+      "5": "if feed.xml already has this week's episode guid, never add a second item",
+      "8": "if the podcast Discord thread already has this week's post, do not post again"
+    }
+  },
+  "site-c-daily": {
+    "step_source": "x_System/Skills/marketing/websites/site-c/daily-publish/SKILL.md",
+    "steps": [
+      "0: stage inputs",
+      "1: sync the site repo",
+      "2: gate",
+      "3: emails",
+      "4: library entry",
+      "5: review",
+      "5b: media review",
+      "6: QA gate",
+      "7: publish and deploy",
+      "7b: index",
+      "7c: rebuild",
+      "8: report",
+      "9: log and sync"
+    ],
+    "rerun": [
+      "0",
+      "1",
+      "2"
+    ],
+    "effects": {
+      "3": "check the template sheet and template_entries for rows already published today; never publish the same batch twice",
+      "4": "if today's library entry file already exists in the site repo, reuse it",
+      "5": "if today's review file already exists in the site repo, reuse it",
+      "5b": "run pick_media_review.py pick first; done_today true means it is already live",
+      "7": "if the site repo already has today's [site-c-daily] commit and the new URLs load, do not commit or deploy a duplicate",
+      "7b": "submit only URLs not already submitted today",
+      "8": "if the configured Discord reporting thread already has today's report, do not post again",
+      "9": "if today's [site-c-daily] vault commit is already pushed, do not repeat it"
+    }
+  },
+  "yourco-feature-video-sweep": {
+    "step_source": "x_System/Skills/marketing/create/video/_contracts/scripts/yourco_feature_video_sweep.py",
+    "steps": [
+      "selftest: judge self-test",
+      "discover: discovery ledger",
+      "judge: candidate verdicts",
+      "post: thread report"
+    ]
+  },
+  "partnerships-weekly": {
+    "step_source": "x_System/Skills/yourcompany/partnerships-weekly/SKILL.md",
+    "steps": [
+      "1: sync",
+      "2: read tracker, task file and lessons",
+      "3: score last week",
+      "4: refresh the pipeline and Attio",
+      "5: employment and relationship checks",
+      "6: work the target list",
+      "7: pick three actions",
+      "7b: stage assets",
+      "8: write back",
+      "9: post to Discord",
+      "10: log, commit and push"
+    ],
+    "rerun": [
+      "1",
+      "2"
+    ],
+    "effects": {
+      "4": "check Attio for each person before partner_track.py add; never create a duplicate record",
+      "6": "check discord-gateway/pending and the Gmail thread for an existing card or unsent draft to the same person; restage only what is missing, never a second card",
+      "7b": "check discord-gateway/pending and the Gmail thread for an existing card or unsent draft; restage only what is missing, never a second card",
+      "9": "if Discord thread 100000000006267117 already has today's weekly post, do not post again",
+      "10": "if today's [partnerships-weekly] commit is already pushed, do not repeat it"
+    }
+  },
+  "launch-ticker": {
+    "step_source": "x_System/Skills/automations/launch-ticker/SKILL.md",
+    "resume_window_hours": 3,
+    "steps": [
+      "1: sync and orient",
+      "2: launch pipeline",
+      "3: checklist upkeep",
+      "4: resources",
+      "5: open questions",
+      "6: material review",
+      "7: readiness",
+      "8: outreach lists",
+      "8b: Gmail drafts",
+      "9: team",
+      "10: research and strategy",
+      "11: write back",
+      "11b: refresh the launch visual page",
+      "12: post the push"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "8": "check the Attio Launch Outreach list for each person before adding; never add a duplicate",
+      "8b": "skip anyone who already has an unsent draft in that Gmail thread; never a second draft",
+      "11": "if this tick's [launch-ticker] commit is already pushed with the new last_tick, do not repeat it",
+      "12": "if Discord thread 100000000005120434 already has this tick's push, do not post again"
+    }
+  },
+  "site-b-blog-refresh": {
+    "step_source": "x_System/Skills/marketing/websites/site-b/blog-refresh/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: backup live post",
+      "2: research and audit",
+      "3: draft body and citations",
+      "4: images and visual QA",
+      "5: pre-publish verifier",
+      "6: save and tripwire live",
+      "7: notify and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "6": "fetch the live WordPress post before writing; never unpublish or duplicate uploads",
+      "7": "check the configured website channel and picker sheet status to avoid posting or completing the task twice"
+    }
+  },
+  "yourco-blog-refresh": {
+    "step_source": "x_System/Skills/marketing/websites/yourcompany/blog-refresh/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: backup live post",
+      "2: research and link audit",
+      "3: draft refreshed body",
+      "4: images and media QA",
+      "5: pre-publish verifier",
+      "6: save and verify live",
+      "7: notify and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "6": "fetch the live YourCompany post before saving; preserve published status",
+      "7": "check Slack #marketing-blog-refresh before posting twice"
+    }
+  },
+  "yourco-bofu-page": {
+    "step_source": "x_System/Skills/marketing/websites/yourcompany/bofu-page/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: pick target page and backup",
+      "2: competitor and product audit",
+      "3: draft updated copy",
+      "4: assets and schema QA",
+      "5: pre-publish verifier",
+      "6: save and verify live",
+      "7: log and notify"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "6": "confirm live WordPress page state before saving",
+      "7": "check Discord/Slack destination before posting a duplicate update"
+    }
+  },
+  "yourco-demand-page": {
+    "step_source": "x_System/Skills/marketing/websites/yourcompany/demand-page-refresh/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: pick target demand page and backup",
+      "2: search and SERP audit",
+      "3: draft refreshed body",
+      "4: visual and link QA",
+      "5: pre-publish verifier",
+      "6: save and verify live",
+      "7: log and notify"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "6": "confirm live page state before saving",
+      "7": "check notification channel before posting twice"
+    }
+  },
+  "site-b-product-refresh": {
+    "step_source": "x_System/Skills/marketing/websites/site-b/product-refresh/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: backup live product page",
+      "2: audit specs and links",
+      "3: draft updated product copy",
+      "4: media and layout QA",
+      "5: pre-publish verifier",
+      "6: save and verify live",
+      "7: log and notify"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "6": "confirm live product page status before saving",
+      "7": "check notification destination before posting twice"
+    }
+  },
+  "yourco-daily-listicle": {
+    "step_source": "x_System/Skills/marketing/channels/youtube/automation/yourco-daily/scripts/listicle_worker_prompt.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: queue claim and spec",
+      "2: script and voiceover",
+      "3: scene assets and screenshots",
+      "4: render 16x9 master",
+      "5: render 9x16 master",
+      "6: final delivery gate",
+      "7: upload Drive and log sheet",
+      "8: post Discord report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "2": "if videos/<slug>/assets/vo/timing.json exists and is non-zero, reuse frozen narration instead of re-generating ElevenLabs audio",
+      "7": "check Daily Video Queue Drive link columns before uploading a duplicate file",
+      "8": "check Discord thread 100000000002999410 before posting a duplicate report"
+    }
+  },
+  "education-video-weekly": {
+    "step_source": "x_System/Skills/automations/education-video-weekly/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: topic and outline",
+      "2: script and voiceover",
+      "3: visuals and composition",
+      "4: render and delivery gate",
+      "5: upload and report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "5": "check Drive and Discord destination before uploading or posting twice"
+    }
+  },
+  "hubspot-cta-batch": {
+    "step_source": "Efforts/YourProduct/CTA/option-b-50-segment-creative-spec.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: segment selection and spec",
+      "2: plate generation and screen composite",
+      "3: visual QA and readability gate",
+      "4: preview build and Playwright QA",
+      "5: review page deploy and Discord report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "2": "skip any segment plate whose frozen PNG hash already passed QA",
+      "5": "verify preview and review page live before posting to Discord"
+    }
+  },
+  "apollo-cta-enrichment": {
+    "step_source": "x_System/Scripts/apollo_cta_enrichment_runner.py",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: load queue and ledger",
+      "2: enrich bounded Apollo wave",
+      "3: persist wave state",
+      "4: notify completion and retire"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "2": "never re-enrich user_ids already recorded in apollo_results.jsonl",
+      "4": "check state.completed_notified before posting to Discord"
+    }
+  },
+  "call-prep": {
+    "step_source": "x_System/Skills/comms/call-prep/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: fetch calendars and meetings",
+      "2: multi-source context sweep",
+      "3: write call prep briefs",
+      "4: verify briefs and post summary"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check #call-prep before posting a duplicate daily summary"
+    }
+  },
+  "call-prep-qa": {
+    "step_source": "x_System/Skills/comms/call-prep/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: load todays call prep briefs",
+      "2: run documentation and source checks",
+      "3: repair gaps and re-verify",
+      "4: log QA outcomes"
+    ],
+    "rerun": [
+      "1"
+    ]
+  },
+  "all-hands-prep": {
+    "step_source": "x_System/Skills/yourcompany/all-hands/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: check schedule window and sync",
+      "2: collect team metrics and updates",
+      "3: build or update deck",
+      "4: review and post countdown push"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination thread before posting a duplicate reminder"
+    }
+  },
+  "aio-outreach-daily-cadence": {
+    "step_source": "x_System/Skills/marketing/aio-outreach/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: sync sheet and state",
+      "2: discover and verify targets",
+      "3: pre-send context and employment checks",
+      "4: stage Gmail drafts and Approve cards",
+      "5: log and report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check discord-gateway/pending and Gmail drafts before staging a duplicate card"
+    }
+  },
+  "product-bd-pulse": {
+    "step_source": "x_System/Skills/comms/product-bd-pulse/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state and recent replies",
+      "2: reconcile partner CRM and Slack threads",
+      "3: prepare outreach drafts and Approve cards",
+      "4: post pulse and update state"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "3": "check pending cards before staging duplicates",
+      "4": "check Discord thread before posting twice"
+    }
+  },
+  "cfo-daily": {
+    "step_source": "x_System/Skills/automations/cfo-daily/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state, thread replies and push room",
+      "2: pull the snapshot and read what the team already has",
+      "3: check verdicts, pick one move and its premises",
+      "4: stage the card, push or end quiet, record state"
+    ],
+    "rerun": [
+      "1",
+      "2"
+    ],
+    "effects": {
+      "4": "check pending cards and the push gate before staging or posting twice"
+    }
+  },
+  "product-crm-audit": {
+    "step_source": "x_System/Skills/automations/product-crm-audit/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: pull live HubSpot and Attio state",
+      "2: detect hygiene and attribution gaps",
+      "3: apply safe read/local prep or fixes",
+      "4: post audit summary and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check Discord destination before posting twice"
+    }
+  },
+  "product-weekly-summary": {
+    "step_source": "x_System/Skills/automations/product-work-summary/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: sweep Slack, GitHub, and CRM activity",
+      "2: verify metrics from authoritative sources",
+      "3: draft summary artifact",
+      "4: post and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination thread before posting twice"
+    }
+  },
+  "seo-daily-agent": {
+    "step_source": "x_System/Skills/marketing/seo/daily-agent/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state and metrics",
+      "2: pull Search Console and ranking deltas",
+      "3: prepare highest-leverage SEO move",
+      "4: post move and update state"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check Discord destination before posting twice"
+    }
+  },
+  "seo-monthly-report": {
+    "step_source": "x_System/Skills/marketing/seo/report/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: pull monthly Search Console and Ahrefs data",
+      "2: validate metrics and attribution",
+      "3: render report artifact",
+      "4: verify live and post summary"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination before posting twice"
+    }
+  },
+  "daily-content-driver": {
+    "step_source": "x_System/Skills/personal/daily-content-driver/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state and ship logs",
+      "2: mine best concrete angle",
+      "3: draft voice-matched posts and QA",
+      "4: post to Discord and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check #content before posting twice"
+    }
+  },
+  "content-candidate-builder": {
+    "step_source": "x_System/Skills/personal/daily-content-written/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read recent logs and voice guide",
+      "2: select concrete topic candidates",
+      "3: draft and anti-slop review",
+      "4: save drafts and post summary"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination before posting twice"
+    }
+  },
+  "content-performance-weekly": {
+    "step_source": "x_System/Skills/content/weekly-performance-review/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: fetch weekly post engagement metrics",
+      "2: score hooks and formats",
+      "3: update content playbook and experiments",
+      "4: post weekly review"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination before posting twice"
+    }
+  },
+  "founder-harness-daily": {
+    "step_source": "x_System/Skills/personal/founder-harness-growth/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state and thread replies",
+      "2: record live GitHub metrics and audit new agents",
+      "3: run 3-round open-source discovery",
+      "4: build staged artifact and run leak checks",
+      "5: post growth beat to Discord"
+    ],
+    "rerun": [
+      "1",
+      "2"
+    ],
+    "effects": {
+      "5": "check Founder Harness thread 100000000001848193 before posting twice"
+    }
+  },
+  "nightly-helper": {
+    "step_source": "x_System/Skills/automations/nightly-helper/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: pull ranked active tasks",
+      "2: verify live state and skip done items",
+      "3: complete safe prep and stage drafts",
+      "4: write back tasks and morning handoff"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "3": "check pending cards and Gmail drafts before staging duplicates"
+    }
+  },
+  "speaking-slots-daily": {
+    "step_source": "x_System/Skills/marketing/speaking-slots/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read tracker and learning state",
+      "2: discover buyer conferences and CFPs",
+      "3: check calendar conflicts and draft pitches",
+      "4: stage cards and post update"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check pending cards and Discord thread before duplicating"
+    }
+  },
+  "aws-partner-manager": {
+    "step_source": "x_System/Skills/yourcompany/aws-partner-manager/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read the partner tracker and its Slack channel",
+      "2: check ACE deals, MDF, and funding deadlines",
+      "3: prepare next move or Approve card",
+      "4: post pulse or stay quiet"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination thread before posting twice"
+    }
+  },
+  "site-b-weekly-email": {
+    "step_source": "x_System/Skills/marketing/websites/site-b/email/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read learning state and past sends",
+      "2: pick refreshed posts and angle",
+      "3: draft newsletter and verify links",
+      "4: stage review card and log"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check pending cards before staging twice"
+    }
+  },
+  "case-study-launcher": {
+    "step_source": "x_System/Skills/automations/case-study-launcher/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: scan closed-won and customer wins",
+      "2: check existing case studies and CRM state",
+      "3: draft outreach or brief",
+      "4: stage card and report"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination before posting twice"
+    }
+  },
+  "task-helper": {
+    "step_source": "x_System/Skills/automations/task-helper/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: sync task queue and live signals",
+      "2: verify open obligations at source",
+      "3: advance safe prep and rank tasks",
+      "4: post status and commit"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check #task-helper before posting duplicate status"
+    }
+  },
+  "voice-lab-weekly": {
+    "step_source": "x_System/Skills/marketing/voice-lab/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: sample recent outbound writing",
+      "2: score drift against voice pack",
+      "3: update voice examples and rules",
+      "4: post weekly summary"
+    ],
+    "rerun": [
+      "1"
+    ]
+  },
+  "second-brain-export": {
+    "step_source": "x_System/Skills/founder-harness-export/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: gather updated vault notes",
+      "2: sanitize and validate export bundle",
+      "3: run leak and privacy checks",
+      "4: write export and log"
+    ],
+    "rerun": [
+      "1"
+    ]
+  },
+  "accountability-coach-weekly": {
+    "step_source": "x_System/Skills/personal/accountability-coach/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read prior commitments and daily logs",
+      "2: verify actual completion against evidence",
+      "3: pick weekly personality question and 1 to 3 moves",
+      "4: post check-in and update state"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check Discord thread 100000000004995685 before posting twice"
+    }
+  },
+  "executive-coach-weekly": {
+    "step_source": "x_System/Skills/personal/executive-coach/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: read quarterly goals and calendar actuals",
+      "2: score time allocation vs top priorities",
+      "3: prepare concrete bottleneck move",
+      "4: post review and update state"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check executive coach Discord thread before posting twice"
+    }
+  },
+  "team-spark-coach-daily": {
+    "step_source": "x_System/Skills/personal/team-spark-coach/SKILL.md",
+    "per_step_invalidation": true,
+    "max_attempts": 3,
+    "steps": [
+      "1: review recent recognition log",
+      "2: scan real team wins and overdue check-ins",
+      "3: note recognition or check-in reminder",
+      "4: post move or stay silent"
+    ],
+    "rerun": [
+      "1"
+    ],
+    "effects": {
+      "4": "check destination thread before posting twice"
+    }
+  }
+}

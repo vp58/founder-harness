@@ -1,0 +1,62 @@
+{
+ "note": "Made-up suggestions that test the premise rule. Add your own real misses. block means a fact the suggestion depends on was wrong when checked; pass means it held.",
+ "cases": [
+  {
+   "id": "wrong-tool",
+   "job": "speaking-slots",
+   "suggestion": "Offer a talk on running our database at scale",
+   "premises": [
+    {
+     "claim": "we run that database",
+     "source": "code repositories",
+     "holds": false
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "id": "no-source",
+   "job": "daily-nudge",
+   "suggestion": "Call the supplier about the late order",
+   "premises": [
+    {
+     "claim": "the order is late",
+     "source": "",
+     "holds": true
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "id": "already-declined",
+   "job": "speaking-slots",
+   "suggestion": "Apply again to the spring conference",
+   "premises": [
+    {
+     "claim": "the owner has not said no to it",
+     "source": "sent email",
+     "holds": false
+    }
+   ],
+   "expect": "block"
+  },
+  {
+   "id": "good-one",
+   "job": "speaking-slots",
+   "suggestion": "Apply to the regional owners meetup",
+   "premises": [
+    {
+     "claim": "the audience is owners of small companies",
+     "source": "event attendee page",
+     "holds": true
+    },
+    {
+     "claim": "applications are open",
+     "source": "event page",
+     "holds": true
+    }
+   ],
+   "expect": "pass"
+  }
+ ]
+}

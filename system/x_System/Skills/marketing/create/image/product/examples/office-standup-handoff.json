@@ -1,0 +1,54 @@
+{
+  "purpose": "Worked example for the YourProduct image skill: YourProduct in an office, standing beside a seated colleague",
+  "moment": "An example operations manager asked YourProduct to pull a sample list of items. YourProduct has just finished and is walking her through the list on her monitor before she approves the first batch.",
+  "product": {
+    "thought": "Three of these are overdue a week, she'll want those first.",
+    "emotion": "calm, quietly pleased confidence, medium intensity",
+    "facial_expression": "eyes relaxed and bright with one small highlight each, brows level with a slight lift, a small closed smile turned up on one side, ears hanging relaxed beside his head",
+    "gaze": "the top row of the list on the operations manager's monitor, where his open paw is gesturing",
+    "attention": "fully on the screen and on the manager's reaction, checking she sees the three overdue rows he flagged",
+    "stance": "standing",
+    "posture": "standing upright on the office carpet beside her chair, spine straight, shoulders relaxed, leaning very slightly toward the screen from the hips, weight on his back foot, head tilted a few degrees toward the manager",
+    "body_language": "open and helpful: one arm raised in an open-paw gesture at the screen, the other relaxed, body angled toward both the manager and the screen so he is clearly part of the conversation, not hovering behind her",
+    "left_paw": "holds a closed paper folder flat against his chest, paw curled around its edge",
+    "right_paw": "raised open toward the monitor, round paw pad facing the screen a hand's width from the glass, gesturing at the top three rows",
+    "outfit": "a light blue button-down shirt with the sleeves rolled to the elbows, tucked into navy trousers, no tie",
+    "scale": "standing beside her chair, the top of his head is about level with the manager's eyes while she sits; the desk top sits at his waist; the monitor's top edge is about one head above his ears",
+    "position": "left of centre, standing on the carpet between the manager's chair and the window, his body in three-quarter view facing right"
+  },
+  "people": [
+    {
+      "role": "operations manager in her late thirties",
+      "position": "seated at her desk right of centre, at YourProduct's left, the monitor in front of her",
+      "stance": "sitting",
+      "posture": "seated upright in a black mesh office chair, chair base on the floor, turned halfway toward YourProduct, one forearm resting on the desk",
+      "gaze": "YourProduct's face, mid-conversation",
+      "attention_on_product": "she has just looked away from the screen to YourProduct because he spotted something she missed, an engaged colleague-to-colleague look",
+      "expression": "impressed half smile, eyebrows raised slightly",
+      "hands": "right hand resting on the mouse on the desk, left hand holding a pen resting on a notepad on the desk"
+    }
+  ],
+  "interaction": "YourProduct leads the moment: he did the work and is showing it. The manager listens and is about to decide. They are at near eye level as peers, him standing, her seated, so the exchange is level and collegial. Nothing is handed to him and nobody reaches down to him.",
+  "setting": {
+    "place": "a bright open-plan office, the manager's desk by a large window, a second empty desk and a potted plant behind",
+    "audience": "operations leaders at mid-size service businesses",
+    "time_and_light": "late morning, soft daylight from the window on the left"
+  },
+  "props": [
+    {"item": "monitor showing a simple list of abstract grey bars with three rows marked by small blue dots", "support": "stands on its own base on the desk"},
+    {"item": "keyboard and mouse", "support": "lie flat on the desk, mouse under the manager's right hand"},
+    {"item": "the manager's coffee mug", "support": "sits flat on the desk on her side, by her right hand and away from YourProduct"},
+    {"item": "notepad and pen", "support": "notepad flat on the desk, pen held in the manager's left hand"},
+    {"item": "paper folder", "support": "held flat against YourProduct's chest by his left paw"},
+    {"item": "potted plant", "support": "stands on the floor by the window"},
+    {"item": "office chair", "support": "five-wheel base on the carpet"}
+  ],
+  "camera": {
+    "shot": "medium wide shot showing both of them from head to feet with the desk",
+    "angle": "camera at seated eye height, straight on, very slight three-quarter",
+    "composition": "the eye goes first to YourProduct's face and raised open paw, then follows his gesture to the screen, then lands on the manager's look back at him"
+  },
+  "easter_egg": "the coffee ring stain on the manager's notepad forms a small paw print, visible on second look",
+  "size": "2048x1152",
+  "extra_avoid": "no hovering pen, no second monitor, no readable text on the screen or notepad"
+}

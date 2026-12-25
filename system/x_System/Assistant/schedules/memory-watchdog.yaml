@@ -1,0 +1,3 @@
+name: "memory-watchdog"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Assistant/scripts/memory-watchdog.py"]
+interval: 300

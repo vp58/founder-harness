@@ -1,0 +1,5 @@
+# Codex settings for this folder. It starts with no outside tools connected.
+# Add one when you want it, for example:
+#
+# [mcp_servers.my-tool]
+# command = "/path/to/its/launcher"

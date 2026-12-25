@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# End-asset check for the nightly Founder Harness export.
+# Passes only when the package itself was rebuilt in the last 3 hours, sits on the
+# local branch "next", and nothing in it is left uncommitted. Read-only.
+set -euo pipefail
+R="$HOME/Code/founder-harness"
+[ "$(git -C "$R" branch --show-current)" = next ] || { echo "FAILED: public clone is not on next"; exit 1; }
+[ -z "$(git -C "$R" status --porcelain | head -1)" ] || { echo "FAILED: the build was not committed, so the build or the leak gate failed"; exit 1; }
+F="$(find "$R/packs.json" -mmin -180 2>/dev/null || true)"
+[ -n "$F" ] || { echo "FAILED: packs.json was not rebuilt in the last 3 hours"; exit 1; }
+echo "OK: next is at $(git -C "$R" log -1 --format='%h %cd')"

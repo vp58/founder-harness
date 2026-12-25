@@ -1,0 +1,10 @@
+{
+ "about": "Outside frames used by judge.py bar for video and ad stills. One frame per outside film. The web bar uses approved external rows in catalog.json. These are a quality bar for blind comparison only. No maker is ever given one to copy. Stills live in x_System/Attachments/taste-references/video-frames/, never git.",
+ "updated": "2026-11-18",
+ "frames": [
+  {"id": "raycast-new-raycast", "medium": "video", "source": "https://www.youtube.com/watch?v=Mi173xGb0ZA", "image": "x_System/Attachments/taste-references/video-frames/raycast-new-raycast.jpg"},
+  {"id": "arc-1-0", "medium": "video", "source": "https://www.youtube.com/watch?v=n5Vwrj1gEWs", "image": "x_System/Attachments/taste-references/video-frames/arc-1-0.jpg"},
+  {"id": "linear-intro", "medium": "video", "source": "https://www.youtube.com/watch?v=9Q5BoiIFBiY", "image": "x_System/Attachments/taste-references/video-frames/linear-intro.jpg"},
+  {"id": "rivian-r2", "medium": "video", "source": "https://www.youtube.com/watch?v=1YV3fZaOQWA", "image": "x_System/Attachments/taste-references/video-frames/rivian-r2.jpg"}
+ ]
+}

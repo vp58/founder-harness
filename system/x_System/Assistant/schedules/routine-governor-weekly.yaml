@@ -1,0 +1,3 @@
+name: "routine-governor-weekly"
+prompt: "EXEC python3 __HARNESS_HOME__/x_System/Skills/automations/routine-governor/scripts/check_vault_routines.py --post --channel-id YOUR_CHANNEL_ID"
+calendar: {"Hour": 19, "Minute": 0, "Weekday": 0}

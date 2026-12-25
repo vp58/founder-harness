@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for yourco-feature-video-sweep.
+# Without a verifier, run-cron.sh marks weekly runs unverified and weekly-catchup
+# re-fires the sweep three extra times every Monday (11:20 AM, 3:20 PM, 7:20 PM ET).
+# End asset: a clean receipt JSON in ~/.local/state/harness/yourco-feature-sweep/runs/
+# written at or after the most recent Monday 9:00 AM ET slot, pointing to a valid ledger.
+exec /usr/bin/python3 - <<'PY'
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+RUNS = Path.home() / ".local/state/harness/yourco-feature-sweep/runs"
+if not RUNS.is_dir():
+    print("FAILED: yourco-feature-sweep runs directory missing")
+    sys.exit(1)
+
+now = dt.datetime.now(ET)
+# Most recent Monday 09:00 ET at or before now (weekday 0 = Monday)
+days_since_mon = now.weekday()
+slot = (now - dt.timedelta(days=days_since_mon)).replace(hour=9, minute=0, second=0, microsecond=0)
+if slot > now:
+    slot -= dt.timedelta(days=7)
+
+for f in sorted(RUNS.glob("receipt-*.json"), reverse=True):
+    try:
+        r = json.loads(f.read_text(encoding="utf-8"))
+        finished = dt.datetime.fromisoformat(r["finished_at"])
+        if finished.tzinfo is None:
+            finished = finished.replace(tzinfo=ET)
+    except Exception:
+        continue
+    if finished < slot:
+        continue
+    if r.get("errors"):
+        continue
+    ledger = Path(r.get("ledger") or "")
+    if not ledger.is_file():
+        continue
+    try:
+        led = json.loads(ledger.read_text(encoding="utf-8"))
+    except Exception:
+        continue
+    if not isinstance(led.get("rounds"), list) or len(led["rounds"]) < 3:
+        continue
+    print(f"OK: yourco-feature-video-sweep verified receipt {f.name} at {finished.isoformat()}")
+    sys.exit(0)
+
+print(f"FAILED: no verified yourco-feature-video-sweep receipt since {slot.isoformat()}")
+sys.exit(1)
+PY

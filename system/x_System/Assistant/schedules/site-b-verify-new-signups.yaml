@@ -1,0 +1,3 @@
+name: "site-b-verify-new-signups"
+command: ["/usr/bin/python3", "__HARNESS_HOME__/x_System/Skills/marketing/websites/site-b/email/scripts/verify_and_stamp_new_signups.py"]
+calendar: {"Hour": 9, "Minute": 20}

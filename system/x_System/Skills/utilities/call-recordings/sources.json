@@ -1,0 +1,96 @@
+{
+ "_comment": "The one list of places a call recording, transcript or note can live. Scripts read this file; CALL_SOURCES.md explains it. status: confirmed = in use and checked; likely = account exists, not proven; not_connected = not set up; not_used = the owner does not use it, so its absence is never an error. Everything starts as not_connected.",
+ "version": 1,
+ "last_updated": "",
+ "canonical_doc": "x_System/Skills/utilities/call-recordings/CALL_SOURCES.md",
+ "sweep_rule": "When asked to find, read or write from a call, recording, transcript or meeting note, check every source marked confirmed and scan every source marked likely before answering. If nothing is found, name the sources checked and ask. Never invent a transcript.",
+ "exhaustive_sweep_contract": {
+  "every_source": "Query every confirmed source through its own API. Name the endpoint and result for any gap.",
+  "every_page": "Follow paging to the end.",
+  "no_partial": "A summary or stub is not the transcript. Look for the same call in the other sources first.",
+  "fail_closed": "Report every source that could not be read."
+ },
+ "sources": [
+  {
+   "tag": "attio",
+   "name": "Attio Call Recorder",
+   "kind": "crm_call_recorder",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/attio/scripts/attio_read.py",
+   "identifiers": {}
+  },
+  {
+   "tag": "gong",
+   "name": "Gong",
+   "kind": "conversation_intelligence",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/api/gong-api/scripts/gong_calls.py",
+   "identifiers": {}
+  },
+  {
+   "tag": "hubspot",
+   "name": "HubSpot calls",
+   "kind": "crm_call_recorder",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/api/hubspot/SKILL.md",
+   "identifiers": {}
+  },
+  {
+   "tag": "zoom",
+   "name": "Zoom cloud recordings",
+   "kind": "meeting_platform",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/call-recordings/scripts/zoom_recordings.py",
+   "identifiers": {}
+  },
+  {
+   "tag": "google_meet",
+   "name": "Google Meet recordings and notes",
+   "kind": "meeting_platform",
+   "status": "not_connected",
+   "access": "Google Drive and Calendar",
+   "identifiers": {}
+  },
+  {
+   "tag": "teams",
+   "name": "Microsoft Teams meetings",
+   "kind": "meeting_platform",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/api/teams-api/SKILL.md",
+   "identifiers": {}
+  },
+  {
+   "tag": "wispr_flow",
+   "name": "Wispr Flow meeting notes",
+   "kind": "desktop_notetaker",
+   "status": "not_connected",
+   "access": "x_System/Skills/utilities/call-recordings/scripts/wispr_meetings.py",
+   "identifiers": {}
+  },
+  {
+   "tag": "voice_memos",
+   "name": "Voice memos and voice notes",
+   "kind": "voice_note",
+   "status": "not_connected",
+   "access": "A folder you choose",
+   "identifiers": {}
+  },
+  {
+   "tag": "ea_notes",
+   "name": "Notes from an assistant",
+   "kind": "human_notes",
+   "status": "not_connected",
+   "access": "A folder you choose",
+   "identifiers": {}
+  },
+  {
+   "tag": "call_notes",
+   "name": "Your own call notes",
+   "kind": "human_notes",
+   "status": "not_connected",
+   "access": "Calendar/ and Atlas/",
+   "identifiers": {}
+  }
+ ],
+ "not_connected": []
+}

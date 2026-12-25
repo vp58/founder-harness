@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for weekly-system-health. End asset: the
+# "Weekly system health" report the script posts to its Discord report thread since the
+# Sunday slot. Without this gate legacy verification is "not_run", the shadow contract
+# scores every run unverified, no heartbeat is stamped, and weekly-catchup can repeat an
+# already-delivered report and raise a false failure alert.
+exec /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/scripts/check-weekly-end-asset.py \
+  --job weekly-system-health \
+  --discord 100000000000758458 --marker "Weekly system health" "$@"

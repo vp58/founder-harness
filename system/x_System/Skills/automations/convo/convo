@@ -1,0 +1,4 @@
+#!/bin/bash
+# convo, thin wrapper around cli.py for shell ergonomics
+# Usage: convo <subcommand> [args]
+exec python3 __HARNESS_HOME__/x_System/Assistant/conversations/scripts/cli.py "$@"

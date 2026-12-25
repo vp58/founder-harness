@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Registered end-asset verifier for case-studies-agent. End asset: the Case Study
+# Pipeline board. The run must stamp last_tick with today's date, rewrite the board within
+# the last 2 hours, and push it to origin/main. Exit 0 only when all hold.
+set -euo pipefail
+VAULT=__HARNESS_HOME__
+REL="Efforts/YourCompany/Marketing/Case Studies/Case Study Pipeline.md"
+BOARD="${VAULT}/${REL}"
+[ -s "${BOARD}" ] || { echo "case-studies-agent verify: board missing"; exit 1; }
+today="$(TZ=America/New_York date +%Y-%m-%d)"
+grep -qE "^last_tick: \"${today} " "${BOARD}" || { echo "case-studies-agent verify: last_tick not stamped for ${today}"; exit 1; }
+age=$(( $(date +%s) - $(stat -f %m "${BOARD}") ))
+[ "${age}" -le 7200 ] || { echo "case-studies-agent verify: board not rewritten this run (age ${age}s)"; exit 1; }
+cd "${VAULT}"
+git fetch -q origin main 2>/dev/null || true
+if ! git diff --quiet origin/main -- "${REL}"; then
+  echo "case-studies-agent verify: board changes not pushed to origin/main"; exit 1
+fi
+echo "case-studies-agent verify: ok (board stamped ${today}, age ${age}s, pushed)"

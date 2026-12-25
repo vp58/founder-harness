@@ -1,0 +1,3 @@
+name: "unsent-approvals-watchdog"
+prompt: "EXEC /usr/bin/python3 __HARNESS_HOME__/x_System/Assistant/discord-gateway/scripts/unsent_watchdog.py"
+interval: 120

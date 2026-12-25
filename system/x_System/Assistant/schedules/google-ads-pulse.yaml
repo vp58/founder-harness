@@ -1,0 +1,3 @@
+name: "google-ads-pulse"
+prompt: "EXEC python3 __HARNESS_HOME__/x_System/Skills/marketing/google-ads/scripts/gads_pulse.py"
+calendar: {"Hour": 7, "Minute": 35}

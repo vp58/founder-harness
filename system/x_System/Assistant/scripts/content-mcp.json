@@ -1,0 +1,77 @@
+{
+  "mcpServers": {
+    "product-brain": {
+      "type": "http",
+      "url": "https://internal.company.example/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PRODUCT_BRAIN_MCP_KEY}"
+      }
+    },
+    "apollo": {
+      "type": "stdio",
+      "command": "__HARNESS_HOME__/x_System/Scripts/mcp-stdio-server.sh",
+      "args": [
+        "apollo"
+      ]
+    },
+    "nano-banana": {
+      "type": "stdio",
+      "command": "__HARNESS_HOME__/x_System/Scripts/mcp-stdio-server.sh",
+      "args": [
+        "nano-banana"
+      ]
+    },
+    "n8n": {
+      "type": "http",
+      "url": "https://your-github-user.app.n8n.cloud/mcp-server/http",
+      "headers": {
+        "Authorization": "Bearer ${N8N_MCP_BEARER_TOKEN}"
+      }
+    },
+    "metabase": {
+      "type": "stdio",
+      "command": "__HARNESS_HOME__/x_System/Scripts/mcp-stdio-server.sh",
+      "args": [
+        "metabase"
+      ]
+    },
+    "blotato": {
+      "type": "http",
+      "url": "https://mcp.blotato.com/mcp",
+      "headers": {
+        "blotato-api-key": "${BLOTATO_API_KEY}"
+      }
+    },
+    "yourco-wordpress": {
+      "type": "http",
+      "url": "https://your-service.onrender.com/mcp",
+      "headers": {
+        "X-WP-Username": "owner",
+        "X-WP-App-Password": "${YOURCO_WORDPRESS_APP_PASSWORD}"
+      }
+    },
+    "yourco-illustrations": {
+      "type": "http",
+      "url": "https://your-service.onrender.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${YOURCO_ILLUSTRATIONS_MCP_TOKEN}"
+      }
+    },
+    "second-site-wordpress": {
+      "type": "http",
+      "url": "https://your-service.onrender.com/mcp",
+      "headers": {
+        "X-WP-Username": "owner",
+        "X-WP-App-Password": "${SECOND_SITE_WORDPRESS_APP_PASSWORD}"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--browser",
+        "chrome"
+      ]
+    }
+  }
+}

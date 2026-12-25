@@ -1,0 +1,15 @@
+#!/bin/bash
+# End-asset check for the unsent-approvals watchdog: its state file must show a
+# run in the last 10 minutes. The watchdog's Discord reports are its real output.
+python3 - <<'PY'
+import json, sys
+from datetime import datetime, timezone
+p = "__HARNESS_HOME__/x_System/Assistant/discord-gateway/state/unsent-watchdog.json"
+try:
+    d = json.load(open(p))
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(d["last_run"])).total_seconds()
+except Exception as exc:
+    print(f"watchdog state unreadable: {exc}"); sys.exit(1)
+print(f"last_run {int(age)}s ago, open_problems={d.get('open_problems')}")
+sys.exit(0 if age < 600 else 1)
+PY

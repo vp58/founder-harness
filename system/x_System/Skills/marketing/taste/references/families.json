@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "updated": "2026-11-18",
+ "about": "Style families as principles in words. The novelty slot in every variation set takes one of these as its direction seed (least recently used first). A family is a direction, never a site or asset to copy. Add families freely: the more, the wider the search.",
+ "families": {
+  "minimal-precision": "Calm, exact, lots of air. One neutral type family, tight grid, a single accent, the product itself as the image.",
+  "polished-gradient": "Rich colour used as light. Layered depth, fine detail at small sizes, dense but ordered information.",
+  "dark-glow": "Dark ground, light as the hero. Soft glows, high contrast focal point, restrained palette, a sense of depth.",
+  "warm-editorial": "Feels like a printed magazine. Serif headlines, warm paper tones, generous margins, slow pacing, real photography or hand-made art.",
+  "friendly-illustrated": "Hand-drawn or character illustration carries the message. Rounded, approachable, plain language, soft colour.",
+  "bold-playful": "Loud colour blocks, oversized friendly type, big shapes, humour. Energy first, one idea per screen.",
+  "retro-character": "A strong point of view borrowed from an older era (print, early computing, games). Texture, quirk and personality over polish.",
+  "neo-brutalist": "Raw and blunt. Hard edges, thick outlines, flat saturated colour, type as shouting. Deliberately un-smooth.",
+  "industrial-grid": "Looks like an instrument panel or a catalogue. Monospace or technical type, visible grid, product photography on plain ground.",
+  "photo-led": "One full-bleed photograph or film still does the work. Minimal type on top, cinematic framing, very few elements.",
+  "type-led": "Typography is the layout. Text-first, few or no images, hierarchy from size and weight alone, dense reading.",
+  "bold-type": "Huge expressive display type as the image. Strong colour fields, editorial rhythm, type cropped or overlapping.",
+  "immersive-3d": "A scene, not a page. Three-dimensional objects, motion and depth carry the idea, with very little text."
+ }
+}

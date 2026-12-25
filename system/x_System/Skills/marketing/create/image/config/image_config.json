@@ -1,0 +1,150 @@
+{
+  "_README": "SINGLE SOURCE OF TRUTH for image generation provider, model and credentials across the entire vault. No other file in Harness may name a provider, a model, a deployment, an api-version or a credential. Change it here and every skill, script and cron follows. Read by x_System/Skills/marketing/create/image/scripts/image_provider.py only.",
+  "provider_order": [
+    "azure"
+  ],
+  "default_profile": "standard",
+  "subscription_review": {
+    "plan": "Google AI Ultra",
+    "surface": "Gemini app",
+    "account_id": "your-account-id",
+    "profiles": ["standard", "thumbnail"],
+    "primary": "azure",
+    "checks": [
+      "Public, unpinned, brand-neutral brief; separately approved for this destination",
+      "No existing output or pending generation",
+      "Correct personal account, included allowance verified, extra usage disabled",
+      "Native dimensions, usage rights and provenance supported; preserve original QA"
+    ]
+  },
+  "providers": {
+    "azure": {
+      "kind": "azure",
+      "api_version": "2025-04-01-preview",
+      "credentials": {
+        "key": "azure-openai-key",
+        "endpoint": "azure-openai-endpoint"
+      },
+      "env_overrides": {
+        "key": "AZURE_OPENAI_API_KEY",
+        "endpoint": "AZURE_OPENAI_ENDPOINT"
+      },
+      "_list_api_version_gotcha": "2023-03-15-preview is the ONLY api-version that answers the deployments LIST endpoint. Newer versions 404 on list even though generation works. Never health-check with a list call.",
+      "billing": "prepaid"
+    },
+    "openai": {
+      "kind": "openai",
+      "credentials": {
+        "key": "openai-api-key"
+      },
+      "env_overrides": {
+        "key": "OPENAI_API_KEY"
+      },
+      "billing": "consumption"
+    },
+    "gemini": {
+      "kind": "gemini",
+      "credentials": {
+        "key": "gemini-api-key"
+      },
+      "env_overrides": {
+        "key": "GEMINI_API_KEY"
+      },
+      "_note": "Consumption API, not the Google AI Ultra subscription. Never automatic.",
+      "billing": "consumption"
+    }
+  },
+  "profiles": {
+    "standard": {
+      "_use": "Every image the vault generates. Heroes, inline art, thumbnails, comics, avatars, carousels, decks, characters.",
+      "model": {
+        "azure": "gpt-image-2",
+        "openai": "gpt-image-2"
+      },
+      "default_size": "2048x1152",
+      "default_quality": "high"
+    },
+    "legacy_hi_fidelity": {
+      "_use": "The one historical asset family pinned to gpt-image-1.5 for style continuity (owner-blog octopus). Azure does not host that model, so this profile is openai-only BY CONFIG, not by a hardcode in the caller.",
+      "provider_order": [
+        "openai"
+      ],
+      "model": {
+        "openai": "gpt-image-1.5"
+      },
+      "default_size": "1024x1024",
+      "default_quality": "high"
+    },
+    "flare": {
+      "_use": "Example opt-in image profile: fast everyday generation. Routed to a direct provider by config; calls on this profile are billed to the provider account. Token rates match gpt-image-2 ($5/1M text in, $8/1M image in, $30/1M image out).",
+      "provider_order": [
+        "openai"
+      ],
+      "model": {
+        "openai": "gpt-image-2.5-flare"
+      },
+      "default_size": "2048x1152",
+      "default_quality": "high"
+    },
+    "sunburst": {
+      "_use": "GPT Image 2.5 Sunburst (announced 2026-09-08): the editing-precision model. Use for reference-conditioned edits and inpainting where the source must be preserved (brand character work, targeted fixes). Opt-in only, OpenAI direct ONLY for the same Azure reason as the flare profile. Supports quality up to xhigh and max.",
+      "provider_order": [
+        "openai"
+      ],
+      "model": {
+        "openai": "gpt-image-2.5-sunburst"
+      },
+      "default_size": "2048x1152",
+      "default_quality": "high"
+    },
+    "thumbnail": {
+      "_use": "YouTube thumbnails for configured channels. Same primary and subscription review as standard.",
+      "provider_order": [
+        "azure"
+      ],
+      "model": {
+        "azure": "gpt-image-2",
+        "openai": "gpt-image-2",
+        "gemini": "gemini-3-pro-image-preview"
+      },
+      "default_size": "1536x1024",
+      "default_quality": "high"
+    }
+  },
+  "vision": {
+    "_use": "QA / grading calls that READ an image rather than generate one (vision gates, provenance checks). Same rule: no caller names this model.",
+    "provider_order": [
+      "openai"
+    ],
+    "model": {
+      "openai": "gpt-5"
+    }
+  },
+  "log_path": "__HARNESS_HOME__/x_System/Assistant/logs/image-provider.log",
+  "rate_limit": {
+    "_README": "Per-provider pacing and retry. Azure gpt-image-2 on the S0 tier has a per-minute call-rate cap; the observed sustainable ceiling on this deployment is ~5 image calls/min. min_interval_sec paces request STARTS globally across ALL processes via a lock file, so concurrent render scripts cannot stampede the deployment. Retries honour the Retry-After value Azure returns before subscription review; never auto-fail over to paid APIs.",
+    "state_dir": "/tmp",
+    "azure": {
+      "min_interval_sec": 10.0,
+      "jitter_sec": 0.75,
+      "max_attempts": 4,
+      "backoff_base_sec": 8.0,
+      "backoff_max_sec": 90.0
+    },
+    "openai": {
+      "min_interval_sec": 0.0,
+      "jitter_sec": 0.0,
+      "max_attempts": 2,
+      "backoff_base_sec": 5.0,
+      "backoff_max_sec": 30.0
+    },
+    "gemini": {
+      "min_interval_sec": 0.0,
+      "jitter_sec": 0.0,
+      "max_attempts": 2,
+      "backoff_base_sec": 5.0,
+      "backoff_max_sec": 30.0
+    }
+  },
+  "_consumption_rule": "Policy: never auto-switch to a consumption API for any automation. A provider with billing=consumption may only serve as the FIRST provider a caller deliberately chose (an opt-in profile or IMAGE_PROVIDER). image_provider.py refuses to fail over onto it and alerts #errors. Removed openai and gemini from the default and thumbnail fallback chains."
+}

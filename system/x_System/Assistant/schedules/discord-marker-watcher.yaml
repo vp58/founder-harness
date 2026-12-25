@@ -1,0 +1,4 @@
+name: "discord-marker-watcher"
+command: ["__HOME__/.local/share/harness/bin/python3", "__HARNESS_HOME__/x_System/Assistant/discord-gateway/marker-watcher.py"]
+keep_alive: true
+always_on: true

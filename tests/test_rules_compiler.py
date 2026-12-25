@@ -21,6 +21,12 @@ class TestRulesCompiler(unittest.TestCase):
             out_dir = Path(tmp)
             write_compiled(data, out_dir, check_only=False)
             self.assertEqual(write_compiled(data, out_dir, check_only=True), [])
+            mine, old = out_dir / "rules/mine.md", out_dir / "rules/gone.md"
+            mine.write_text("# mine\n", encoding="utf-8")
+            old.write_text(outputs["rules/ops.md"], encoding="utf-8")      # a module that left the rules
+            self.assertEqual(write_compiled(data, out_dir, check_only=True), ["rules/gone.md"])
+            write_compiled(data, out_dir, check_only=False)
+            self.assertEqual((mine.exists(), old.exists()), (True, False))
             (out_dir / "CLAUDE.md").write_text("tampered", encoding="utf-8")
             self.assertEqual(write_compiled(data, out_dir, check_only=True), ["CLAUDE.md"])
 

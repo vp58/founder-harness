@@ -1,0 +1,10 @@
+{
+  "timezone": "UTC",
+  "hour": 5,
+  "thread_id": "YOUR_THREAD_ID",
+  "standing_reminders": [
+    "Warm up and stretch before any sport"
+  ],
+  "_note": "Prompt fires at the configured hour. When you move, edit timezone only; no launchctl reload needed. hour is the local posting hour (posts once in that hour, at the top of the hour per the plist).",
+  "_note_reminders": "Keep reminders short and plain, no dates or file paths."
+}

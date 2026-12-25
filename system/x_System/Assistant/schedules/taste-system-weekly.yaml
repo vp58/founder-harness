@@ -1,0 +1,3 @@
+name: "taste-system-weekly"
+prompt: "EXEC /bin/bash __HARNESS_HOME__/x_System/Skills/marketing/taste/scripts/weekly.sh"
+calendar: {"Hour": 9, "Minute": 0, "Weekday": 5}

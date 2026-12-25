@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# End-asset verifier for product-crm-audit (Daily 20 outreach + CRM audit).
+# Exits 0 only when today's real end assets landed:
+#   1. >= 20 Daily 20 emails drafted/sent for today in daily20_drafts.json
+#   2. Vault Daily 20 note exists for today and is non-empty
+#   3. A live or completed batch approval record for thread 100000000004388836
+#      was created today (covering >= 20 members or matching today's drafted batch)
+set -euo pipefail
+VAULT="__HARNESS_HOME__"
+TODAY="${1:-$(TZ=America/New_York date '+%Y-%m-%d')}"
+
+/usr/bin/python3 - "${VAULT}" "${TODAY}" <<'PY'
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+vault = Path(sys.argv[1])
+today = sys.argv[2]
+et = ZoneInfo("America/New_York")
+
+ledger_path = vault / "x_System/Skills/automations/product-crm-audit/state/daily20_drafts.json"
+note_path = vault / f"Efforts/YourProduct/Outreach/Daily 20/Daily 20 - {today}.md"
+batches_dir = vault / "x_System/Assistant/discord-gateway/batches"
+target_channel = "100000000004388836"
+
+errors = []
+
+today_ok = 0
+if not ledger_path.exists():
+    errors.append("daily20_drafts.json missing")
+else:
+    try:
+        rows = json.loads(ledger_path.read_text())
+        today_ok = sum(
+            1 for r in rows
+            if r.get("date") == today and r.get("status") in ("drafted", "sent")
+        )
+        if today_ok < 20:
+            errors.append(f"Daily 20 count for {today} is {today_ok} (need >= 20)")
+    except Exception as exc:
+        errors.append(f"daily20_drafts.json unreadable: {exc}")
+
+if not note_path.exists() or note_path.stat().st_size < 200:
+    errors.append(f"Daily 20 vault note missing or empty: {note_path.name}")
+
+batch_ok = False
+if batches_dir.exists():
+    for bf in batches_dir.glob("*.json"):
+        if not re.fullmatch(r"[a-f0-9]{12}\.json", bf.name):
+            continue
+        try:
+            mtime_day = dt.datetime.fromtimestamp(bf.stat().st_mtime, et).strftime("%Y-%m-%d")
+            if mtime_day != today:
+                continue
+            rec = json.loads(bf.read_text())
+            if str(rec.get("channel_id") or "") == target_channel and len(rec.get("members") or []) >= 20:
+                prog_path = batches_dir / f"{bf.stem}.progress.json"
+                prog = json.loads(prog_path.read_text()) if prog_path.exists() else {}
+                if not prog.get("retired_at") and not prog.get("rejected_at"):
+                    batch_ok = True
+                    break
+        except Exception:
+            continue
+if not batch_ok:
+    errors.append(f"No live or completed >=20-member batch card found for {today} in batches/")
+
+if errors:
+    print("FAIL product-crm-audit end-asset check for", today + ":", "; ".join(errors))
+    sys.exit(1)
+
+print(f"OK product-crm-audit {today}: {today_ok} Daily 20 drafts/sent, note present, batch card verified")
+PY
