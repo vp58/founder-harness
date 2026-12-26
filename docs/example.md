@@ -1,12 +1,14 @@
-# Three real answers
+# Three full, unedited Claude runs
+
+Back to [the homepage](../README.md).
 
 Nell and Harbor Pine are made up. The answers are not. Each one is what Founder Harness 0.4.0 wrote on December 25, 2026, running on Claude Sonnet, with no email or calendar connected.
 
-- [Ten messy lines, sorted and written up](#1-ten-messy-lines) (97 seconds)
-- [A new chat that remembers the first one](#2-a-new-chat-that-remembers) (38 seconds)
-- [A January plan to get known by hotel designers](#3-get-me-known) (60 seconds)
+- [10 unfinished tasks, sorted and drafted](#1-ten-unfinished-tasks-sorted-and-drafted) (97 seconds)
+- [A brand-new chat that remembers the first one](#2-a-brand-new-chat-that-remembers-the-first-one) (38 seconds)
+- [A 4-week marketing plan and outreach drafts](#3-a-4-week-marketing-plan-and-outreach-drafts) (60 seconds)
 
-## 1. Ten messy lines
+## 1. Ten unfinished tasks, sorted and drafted
 
 **She typed:**
 
@@ -154,7 +156,7 @@ I haven't seen your half-written one, so this is new. It leaves out pay, which s
 
 ---
 
-## 2. A new chat that remembers
+## 2. A brand-new chat that remembers the first one
 
 Same folder, new chat. She doesn't mention the hotel order.
 
@@ -215,7 +217,7 @@ Are these two right as written? (yes / edit / no) After a yes, they're for you t
 
 ---
 
-## 3. Get me known
+## 3. A 4-week marketing plan and outreach drafts
 
 This one needs the marketing and content packs turned on. It searched the web and found a real podcast and a real designer. Their names and details are replaced here with [brackets]. Everything else is word for word.
 
