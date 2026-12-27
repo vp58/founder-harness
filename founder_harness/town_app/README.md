@@ -18,7 +18,7 @@ Use the name at top left. Only the chosen scene module loads at first. The picke
 | `?theme=dogs` | Dog Town | Dogs typing at standing desks |
 | `?theme=cats` | Purr Quay | Fishing cats on rope reels |
 | `?theme=humans` | Tram Square | Planners at rooftop drawing boards |
-| `?theme=aliens` | Phase Basin | Orrals tuning crystals with orbiting stones |
+| `?theme=aliens` | Phase Basin | Orrals, little green aliens, tuning crystals with their antennae |
 | `?theme=crimps` | Crimp Yard | Pleated metalworkers with hammers and tongs |
 | `?theme=velts` | Loom Hollow | Winged weavers making a shared quilt |
 

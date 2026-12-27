@@ -112,7 +112,18 @@ class YoursStays(unittest.TestCase):
         self.run_tool("x_System/Skills/task-management/scripts/regen-index.py")
         self.assertEqual(note.read_text(), "---\ntags: [handbook]\n---\nmine\n")
         note.write_text("---\ntask_status: active\n---\nwrite the readme\n")      # a real task may have that name
-        self.assertIn("1 open", self.run_tool("x_System/Skills/task-management/scripts/regen-index.py"))
+        tool = "x_System/Skills/task-management/scripts/regen-index.py"
+        self.assertIn("1 open", self.run_tool(tool))
+        policy = self.mine("Efforts/Tasks/Active/Policy.md", "---\ntags: [handbook]\npriority: high\n---\nmine\n", self.brain)
+        self.run_tool(tool)
+        self.assertEqual(policy.read_text(), "---\ntags: [handbook]\npriority: high\n---\nmine\n")
+        fresh = self.mine("Efforts/Tasks/Active/Call Ana.md", "---\ntask_status: active\n---\n", self.brain)
+        for page in ("_Task Index.md", "_Task Index (made by task-management).md"):
+            self.mine(f"Efforts/Tasks/{page}", "my own page\n", self.brain)
+        before = photo(self.brain / "Efforts")
+        self.assertIn("Nothing was written", self.run_tool(tool, code=1))
+        self.assertEqual(before, photo(self.brain / "Efforts"))      # refused before any note was touched
+        self.assertNotIn("task_id", fresh.read_text())
 
     def test_log_rotation_leaves_your_files(self):
         self.install(["system-maintenance"])
@@ -202,9 +213,9 @@ class YoursStays(unittest.TestCase):
         made = Path(self.run_tool("x_System/Scripts/video_work_path.py", "scratch", "ours").strip())
         for p in (made / ".made-by-harness", made):
             os.utime(p, (OLD, OLD))
-        for answer, left in (("n", True), ("yes", False)):
+        for answer, left, extra in (("yes", True, ["--dry-run"]), ("n", True, []), ("yes", False, [])):
             ours, theirs = pty.openpty()
-            run = subprocess.Popen([sys.executable, str(self.brain / "x_System/Scripts/disk_watchdog.py"), "--clean"], stdin=theirs, stdout=subprocess.PIPE, text=True, env=self.env)
+            run = subprocess.Popen([sys.executable, str(self.brain / "x_System/Scripts/disk_watchdog.py"), "--clean", *extra], stdin=theirs, stdout=subprocess.PIPE, text=True, env=self.env)
             os.write(ours, (answer + "\n").encode())
             said = run.communicate(timeout=60)[0]
             os.close(ours), os.close(theirs)
@@ -242,6 +253,138 @@ class YoursStays(unittest.TestCase):
         self.run_tool("x_System/Scripts/machine-manifest.py", "--out", str(self.home / "new"), code=1)
         self.assertTrue(note.is_file())
         self.assertSame(before, photo(self.home, skip=("company",)))
+
+    def test_the_inventory_copies_your_files_only_when_asked(self):
+        self.install(["system-maintenance"])
+        self.mine(".claude/skills/pricing/SKILL.md"), self.mine(".claude/skills/pricing/private-notes.txt"), self.mine(".claude/skills/pricing/demo.sqlite")
+        tool = "x_System/Scripts/machine-manifest.py"
+        self.run_tool(tool, "--out", str(self.home / "list"))
+        self.assertEqual([p for p in (self.home / "list").rglob("*") if p.name in ("private-notes.txt", "demo.sqlite")], [])
+        self.assertIn('"files": 3', (self.home / "list/skills-manifest.json").read_text())
+        self.mine(".claude/CLAUDE.md"), self.run_tool(tool, "--out", str(self.home / "list"))
+        self.assertFalse((self.home / "list/claude/CLAUDE.md").exists())
+        for args in (["--with-contents"], []):      # once copied, a later run keeps that copy and adds nothing to it
+            self.run_tool(tool, *args, "--out", str(self.home / "all"))
+            self.assertFalse((self.home / "all/home-only-skills/pricing/customers.txt").exists())
+            self.mine(".claude/skills/pricing/customers.txt")
+            self.assertTrue((self.home / "all/home-only-skills/pricing/private-notes.txt").is_file())
+            self.assertTrue((self.home / "all/claude/CLAUDE.md").is_file())
+
+    def load(self, rel: str):
+        import importlib.util
+        path = REPO / "system/x_System/Skills" / rel
+        spec = importlib.util.spec_from_file_location("tool_" + path.stem, path)
+        tool = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+            spec.loader.exec_module(tool)
+        return tool
+
+    def test_a_film_render_touches_only_its_own_film(self):
+        tool = self.load("marketing/channels/youtube/automation/yourco-daily/modules/videogen/studio-kit-v1/studio_videogen.py")
+        film, other = self.mine("films/launch.mp4"), self.mine("films/launch.rendering.mp4")
+        before = photo(self.home / "films")
+        with mock.patch.object(tool, "sh", return_value=subprocess.CompletedProcess([], 1, "", "no")):
+            self.assertIn("failed", tool.render(self.home, film, "x"))
+        self.assertEqual(before, photo(self.home / "films"))
+
+        def works(run, **_):
+            Path(run[run.index("-o") + 1]).write_text("new film")
+            return subprocess.CompletedProcess(run, 0, "", "")
+        with mock.patch.object(tool, "sh", side_effect=works):
+            self.assertIsNone(tool.render(self.home, film, "x"))
+        self.assertEqual((film.read_text(), other.read_text()), ("new film", "mine, written by hand\n"))
+        self.assertEqual(len(list((self.home / "films").iterdir())), 2)
+
+    def test_the_phone_build_replaces_only_a_folder_with_its_mark(self):
+        tool = REPO / "system/x_System/Skills/utilities/api/asc-api/scripts/feed_testflight_build.sh"
+        self.mine("app/apps/mobile/metro.config.js"), self.mine("app/.git/info/exclude", "")
+        run = lambda: subprocess.run(["/bin/bash", str(tool), "7"], env={**self.env, "FEED_REPO": str(self.home / "app"), "ASC_TEAM_ID": "T"}, capture_output=True, text=True)      # noqa: E731
+        built = self.home / "app/apps/feed-prod-build"
+        for _ in range(2):
+            self.assertIn("set FEED_BRIDGE_URL", run().stderr)      # the copy is made, then it stops before any build
+        self.assertTrue((built / "metro.config.js").is_file())
+        built.rename(built.with_name("aside"))
+        self.mine("app/.git/info/exclude", "")
+        self.mine("app/apps/feed-prod-build/notes.md")
+        before = photo(self.home / "app")
+        self.assertIn("nothing was changed", run().stderr)
+        self.assertEqual(before, photo(self.home / "app"))
+
+    def test_only_the_approved_words_go_out(self):
+        tool = self.load("personal/batch-content-publish/run.py")
+        for rel in ("li.md", "x.md"):
+            self.mine(rel, "---\ntitle: a\n---\nFirst draft\n")
+        self.mine("sites/blog/src/content/posts/a.md", "First post")
+        queue = self.mine("queue.json", json.dumps({"queue": [{"slot_id": "s1", "idea_id": "i", "idea_title": "a", "status": "approved", "scheduled_at": "2026-01-01T00:00:00Z",
+                          "linkedin_working_doc": "li.md", "tweet_working_doc": "x.md", "al_post_file": "blog/src/content/posts/a.md"}]}))
+        out, told = [], []
+        for name, value in (("VAULT_ROOT", self.home), ("WEBSITES_ROOT", self.home / "sites"), ("QUEUE_FILE", queue), ("run_al_deploy", lambda s, dry_run=False: "https://a.example"),
+                            ("run_blotato", lambda p, text, media_url="", dry_run=False: out.append(text) or "https://b.example"),
+                            ("send_discord", lambda _c, m, mention_owner=False: told.append(m)), ("record_publication_receipts", lambda *_: [])):
+            patch = mock.patch.object(tool, name, value)
+            patch.start(), self.addCleanup(patch.stop)
+
+        def go(*args):
+            with mock.patch.object(sys, "argv", ["run.py", *args]), contextlib.redirect_stdout(io.StringIO()):
+                return tool.main()
+        status = lambda: json.loads(queue.read_text())["queue"][0]["status"]      # noqa: E731
+        was = queue.read_bytes()
+        self.assertEqual(go("--dry-run"), 1)      # nobody ever said yes to these words
+        self.assertEqual((queue.read_bytes(), out, told), (was, [], []))
+        self.assertEqual((go("--approve", "s1", "--dry-run"), queue.read_bytes()), (0, was))
+        self.assertEqual((go("--approve", "s1"), status()), (0, "approved"))
+        (self.home / "li.md").write_text("---\ntitle: a\n---\nRevised draft\n")
+        self.assertEqual((go(), status(), out), (1, "pending_review", []))
+        self.assertIn("not the ones you said yes to", told[0])
+        self.assertEqual(go("--approve", "s1"), 0)
+        slots = json.loads(queue.read_text())["queue"]
+        queue.write_text(json.dumps({"queue": [*slots, {**slots[0], "slot_id": "s2", "status": "pending_review", "scheduled_at": "2099-01-01T00:00:00Z"}, {**slots[0], "slot_id": "s3", "status": "pending_review", "scheduled_at": None}]}))
+        self.assertEqual(go("--approve", "s3"), 1)      # without a time it would never go out
+
+        def busy(_slot, dry_run=False):      # while the blog goes out, a draft is saved again and tomorrow's post is approved
+            (self.home / "li.md").write_text("---\ntitle: a\n---\nNobody approved this\n")
+            tool.change_slot("s2", {"status": "approved"})
+            return "https://a.example"
+        with mock.patch.object(tool, "run_al_deploy", busy):
+            self.assertEqual((go(), status()), (0, "published"))
+        self.assertEqual(out, ["Revised draft", "First draft"])
+        self.assertEqual(json.loads(queue.read_text())["queue"][1]["status"], "approved")
+
+        # skipped, or taken by a second start, while an earlier post goes out: it stays here
+        what = tool.fingerprint(tool.content_of(slots[0]))
+        for change in ({"status": "skipped"}, {"status": "publishing"}, {"scheduled_at": "2099-01-01T00:00:00Z"}):
+            out.clear()
+            queue.write_text(json.dumps({"queue": [{**slots[0], "slot_id": s, "status": "approved", "approved_content": what} for s in ("s1", "s2")]}))
+            with mock.patch.object(tool, "run_al_deploy", lambda _s, dry_run=False, change=change: tool.change_slot("s2", change) and "https://a.example"):
+                go()
+            self.assertEqual(len(out), 2, change)      # LinkedIn and X, once
+        # no answer from the service: it may be there already, so it is not sent again
+        out.clear()
+        queue.write_text(json.dumps({"queue": [{**slots[0], "status": "approved", "approved_content": what}]}))
+
+        def slow(p, text, media_url="", dry_run=False):
+            out.append(text)
+            raise RuntimeError("no answer yet")
+        with mock.patch.object(tool, "run_blotato", slow):
+            go(), go()
+        self.assertEqual((len(out), status()), (2, "partial_publish"))
+        # cut off halfway: told once, never sent again
+        out.clear(), told.clear()
+        queue.write_text(json.dumps({"queue": [{**slots[0], "status": "publishing", "notes": "Going out since 2026-01-01T00:00:00Z"}]}))
+        self.assertEqual((go(), go(), out, len(told)), (0, 0, [], 1))
+        queue.write_text(json.dumps({"queue": [{**slots[0], "status": "pending_review", "scheduled_at": "2026-01-01T09:00:00"}]}))
+        self.assertEqual(go("--approve", "s1"), 1)      # no time zone
+
+    def test_a_queue_with_an_empty_path_is_not_ready(self):
+        tool = self.load("personal/content-queue/scripts/validate_queue.py")
+        slot = {k: "x" for k in tool.REQUIRED_FOR_APPROVAL} | {"status": "approved", "scheduled_at": "2026-01-01T00:00:00Z", "learning_applied": ["a"]}
+        self.assertEqual(tool.validate({"queue": [slot]}), [])
+        self.assertIn("tweet_working_doc", tool.validate({"queue": [{**slot, "tweet_working_doc": None}]})[0])
+
+    def test_masking_leaves_the_notes_your_agent_keeps(self):
+        text = (REPO / "system/x_System/Scripts/secret_output_guard.py").read_text()
+        self.assertIn("if s != 'memory'", text)
+        self.assertNotIn("'.md'", text)
 
     def test_the_memory_check_stops_no_program(self):
         text = (REPO / "system/x_System/Assistant/scripts/memory-watchdog.py").read_text()
@@ -312,7 +455,9 @@ class YoursStays(unittest.TestCase):
         self.mine(".venv/bin/python3", top=self.brain)
         self.mine(".venv/pyvenv.cfg", top=self.brain)
         self.assertTrue(starter._strange_venv(self.brain))
-        (venv / ".gitignore").write_text("*\n")      # as versions before 0.5.1 left it
+        (venv / ".gitignore").write_text("*\n")      # another tool may write this line too
+        self.assertTrue(starter._strange_venv(self.brain))
+        (self.brain / starter.LOCAL).write_text(json.dumps({"env": {"PATH": f"{venv / 'bin'}:/usr/bin"}}))      # as versions before 0.5.1 left it
         self.assertFalse(starter._strange_venv(self.brain))
         (venv / ".gitignore").unlink()
         (venv / starter.VENV_MARK).write_text("x")

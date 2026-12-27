@@ -9,12 +9,17 @@ Usage:
     python3 run.py            # Standard cron run
     python3 run.py --dry-run  # Preview what would be published without posting
     python3 run.py --force    # Publish all approved slots regardless of schedule time
+    python3 run.py --approve SLOT_ID  # After the owner's yes to the finished texts: shows them and records that yes
+
+A slot goes out only with exactly the texts, image and post the owner said yes to. After any later change it waits for a new yes.
 
 Cron example:
     55 8 * * * /usr/bin/python3 __HARNESS_HOME__/x_System/Skills/personal/batch-content-publish/run.py >> /tmp/batch-content-publish.log 2>&1
 """
 
 import argparse
+import fcntl
+import hashlib
 import json
 import os
 import re
@@ -70,6 +75,15 @@ def save_queue(q: dict):
     os.replace(tmp, str(QUEUE_FILE))
 
 
+def when(text) -> datetime | None:
+    """The moment a slot goes out, or None when it names no time or no time zone."""
+    try:
+        at = datetime.fromisoformat(str(text or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return at if at.tzinfo else None
+
+
 def find_due_slots(q: dict, now: datetime, force: bool = False) -> list[dict]:
     """Return slots that should be published now."""
     cutoff = now + timedelta(minutes=LOOKAHEAD_MINUTES)
@@ -83,10 +97,9 @@ def find_due_slots(q: dict, now: datetime, force: bool = False) -> list[dict]:
         scheduled_str = slot.get("scheduled_at", "")
         if not scheduled_str:
             continue
-        try:
-            scheduled = datetime.fromisoformat(scheduled_str.replace("Z", "+00:00"))
-        except ValueError:
-            log(f"WARN: Could not parse scheduled_at '{scheduled_str}' for slot {slot.get('slot_id')}")
+        scheduled = when(scheduled_str)
+        if not scheduled:
+            log(f"WARN: Could not parse scheduled_at '{scheduled_str}' for slot {slot.get('slot_id')}. It needs a date, a time and a time zone")
             continue
         if scheduled <= cutoff:
             due.append(slot)
@@ -217,11 +230,49 @@ def send_discord(channel_id: str, message: str, mention_owner: bool = False):
         log(f"WARN: Discord send failed: {r.stderr.strip()}")
 
 
+def content_of(slot: dict) -> dict:
+    """Everything a slot would put in public, read the way publish_slot reads it."""
+    linkedin, tweet = read_working_doc(slot["linkedin_working_doc"]), read_working_doc(slot["tweet_working_doc"])
+    post = WEBSITES_ROOT / slot["al_post_file"]
+    image = post.parents[3] / "public/images/posts" / f"{post.stem}.png" if len(post.parents) > 3 else None
+    return {
+        "linkedin": linkedin["copy"], "x": tweet["copy"], "x_image": slot.get("tweet_image_url") or tweet["image_url"], "blog": slot["al_post_file"],
+        "blog_post": hashlib.sha256(post.read_bytes()).hexdigest(),
+        "blog_image": hashlib.sha256(image.read_bytes()).hexdigest() if image and image.is_file() else "",
+    }
+
+
+def fingerprint(what: dict) -> str:
+    return hashlib.sha256(json.dumps(what, sort_keys=True).encode()).hexdigest()
+
+
+def approve(q: dict, slot_id: str, dry_run: bool = False) -> int:
+    """Record the owner's yes to the finished texts of one slot. A dry run only shows them."""
+    slot = next((s for s in q.get("queue", []) if s.get("slot_id") == slot_id), None)
+    if slot is None or slot.get("status") not in ("pending_review", "approved", "failed"):
+        print(f"{slot_id} is not a slot that can be approved")
+        return 1
+    if errors := validate_slot(slot):
+        print(f"{slot_id} is not finished: {'; '.join(errors)}")
+        return 1
+    if not when(slot.get("scheduled_at")):
+        print(f"{slot_id} has no time to go out, so it cannot be approved. Set scheduled_at first, with its time zone, like 2026-01-31T09:00:00-05:00")
+        return 1
+    what = content_of(slot)
+    print(f"LinkedIn:\n{what['linkedin']}\n\nX:\n{what['x']}\nimage: {what['x_image'] or 'none'}\n\nBlog post: {what['blog']}\n")
+    if dry_run:
+        print("DRY RUN: nothing was approved.")
+        return 0
+    change_slot(slot_id, {"status": "approved", "approved_content": fingerprint(what), "approved_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "notes": ""})
+    print(f"{slot_id} is approved with exactly these texts. After any change it waits for a new yes.")
+    return 0
+
+
 def validate_slot(slot: dict) -> list[str]:
     """Check that all required files/URLs exist for a slot. Returns list of errors."""
     errors = []
 
-    if not str(slot.get("idea_id", "")).strip():
+    if not str(slot.get("idea_id") or "").strip():
         errors.append("No idea_id in slot")
 
     li_doc = slot.get("linkedin_working_doc", "")
@@ -251,9 +302,10 @@ def validate_slot(slot: dict) -> list[str]:
     return errors
 
 
-def publish_slot(slot: dict, dry_run: bool = False) -> dict:
+def publish_slot(slot: dict, what: dict, dry_run: bool = False) -> dict:
     """
-    Publish a single queue slot to all 3 platforms.
+    Publish a single queue slot to all 3 platforms, with the texts in `what`: they were read once and are the approved ones,
+    so a draft that is saved while the blog goes out changes nothing here.
     Deploys owner-blog FIRST so a failed blog deploy never strands
     already-posted LinkedIn or X announcements (partial campaigns).
     Returns dict with published_urls and any partial_failure info.
@@ -284,50 +336,43 @@ def publish_slot(slot: dict, dry_run: bool = False) -> dict:
 
     # LinkedIn
     try:
-        li_doc = read_working_doc(slot["linkedin_working_doc"])
         # LinkedIn is configured for text-only posts. Never attach images referenced by older slots.
-        if slot.get("linkedin_image_url") or li_doc["image_url"]:
+        if slot.get("linkedin_image_url"):
             log("  LinkedIn is text only: ignoring the image named in this slot.")
-        li_url = run_blotato("linkedin", li_doc["copy"], dry_run=dry_run)
+        li_url = run_blotato("linkedin", what["linkedin"], dry_run=dry_run)
         urls["linkedin"] = li_url
         log(f"  LinkedIn: {li_url}")
     except Exception as e:
         log(f"  ERROR: LinkedIn publish failed: {e}")
-        # Retry once
-        try:
-            time.sleep(60)
-            li_url = run_blotato("linkedin", li_doc["copy"], dry_run=dry_run)
-            urls["linkedin"] = li_url
-            log(f"  LinkedIn (retry): {li_url}")
-        except Exception as e2:
-            errors.append(f"LinkedIn: {e2}")
+        errors.append(f"LinkedIn: {e}. Look at the account before posting it by hand: it may be there already, so it was not sent again")
 
     # X/Twitter
     try:
-        tw_doc = read_working_doc(slot["tweet_working_doc"])
-        image_url = slot.get("tweet_image_url") or tw_doc["image_url"]
-        tw_url = run_blotato("twitter", tw_doc["copy"], media_url=image_url, dry_run=dry_run)
+        image_url = what["x_image"]
+        tw_url = run_blotato("twitter", what["x"], media_url=image_url, dry_run=dry_run)
         urls["twitter"] = tw_url
         log(f"  Twitter: {tw_url}")
     except Exception as e:
         log(f"  ERROR: Twitter publish failed: {e}")
-        try:
-            time.sleep(60)
-            tw_url = run_blotato("twitter", tw_doc["copy"], media_url=image_url, dry_run=dry_run)
-            urls["twitter"] = tw_url
-            log(f"  Twitter (retry): {tw_url}")
-        except Exception as e2:
-            errors.append(f"Twitter: {e2}")
+        errors.append(f"Twitter: {e}. Look at the account before posting it by hand: it may be there already, so it was not sent again")
 
     return {"urls": urls, "errors": errors}
 
 
-def update_slot_in_queue(q: dict, slot_id: str, updates: dict):
-    """Update a slot in the queue dict in-place."""
-    for slot in q.get("queue", []):
-        if slot.get("slot_id") == slot_id:
-            slot.update(updates)
-            break
+def change_slot(slot_id: str, updates: dict, only_if: dict | None = None) -> bool:
+    """Change one slot in the queue as it is on disk now. Another slot may have been approved while this one went out.
+    With only_if, nothing changes unless the slot still says that. Returns whether it changed."""
+    changed = False
+    with open(str(QUEUE_FILE) + ".lock", "w") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        q = load_queue()
+        for slot in q.get("queue", []):
+            if slot.get("slot_id") == slot_id and all(slot.get(k) == v for k, v in (only_if or {}).items()):
+                slot.update(updates)
+                changed = True
+        if changed:
+            save_queue(q)
+    return changed
 
 
 def record_publication_receipts(slot: dict, urls: dict, published_at: str) -> list[str]:
@@ -356,6 +401,7 @@ def main():
     parser = argparse.ArgumentParser(description="Batch content auto-publisher")
     parser.add_argument("--dry-run", action="store_true", help="Preview without posting")
     parser.add_argument("--force", action="store_true", help="Publish all approved slots")
+    parser.add_argument("--approve", metavar="SLOT_ID", help="Record the owner's yes to the finished texts of one slot")
     args = parser.parse_args()
 
     now = datetime.now(timezone.utc)
@@ -363,11 +409,21 @@ def main():
     log(f"Time: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}")
 
     q = load_queue()
+    if args.approve:
+        return approve(q, args.approve, args.dry_run)
+    if not args.dry_run:      # a run that was cut off may have posted already: nobody but the owner can tell, so it is never sent again by itself
+        for slot in q.get("queue", []):
+            since = re.match(r"Going out since (\S+)$", str(slot.get("notes") or ""))
+            if slot.get("status") == "publishing" and since and now - when(since.group(1)) > timedelta(hours=3):
+                said = f"{slot.get('slot_id')} was cut off while it went out. Look at each account first: what is missing there, post by hand. It is not sent again by itself"
+                if change_slot(slot.get("slot_id"), {"notes": said}, {"status": "publishing"}):
+                    log(said)
+                    send_discord(DISCORD_ERRORS, f"<@{ZP_USER_ID}> {said}")
     due_slots = find_due_slots(q, now, force=args.force)
 
     if not due_slots:
         log("No slots due for publishing. Exiting.")
-        return
+        return 0
 
     log(f"Found {len(due_slots)} slot(s) to publish.")
 
@@ -385,11 +441,10 @@ def main():
             if args.dry_run:      # a preview changes nothing and tells nobody
                 failed_count += 1
                 continue
-            update_slot_in_queue(q, slot_id, {
+            change_slot(slot_id, {
                 "status": "failed",
                 "notes": f"Validation failed: {'; '.join(validation_errors)}"
             })
-            save_queue(q)
             send_discord(
                 DISCORD_ERRORS,
                 f"<@{ZP_USER_ID}> Batch publish FAILED for slot {slot_id} ('{idea_title}')\n"
@@ -398,12 +453,26 @@ def main():
             failed_count += 1
             continue
 
+        what = content_of(slot)
+        if slot.get("approved_content") != fingerprint(what):
+            said = f"{slot_id} ('{idea_title}') was not published: its texts are not the ones you said yes to. Read them, then approve again: run.py --approve {slot_id}"
+            log(said)
+            failed_count += 1
+            if not args.dry_run:
+                change_slot(slot_id, {"status": "pending_review", "notes": "Changed after approval, or never approved in its final form"})
+                send_discord(DISCORD_ERRORS, f"<@{ZP_USER_ID}> {said}")
+            continue
+
         if args.dry_run:
-            publish_slot(slot, dry_run=True)
+            publish_slot(slot, what, dry_run=True)
             log(f"DRY RUN: {slot_id} validated and previewed. No state was changed.")
             continue
 
-        result = publish_slot(slot, dry_run=False)
+        # Taken once, before anything goes out: a second start finds it taken, and a slot that was skipped, moved or changed meanwhile stays here.
+        if not change_slot(slot_id, {"status": "publishing", "notes": f"Going out since {now.strftime('%Y-%m-%dT%H:%M:%SZ')}"}, {k: slot.get(k) for k in ("status", "scheduled_at", "approved_content")}):
+            log(f"{slot_id} was changed or taken since this run started, so it was left alone")
+            continue
+        result = publish_slot(slot, what, dry_run=False)
         urls = result["urls"]
         errors = result["errors"]
 
@@ -427,13 +496,12 @@ def main():
         if receipt_errors:
             status = "partial_publish" if any(urls.values()) else "failed"
 
-        update_slot_in_queue(q, slot_id, {
+        change_slot(slot_id, {
             "status": status,
             "published_at": published_at,
             "published_urls": urls,
             "notes": "; ".join(errors) if errors else "",
         })
-        save_queue(q)
 
         if status == "published":
             published_count += 1
@@ -465,7 +533,8 @@ def main():
 
     # Summary
     log(f"\n=== Batch publish complete: {published_count} published, {failed_count} failed ===")
+    return 1 if failed_count else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

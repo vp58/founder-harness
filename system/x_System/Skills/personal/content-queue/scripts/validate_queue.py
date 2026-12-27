@@ -35,7 +35,7 @@ def validate(data: dict) -> list[str]:
             errors.append(f"{label}.status is invalid: {status!r}")
         if status in {"approved", "publishing", "published", "partial"}:
             for key in sorted(REQUIRED_FOR_APPROVAL):
-                if not str(slot.get(key, "")).strip():
+                if not isinstance(slot.get(key), str) or not slot[key].strip():
                     errors.append(f"{label}.{key} is required for status {status}")
         scheduled = slot.get("scheduled_at")
         if scheduled:

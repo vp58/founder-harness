@@ -817,7 +817,7 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
         raise ValueError("--command goes with custom: harness model custom --command '...'")
     if login is not None and name == models.CUSTOM:
         raise ValueError("--login is for " + ", ".join(models.APPS) + ". Put the login of your own command in the command")
-    trial = json.loads(json.dumps(mine))      # tried first, so a choice that cannot work changes nothing
+    trial, noted = json.loads(json.dumps(mine)), ""      # tried first, so a choice that cannot work changes nothing
     if command is not None:
         try:
             words = shlex.split(command)
@@ -831,6 +831,10 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
         if place and not place.is_dir():
             raise ValueError(f"there is no login folder at {place}. Sign in there first: {models.APPS[name].login_env}={shlex.quote(str(place))} {name}")
         trial.setdefault("ai_login", {})[name] = str(place) if place else "default"
+    elif name in models.APPS and not (trial.get("ai_login") or {}).get(name) and (here := os.environ.get(models.APPS[name].login_env)):
+        # Only this terminal knows about that login. Written down, tomorrow's jobs use the same one as the check below.
+        trial.setdefault("ai_login", {})[name] = str(Path(here).expanduser().resolve())
+        noted = f"This terminal uses the {models.APPS[name].label} login in {trial['ai_login'][name]}. Chats and scheduled jobs use that one now. For the usual one: .harness/bin/harness model {name} --login default"
     if name in models.APPS and (found := shutil.which(name)):
         trial.setdefault("ai_bin", {})[name] = found
     if why := models.problem(root, trial, name, models.env(root, trial, network._job_env(root))):
@@ -842,6 +846,8 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
     with network._edit_local(root) as d:
         d.update({k: trial[k] for k in ("ai_login", "ai_bin", "ai_command") if k in trial})
     print(f"{_ai_name(root, name)} runs this folder now: its chats, and every scheduled job from its next run on.")
+    if noted:
+        print(noted)
     if why := models.unprotected(root, name):
         print(f"{why}\nUntil then its scheduled jobs do not run.")
     if name in models.APPS and not models.APPS[name].guarded:
@@ -859,6 +865,7 @@ def run_chat(folder: Path) -> int:
     if not (root / RECORD).is_file():
         raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
     network._looked(root)
+    network.settle_login(root)
     run = models.chat_command(root, network.local(root))
     if why := models.unprotected(root, models.picked(root, network.local(root))[0]):
         print(why, file=sys.stderr)
@@ -998,7 +1005,11 @@ def _strange_venv(root: Path) -> bool:
     ignore = venv / ".gitignore"
     if not (venv / "bin/python3").exists():      # making it again would write over what is in it
         return True
-    return not ((venv / "pyvenv.cfg").is_file() and ignore.is_file() and ignore.read_text(encoding="utf-8", errors="replace") == "*\n")
+    try:      # setup also wrote its place into this file, so a folder another tool made is not taken for ours
+        ran = str(venv / "bin") in json.loads((root / LOCAL).read_text(encoding="utf-8"))["env"]["PATH"].split(":")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        ran = False
+    return not (ran and (venv / "pyvenv.cfg").is_file() and ignore.is_file() and ignore.read_text(encoding="utf-8", errors="replace") == "*\n")
 
 
 def run_setup(folder: Path) -> int:
@@ -1070,13 +1081,13 @@ MUST_REFUSE = (
 
 
 def _guards_off(root: Path, rel: str) -> list[str]:
-    """The safety checks this agent's settings leave out, or that no longer refuse."""
+    """The safety checks this agent's settings leave out, or that no longer refuse. It reads the settings of the login this folder runs on."""
     try:
         hooks = json.loads((root / rel).read_text(encoding="utf-8"))["hooks"]
     except (OSError, ValueError, KeyError, TypeError):
         return ["all of them"]
     if "claude" in rel:      # one switch in any of its settings turns every hook off
-        for f in (root / rel, root / LOCAL, Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"):
+        for f in (root / rel, root / LOCAL, Path(models.env(root, network.local(root), dict(os.environ)).get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"):
             with contextlib.suppress(OSError, ValueError, AttributeError):
                 if json.loads(f.read_text(encoding="utf-8")).get("disableAllHooks"):
                     return ["all of them"]
@@ -1224,6 +1235,8 @@ def run_schedules(folder: Path, show: str | None = None, enable: str | None = No
         return 0
     if pick not in names and not disable:
         raise ValueError(f"no schedule named {pick}")
+    if enable:
+        network.settle_login(root)
     if show:
         print((jobs / f"{pick}.yaml").read_text(encoding="utf-8"))
     elif disable:

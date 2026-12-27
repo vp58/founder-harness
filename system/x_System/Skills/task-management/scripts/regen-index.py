@@ -20,6 +20,7 @@ from task_common import (ACTIVE, COMPLETED, TASKS_ROOT, add_log, field, guarded_
 
 INDEX = TASKS_ROOT / "_Task Index.md"
 SPARE = TASKS_ROOT / "_Task Index (made by task-management).md"
+TASK_FIELDS = ("task_status", "next_action", "due", "priority_rank", "waiting_on", "check_in", "snooze_until")
 ME = "x_System/Skills/task-management/scripts/regen-index.py"
 SEAL = re.compile(r"\n<!-- made by regen-index\.py, do not edit: ([0-9a-f]{16}) -->\n?\Z")
 
@@ -38,6 +39,11 @@ def whose(text: str) -> str:
     # A page from version 0.5.0 or older has no seal, so a row changed by hand cannot be told from one of ours: a page with rows is copied first.
     blank = re.compile(r"# Task Index|Made by `[^`]*regen-index\.py` on \S+ Change the task notes, not this page\.|No open tasks yet\.|No tasks yet\. `[^`]*` rebuilds this file from the notes in `Efforts/Tasks/`\.")
     return "ours" if all(blank.fullmatch(line) for line in text.splitlines() if line.strip()) else "edited"
+
+
+def blocked() -> bool:
+    """Is there no page left that this script may write?"""
+    return all(os.path.lexists(p) and (p.is_symlink() or not p.is_file() or whose(p.read_text(encoding="utf-8", errors="replace")) == "yours") for p in (INDEX, SPARE))
 
 
 def publish(text: str) -> Path | None:
@@ -65,7 +71,7 @@ def publish(text: str) -> Path | None:
 def tidy(today: dt.date) -> None:
     for path, text in notes(ACTIVE):
         front, new = split_note(text)[0], text
-        if not field(front, "task_id"):
+        if not field(front, "task_id") and any(field(front, k) for k in TASK_FIELDS):      # another note in this folder is not ours to change
             new = set_field(new, "task_id", new_id())
         wake = to_date(field(front, "snooze_until"))
         if field(front, "task_status") == "snoozed" and wake and wake <= today:
@@ -113,6 +119,9 @@ def main() -> int:
     if not (TASKS_ROOT / "Active").is_dir():
         print(f"no task folder at {ACTIVE}", file=sys.stderr)
         return 2
+    if blocked():      # before any note is touched
+        print(f"Nothing was written: {INDEX.name} and {SPARE.name} are both your own. Rename one of them, then run this again", file=sys.stderr)
+        return 1
     if os.environ.get("TASK_INDEX_SKIP_WAKE") != "1":
         tidy(today)
     groups: dict[str, list] = {}

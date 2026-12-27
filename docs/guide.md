@@ -181,7 +181,7 @@ There are six worlds, and the name at the top left switches between them:
 | `dogs` | Dog Town, twenty breeds and their kennels |
 | `cats` | Purr Quay, a fishing harbour |
 | `humans` | Tram Square, a city in autumn |
-| `aliens` | Phase Basin, living crystal rings |
+| `aliens` | Phase Basin, little green aliens |
 | `crimps` | Crimp Yard, a loud workshop crew |
 | `velts` | Loom Hollow, a small village of weavers in the woods |
 

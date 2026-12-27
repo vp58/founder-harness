@@ -906,7 +906,10 @@ def _job_env(root: Path) -> dict[str, str]:
     if pays and shared(root):      # taken back on another computer counts at once, also while that change waits here for a yes
         theirs = _git(root, "show", f"refs/remotes/origin/{_branch(root)}:x_System/Assistant/owner.yaml")
         pays = not theirs.returncode and _pays(theirs.stdout)
-    return models.env(root, local(root), {**{k: v for k, v in os.environ.items() if pays or k not in METERED}, "HARNESS_HOME": str(root)})
+    out = models.env(root, local(root), {**{k: v for k, v in os.environ.items() if pays or k not in METERED}, "HARNESS_HOME": str(root)})
+    if any((root / ".venv").glob("lib/python*/site-packages/yaml")):      # a plain python3 finds the packages, in a chat and in a test run as on a schedule
+        out["PATH"] = ":".join(dict.fromkeys([str((root / VENV).parent), *out.get("PATH", "/usr/bin:/bin").split(":")]))
+    return out
 
 
 LIMIT = 180      # minutes. A run that hangs would otherwise block every later one without a word
@@ -1370,6 +1373,25 @@ def run_job(root: Path, name: str, zone: str, now: float | None = None) -> int:
     return code
 
 
+def settle_login(root: Path) -> None:
+    """This terminal may point the AI app at another login, and a schedule never sees that setting. So the owner says once which login
+    this folder uses, and chats, test runs and schedules all use that one."""
+    key = models.picked(root, local(root))[0]
+    app = models.APPS.get(key)
+    here = os.environ.get(app.login_env, "") if app else ""
+    if not here or (local(root).get("ai_login") or {}).get(key):
+        return
+    here = str(Path(here).expanduser().resolve())
+    what = f"This terminal uses the {app.label} login in {here}. Scheduled jobs would use your usual one"
+    if not sys.stdin.isatty():
+        raise ValueError(f"{what}, so say which one this folder uses. This one: .harness/bin/harness model {key} --login {shlex.quote(here)}   The usual one: .harness/bin/harness model {key} --login default")
+    use = input(f"{what}. Use the one in {here} for everything in this folder? Type yes, or no for the usual one: ").strip().lower()
+    if use not in ("y", "yes", "n", "no"):
+        raise ValueError("no login was picked, so nothing was started")
+    with _edit_local(root) as d:
+        d.setdefault("ai_login", {})[key] = here if use in ("y", "yes") else "default"
+
+
 def run_now(root: Path, name: str, commands: bool = False) -> int:
     """One run by hand, on this computer, with its words on the screen. It changes no schedule: the next planned run still comes."""
     root = root.expanduser().resolve()
@@ -1377,6 +1399,7 @@ def run_now(root: Path, name: str, commands: bool = False) -> int:
     if local(root).get("read_only"):
         raise ValueError("this computer joined read-only, so it runs no jobs")
     job = load_job(root, name)
+    settle_login(root)
     if job.get("always_on"):
         raise ValueError(f"{name} is a listener that never stops, so it has no single run. Turn it on with --enable {name}")
     run = command(root, name, job, commands)      # what a schedule may do is not a yes for this run

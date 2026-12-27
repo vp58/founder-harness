@@ -515,11 +515,15 @@ def main(argv=None):
         out.mkdir(parents=True, exist_ok=True)
         safe_title = "".join(ch for ch in (r["title"] or "meeting") if ch not in "/:\\*?\"<>|")[:80].strip() or "meeting"
         f, n = out / f"{r['created_utc'][:10]} {safe_title}.md", 2
+        lines = transcript(r["id"], root=root, speaker_names=r["speaker_names"])
+        text = format_meeting_markdown(r, lines=lines, include_transcript=True)
         while f.exists():      # an earlier export may hold your own lines by now
+            if f.is_file() and f.read_text(encoding="utf-8", errors="replace") == text:      # the same one again
+                print(f)
+                return
             f = out / f"{r['created_utc'][:10]} {safe_title} ({n}).md"
             n += 1
-        lines = transcript(r["id"], root=root, speaker_names=r["speaker_names"])
-        f.write_text(format_meeting_markdown(r, lines=lines, include_transcript=True), encoding="utf-8")
+        f.write_text(text, encoding="utf-8")
         print(f)
 
 

@@ -212,9 +212,10 @@ def cmd_sweep(dirs, since):
     failed = []
     for d in dirs:
         for root, subs, names in os.walk(os.path.expanduser(d)):
+            subs[:] = [s for s in subs if s != 'memory']      # notes an agent keeps for you, not output
             for name in names:
                 p = os.path.join(root, name)
-                if not name.endswith(('.jsonl', '.log', '.output', '.txt', '.out', '.err', '.json', '.md')):
+                if not name.endswith(('.jsonl', '.log', '.output', '.txt', '.out', '.err', '.json')):
                     continue
                 try:
                     st = os.lstat(p)

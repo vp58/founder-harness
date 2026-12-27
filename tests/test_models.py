@@ -178,6 +178,48 @@ class ModelCase(unittest.TestCase):
         self.assertIn("not installed", said)
         self.assertEqual(models.setting(self.root, "ai_model"), "")
 
+    def test_the_schedule_uses_the_login_you_tested(self):
+        """A schedule never sees this terminal's settings. A test run must not pass on another account than tomorrow's run."""
+        self.app("codex")
+        with mock.patch.dict(os.environ, {"CODEX_HOME": str(self.bin)}):
+            for run in (self.job, lambda: self.run_cli("chat", "--folder", str(self.root)), lambda: self.run_cli("schedules", "--enable", "tidy", "--folder", str(self.root))):
+                code, said = run()      # nobody said which login this folder uses, so nothing starts on either
+                self.assertIn("say which one this folder uses", said)
+                self.assertNotEqual(code, 0)
+            self.assertEqual(self.ran(), "")
+            for word, login, seen in (("no", "default", ""), ("yes", str(self.bin), str(self.bin))):
+                with net._edit_local(self.root) as d:
+                    d.pop("ai_login", None)
+                with mock.patch("sys.stdin.isatty", return_value=True), mock.patch("builtins.input", return_value=word):
+                    self.assertEqual(self.job()[0], 0)
+                self.assertEqual(net.local(self.root)["ai_login"], {"codex": login})
+                self.assertTrue([l for l in self.ran().splitlines() if l.startswith("codex|")][-1].startswith(f"codex||{seen}||"), self.ran())
+            with net._edit_local(self.root) as d:
+                d.pop("ai_login", None)
+            self.assertIn(str(self.bin), self.model("codex")[1])      # picked in a terminal with its own login: written down
+        self.assertEqual(net.local(self.root)["ai_login"], {"codex": str(self.bin)})
+        self.log.unlink()
+        self.job()      # a terminal without that setting, as a schedule is
+        self.assertTrue(self.ran().startswith(f"codex||{self.bin}||"), self.ran())
+
+    def test_only_the_login_in_use_decides_whether_the_checks_are_on(self):
+        self.app("claude")
+        work, home = self.bin.parent / "work", self.bin.parent / "home/.claude"
+        work.mkdir(), home.mkdir()
+        (home / "settings.json").write_text('{"disableAllHooks": true}')
+        self.assertEqual(self.model("claude", "--login", str(work))[0], 0)
+        self.assertEqual(self.job()[0], 0)      # a private login with its hooks off does not stop the company's jobs
+        (work / "settings.json").write_text('{"disableAllHooks": true}')
+        self.assertIn("NOT PROTECTED", self.job()[1])
+
+    def test_a_plain_python_finds_the_packages_everywhere(self):
+        python = self.root / net.VENV
+        python.parent.mkdir(parents=True)
+        python.write_text("")
+        self.assertNotIn(str(python.parent), net._job_env(self.root)["PATH"])      # another tool's folder, or a setup that did not finish
+        (self.root / ".venv/lib/python3.14/site-packages/yaml").mkdir(parents=True)
+        self.assertEqual(net._job_env(self.root)["PATH"].split(":")[0], str(python.parent))
+
     def test_back_to_the_usual_login(self):
         self.app("codex")
         work = Path(os.environ["HOME"]) / "work"

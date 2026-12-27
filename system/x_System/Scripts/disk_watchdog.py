@@ -185,7 +185,7 @@ def old_scratch(days: float) -> list[tuple[Path, int]]:
     return out
 
 
-def clean(days: float) -> int:
+def clean(days: float, dry: bool = False) -> int:
     """Show the list, ask, and delete only after a typed yes."""
     found = old_scratch(days)
     if not found:
@@ -194,6 +194,9 @@ def clean(days: float) -> int:
     print(f"These scratch folders were made by this system and nobody touched them for {days:g} days:")
     for d, size in found:
         print(f"  {d}  ({size / GB:.2f} GB, {sum(len(f) for _, _, f in os.walk(d))} files)")
+    if dry:
+        print("This was a preview. Nothing was deleted.")
+        return 0
     print("Look inside first when you are not sure: a file you saved in one of them goes too, and it cannot be brought back.")
     if not sys.stdin.isatty():
         print("Nothing was deleted: run this in a terminal, so you can answer.")
@@ -298,7 +301,7 @@ def main() -> int:
         ap.add_argument(old, type=float, default=0.0, help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.clean:
-        return clean(a.scratch_days)
+        return clean(a.scratch_days, a.dry_run)
 
     before = usage()
     access = icloud_access()

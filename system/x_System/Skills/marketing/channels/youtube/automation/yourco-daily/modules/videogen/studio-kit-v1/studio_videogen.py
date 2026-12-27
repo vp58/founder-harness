@@ -33,6 +33,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
@@ -91,8 +92,11 @@ def narration_ok(proj: Path) -> str | None:
 
 def render(proj: Path, out: Path, label: str) -> str | None:
     # The film that is there stays until the new one is finished.
-    final, out = out, out.with_name(f"{out.stem}.rendering{out.suffix}")
-    out.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent, prefix=".rendering-") as work:
+        return _render(proj, Path(work) / out.name, out, label)
+
+
+def _render(proj: Path, out: Path, final: Path, label: str) -> str | None:
     p = sh([sys.executable, str(FLEET_RENDER), "--label", label, "--",
             "npx", "--yes", HF, "render", str(proj), "-o", str(out),
             "--fps", "60", "--quality", "delivery", "--workers", "3"],

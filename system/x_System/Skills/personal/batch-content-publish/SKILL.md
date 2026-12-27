@@ -45,6 +45,7 @@ Before posting, verify:
 - LinkedIn working doc exists and has final post copy
 - Tweet working doc exists
 - AL post file exists in the repo
+- The texts, image and blog post are exactly the ones the owner approved (`approved_content`). If not, the slot goes back to `pending_review` and the owner is told.
 
 If any check fails: mark slot `status: failed`, post error to Discord `#errors` with a mention of the owner, continue to next slot.
 
@@ -58,7 +59,7 @@ python3 x_System/Skills/utilities/api/blotato-api/scripts/post.py \
 
 LinkedIn is text only: never pass `--media`, even when an older slot still carries `linkedin_image_url`. `post.py` refuses it. X keeps its image.
 
-Capture `publicUrl`. If fails, retry once after 60 seconds.
+Capture `publicUrl`. If it fails or no answer comes, do not send it again: it may be there already. The owner is told to look at the account first.
 
 #### 2c. Publish to X/Twitter
 
@@ -69,7 +70,7 @@ python3 x_System/Skills/utilities/api/blotato-api/scripts/post.py \
   --media "[tweet_image_url from queue slot]"
 ```
 
-Capture `publicUrl`. If fails, retry once after 60 seconds.
+Capture `publicUrl`. If it fails or no answer comes, do not send it again: it may be there already. The owner is told to look at the account first.
 
 #### 2d. Publish to owner-blog
 
@@ -137,8 +138,8 @@ If any failures: list them by slot_id and reason.
 | Failure | Action |
 |---------|--------|
 | Pre-publish validation fails | Mark slot failed, post error to #errors, continue |
-| LinkedIn publish fails after retry | Mark slot failed, post error to #errors, continue |
-| X publish fails after retry | Mark slot status partial_publish (LinkedIn done), post error, continue |
+| LinkedIn publish fails | Mark slot failed, post error to #errors, continue |
+| X publish fails | Mark slot status partial_publish (LinkedIn done), post error, continue |
 | AL deploy fails after retry | Mark slot status partial_publish, post error, continue |
 | Queue file unreadable | STOP. Post critical error to #errors. |
 
@@ -155,6 +156,7 @@ launchctl load -w ~/Library/LaunchAgents/com.harness.batch-content-publish.plist
 ## Safety
 
 - NEVER publish without `status: approved` on the slot
+- Approval belongs to the finished texts: after the owner said yes to them in chat, run `run.py --approve <slot_id>`. It records what was approved. Never run it without that yes, and never write `approved_content` by hand.
 - `--dry-run` is byte-preserving: it never saves queue state, updates the ledger, sends notifications, deploys, or publishes.
 - Always do pre-publish validation before posting
 - Log all actions to `/tmp/batch-content-publish.log`
