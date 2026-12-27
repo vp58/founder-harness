@@ -1,11 +1,11 @@
 # Video Format Slate + Anti-Repetition Rule (canonical)
 
-> Status: DEFAULT for every product video built in this vault.
+> Use this slate to choose a visual format for a product video.
 > Sibling of `reference/script-writing-system.md`. That file governs the WORDS.
 > This file governs the SHOT LANGUAGE. Read both before building or regenerating a video.
 >
 > VISUAL REFERENCE BANK:
-> `x_System/Attachments/motion-reference-launch-frames/` holds 1,635 real frames
+> If available, use `x_System/Attachments/motion-reference-launch-frames/` for real frames
 > captured from a public Figma library of viral product launch videos (Netflix,
 > Shopify, Cloudflare, Claude, OpenAI, Perplexity, Superhuman, Firecrawl and 45 more).
 > LOOK AT IT before building a composition. Browse `_contact-sheets/` (41 sheets,
@@ -17,7 +17,7 @@
 
 ## Why this exists (the diagnosed failure)
 
-Check whether successive product videos look too similar.
+Check whether consecutive videos look identical.
 Extract and compare frames from recent renders:
 
 - Every evergreen composition is the same skeleton:
@@ -34,7 +34,7 @@ So the only thing that varies between videos is the middle motif and the copy. T
 template with different words. The script system fixed the words; the shot language was never
 addressed.
 
-Second, structural cause: the content queue is empty, so every daily is an evergreen re-share.
+Second, structural cause: the yourco-daily queue is empty, so every daily is an evergreen re-share.
 `pick_evergreen` is a least-recently-used rotation over a 10-composition pool, which means the
 loop repeats on a ~10 day cycle regardless of how good any single video is.
 
@@ -48,7 +48,8 @@ loop repeats on a ~10 day cycle regardless of how good any single video is.
 3. **Record the format used.** Every render writes `format` into its run record (yourco-daily:
    `runs/<date>/DONE.json`, and `.format_state.json` alongside `.evergreen_state.json`).
    The picker must exclude the previous run's format. Enforcement lives in code, not in prose.
-5. **No fixed rotation, ever** (reviewer feedback: try different approaches and do not stick to a fixed rotation). Selection is a novelty-weighted random draw, not a cycle. Two runs from the
+5. **No fixed rotation, ever** (vary formats continually rather than sticking to a
+   fixed rotation). Selection is a novelty-weighted random draw, not a cycle. Two runs from the
    same state must be able to produce different videos. See "Selection is not the fix" below.
 4. **Same brand, different grammar.** YourCompany Clean Kinetic colour tokens, logo bookends, square
    checkboxes, plentiful full-screen confetti on a payoff and the QA gate all still apply.
@@ -74,8 +75,8 @@ per video and cite the evidence frames in the composition header.
 | 6 | **First-person POV of waiting** | Locked POV shot of the thing that is blocked: an inbox, a stalled record, a chat with no reply. Time visibly passes | Dimmed, desaturated until the payoff | Time-lapse, then a single hard cut to colour |
 | 7 | **Anatomy / exploded diagram** | The workflow taken apart in 3D perspective, layers separating and reassembling, labelled like a schematic | Deep field with depth-of-field | Orbit, layer separation, reassembly |
 
-One compliance operations video is the closest thing to a second format the pipeline
-already has (dark navy opener, scattered evidence cards). It is the proof that the look CAN move;
+For a distinct second format, try a dark navy opener
+with scattered evidence cards.
 it is also the only one that does.
 
 ## Build order
@@ -97,7 +98,7 @@ it is also the only one that does.
 
 ## Selection is not the fix
 
-The follow-up guidance: do not replace the LRU rotation with a better rotation. Correct. An LRU cycle
+The owner's follow-up: do not replace the LRU rotation with a better rotation. Correct. An LRU cycle
 over ten near-identical compositions and a smarter cycle over the same ten are the same video.
 
 What changed in code (`yourco-daily/scripts/yourco_video_daily.py`):
@@ -110,7 +111,8 @@ What changed in code (`yourco-daily/scripts/yourco_video_daily.py`):
   alternative exists. Without it, the anti-repetition rule collapses onto the one non-skeleton
   video every other day, which is a worse rotation, not a better one.
 - **Format tagging**: `evergreen_formats` in `production.json` tags every pool comp. This makes the
-  real problem measurable rather than arguable: **9 of 10 comps share one template**, the single copied skeleton. Only one is anything else.
+  real problem measurable rather than arguable: **9 of 10 comps are `template-a`**, the single
+  copied skeleton. Only `YourCoComplianceOpsV3` is anything else.
 - **Format starvation is reported, not hidden.** When every candidate shares the previous run's
   format, the picker logs `FORMAT-STARVED` and sets `_format_starved` in `.format_state.json`
   instead of silently skipping the P0 rule.

@@ -80,7 +80,8 @@ class NetworkCase(unittest.TestCase):
         self.repo, self.url = self.base / "engine", str(self.base / "shared.git")
         files = {starter.OWNER: 'time_zone: "Europe/Berlin"\n', "CLAUDE.md": "Home is __HARNESS_HOME__", "x_System/Scripts/tool.py": "#!/usr/bin/python3\nROOT = '__HARNESS_HOME__'\nCACHE = '__HOME__/.cache'\n",
                  "Atlas/note.md": "one\ntwo\nthree\n", "x_System/Assistant/schedules/brief.yaml": 'prompt: "Write the brief"\ncalendar: {"Hour": 7, "Minute": 30}\n',
-                 "x_System/Assistant/schedules/listener.yaml": 'prompt: "Listen"\nalways_on: true\n', "x_System/Assistant/schedules/watch.yaml": 'prompt: "Watch"\ninterval: 1800\n', net.DOC: "<!-- computers -->\nx\n<!-- /computers -->\n"}
+                 "x_System/Assistant/schedules/listener.yaml": 'prompt: "Listen"\nalways_on: true\n', "x_System/Assistant/schedules/watch.yaml": 'prompt: "Watch"\ninterval: 1800\n', net.DOC: "<!-- computers -->\nx\n<!-- /computers -->\n",
+                 ".claude/settings.json": "{}\n"}      # no job runs in a folder without its safety hooks
         for rel, text in files.items():
             p = self.repo / "system" / rel
             p.parent.mkdir(parents=True, exist_ok=True)

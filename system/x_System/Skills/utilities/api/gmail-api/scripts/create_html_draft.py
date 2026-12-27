@@ -297,7 +297,7 @@ def build_plain_body(paragraphs, signature_block=None):
     return body
 
 
-# A draft that says a file is attached must carry one. Without this, the owner sends it and the file is missing.
+# A draft that says a file is attached must carry one. 
 _ATTACH_CLAIM_RE = re.compile(
     r"\b(attached|attaching|attachments?|enclosed|enclosing|ci-joint(?:e|s|es)?|pi[èe]ces? jointes?|en annexe)\b", re.IGNORECASE)
 

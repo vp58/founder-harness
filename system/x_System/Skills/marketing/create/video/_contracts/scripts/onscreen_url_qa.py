@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """On-screen URL QA gate for YourCompany videos.
 
-Why this exists: brand consistency requires every video about YourCompany to display
-the website URL in the exact theme format. Every on-screen appearance of the YourCompany
+Why this exists: videos about YourCompany must always display
+the website consistently as company.example in the theme. Every on-screen appearance of the YourCompany
 website (end cards, CTAs, captions, lower thirds) must read exactly "company.example". Never "company.example"
 bare, never "https://company.example", never "YourCompany.com". This is an ON-SCREEN TEXT rule only. Spoken
-voiceover keeps saying "company dot example" naturally (script-writing-system.md); this gate does not touch
+voiceover keeps saying "your company dot com" naturally (script-writing-system.md); this gate does not touch
 voiceover lines.
 
 How it works (static source lint, no render, no browser)

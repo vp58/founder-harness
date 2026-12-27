@@ -2,7 +2,7 @@
 """blog-sheet-upsert.py - Append or update a row in the Master Database sheet for a blog post.
 
 Reads the WP post via REST API to derive title/slug/status/date/author/url,
-then upserts a row in the "Blog Posts" tab (sheet GOOGLE_FILE_ID).
+then upserts a row in the "Blog Posts" tab of the master spreadsheet.
 
 Idempotent: keyed by `content_key = BLOG-<slug>`. If the row exists, updates
 in place (preserving any column the agent did not pass). If not, appends.

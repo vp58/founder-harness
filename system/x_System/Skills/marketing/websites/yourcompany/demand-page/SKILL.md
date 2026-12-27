@@ -3,23 +3,23 @@ name: yourcompany-demand-page
 description: End-to-end YourCompany demand page creation. WP Gutenberg block draft workflow, AIOSEO FAQ schema, SEO/GEO checklist, internal linking strategy, honest pictures (real captures, labelled illustrations), working document, and publish gate. Self-contained for team and agent use. Triggers on "create demand page", "new demand page", "SEO landing on X", "demand-gen page".
 argument-hint: [topic]
 user-invocable: false
-allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__yourco-wordpress__*, mcp__yourco-illustrations__*, mcp__ahrefs__*
+allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__yourco-wordpress__*, mcp__yourco-illustrations__*, mcp__00000000-0000-4000-8000-532933618378__*
 deps: [marketing/websites/yourcompany]
 version: 1.13
 last_updated: 2026-12-22
 ---
 
-## P0: WordPress Content-Only Scope
+## P0: WordPress Content Permission Scope
 
-Use only explicitly authorized WordPress tools and content permissions. Refer administrative changes to the designated site manager.
+Use only explicitly authorized WordPress content permissions. Refer administrative changes to the designated site manager.
 
 - In scope for us: the `yourco-wordpress` MCP tools only (create/update/publish post, page, demand page, battle page, BOFU page and hub drafts, upload media, list categories, search content).
-- Request to the site manager, never an attempt: themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
-- Help centre updates on separate installs are out of scope for content credentials; route those requests to the site manager.
-- Scope every job up front into "our granted controls" vs "needs the site manager" and say so before planning. Never propose a fix that requires theme, plugin or hosting access as if we could do it.
-- Do not use direct REST credentials to route around this policy.
+- Request from the site manager, never attempt directly: themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
+- Verify authorization separately for help centre installations. Public read access does not grant write permission. Refer unauthorized changes to the site manager.
+- Scope every job up front into "in-scope content controls" vs "needs site manager approval" and say so before planning. Never propose a theme, plugin, or hosting fix as if this skill can apply it directly.
+- Never use administrative credentials to bypass the authorized scope.
 
-Detail: see the internal WordPress access boundary note.
+Detail: `Atlas/Reference/YourCompany WordPress Access Boundary.md`
 
 
 ## Automation Mode
@@ -34,7 +34,7 @@ Detail: see the internal WordPress access boundary note.
 - Slack notifications fire normally but use `post_to_auto_approved_channel.py` instead of an Approve card (the auto-approved helper is on the allowlist for the `#marketing-demand-page` channel and skips the explicit-approval JSON gate).
 - Discord `#content` post fires normally.
 - After publish, upsert the page into the master YourCompany content spreadsheet:
-  - spreadsheet: `https://docs.google.com/spreadsheets/d/<sheet_id>/edit#gid=<gid>`
+  - spreadsheet: `https://docs.google.com/spreadsheets/d/GOOGLE_FILE_ID/edit#gid=<tab_id>`
   - tab: `Demand Pages`
   - if the row exists, update it
   - if the row does not exist, append it
@@ -47,7 +47,7 @@ Detail: see the internal WordPress access boundary note.
 
 When `Mode: auto-publish` is NOT present, the existing human-gate behavior applies unchanged.
 
-Future work: the related-posts ACF cluster field (Topic Cluster) cannot yet be set via the AI Demand Pages REST endpoint. The site manager is shipping an allowlist extension. When that lands, this skill will read the Type column from the sheet, map to the appropriate cluster value, and POST it to the demand-page endpoint as part of the draft-create payload. Until then, the cron stubs the field; the published page falls back to the workflow cluster default.
+Future work: the related-posts ACF cluster field (Topic Cluster) cannot yet be set via the AI Demand Pages REST endpoint. An endpoint allowlist extension is planned. When that lands, this skill will read the Type column from the sheet, map to the appropriate cluster value, and POST it to the demand-page endpoint as part of the draft-create payload. Until then, the cron stubs the field; the published page falls back to the workflow cluster default.
 
 # YourCompany Demand Page Sub-Skill
 
@@ -85,15 +85,15 @@ Also read PLAYBOOK.md in this folder so the structural defaults are loaded into 
 
 Also load the canonical integration positioning reference:
 
-10. `x_System/Skills/marketing/create/reference/yourco-integration-positioning.md` (how YourCompany describes its integration story; lead with the agentic framework; iPaaS partners stay as supported features further down, never the headline)
+10. `x_System/Skills/marketing/create/reference/yourco-integration-positioning.md` (how YourCompany describes its integration story and positions native capabilities alongside third-party integration partners)
 
 
+This applies across all YourCompany-positioned alternatives clusters unless a cluster override is explicitly approved.
 
 The same gate blocks the alternatives video pipeline from grounding on such a page.
 
+Unless explicitly approved for a specific cluster, YourProduct is never ranked above YourCompany, and the YourProduct claim bar applies wherever YourProduct is mentioned.
 
-
-Enforcing the check in code prevents formatting drift across refreshes.
 
 ## Hard Rules
 
@@ -103,7 +103,7 @@ No exceptions. These never change regardless of brand evolution.
 ```
 NEVER include: ARR, MRR, revenue figures, churn rates, customer counts, deal sizes, team headcount.
 NEVER use em dashes. Use commas, colons, or restructure the sentence instead. Zero exceptions.
-NEVER reference: YourCompany founding year, age of company, "since 2013", "over a decade", "13 years".
+NEVER reference: YourCompany founding year, age of company, "since <year>", "over a decade", "<N> years".
 NEVER publish without explicit human approval (unless running in auto-publish mode; see Automation Mode section above).
 NEVER create and publish in one step. Draft first, always.
 NEVER modify a published demand page in place while drafting or refreshing.
@@ -125,48 +125,55 @@ NEVER skip the pre-flight checklist. Every step must be verified before presenti
 NEVER skip the duplicate check. Many demand pages already exist; refresh them rather than create new pages with overlapping intent.
 NEVER use upload_media_image MCP for top images or any image over 500KB.
   It silently truncates large payloads. Always use direct WP REST API (requests.post to /wp-json/wp/v2/media).
-NEVER publish a picture that passes for something it is not.
-  Follow `yourcompany/references/image-system.md`. The owner's product is shown only by real captures. Another company's product is shown only by a real capture the owner may use, with its source, or not at all. A generated picture is only ever a labelled illustration, and never shows a real person, product, screen, customer or place.
-NEVER upload a picture without its record. Fields are in `yourcompany/references/image-contracts.md`.
-Every demand page has a header picture: a real photo, a real capture, or a labelled illustration set into the owner's template. Use it as `featured_media` and as the first picture in the page, with its caption. Header text is 6 words or fewer.
-NEVER group two or more products into a single numbered list item on any listicle or alternatives page. (Cross-property hard rule across all sites this skill drives.)
-  One product per entry, always. Each product gets its own numbered heading (its own `## N. <Product>`) and its own copy. Combined entries like "9. Buzz and QM" are a hard failure. If two products are similar, still give them separate consecutive numbered items and renumber cleanly.
-NEVER list the incumbent product (the tool named in the page title, the one being replaced) as one of its own alternatives, AND ALWAYS describe the incumbent at the top of the page before the alternatives. (Cross-property hard rule, all sites this skill drives.)
+NEVER ship a demand page without a B1+B2 composite hero matching the unified hero pipeline.
+  Follow `yourcompany/references/image-system.md` Hero Pipeline. Output is `/tmp/blog_hero_final_<slug>.png`. The composite is BOTH set as `featured_media` AND embedded as the first wp:image in `content_html`. Do not use the same image as both hero and an inline slot. Hero text passed into B2 must be 6 words or fewer.
+NEVER ship a listicle demand page without one product-specific image per named tool.
+  Follow the Listicle Tool-Visual Rule in `yourcompany/references/image-system.md`. Each named-tool inline must use `yourco_product_ui_inline` or `competitor_product_ui_inline` from the closed registry, with the prompt compiled by `image_contract_compiler.py`.
+NEVER write any hero or inline image prompt before the slot has an image contract row, concept brief, and manifest path.
+  Image types are only the closed registry in `yourcompany/references/image-contracts.md`. The agent writes a brief; the compiler writes the prompt. Inline images use `logo_strategy: no_logo`; do not insert, patch, overlay, paint over, mask, or composite logos after generation.
+NEVER group two or more products into a single numbered list item on any listicle or alternatives page. (Applies to all listicle and alternatives pages.)
+  One product per entry, always. Each product gets its own numbered heading (its own `## N. <Product>`), its own inline image, and its own copy. Combined entries like "9. Tool A and Tool B" are a hard failure. If two products are similar, still give them separate consecutive numbered items and renumber cleanly.
+NEVER list the incumbent product (the tool named in the page title, the one being replaced) as one of its own alternatives, AND ALWAYS describe the incumbent at the top of the page before the alternatives.
   On an "{X} alternatives" page, {X} is the incumbent, not a numbered alternative. Two enforced parts:
   (a) NOT AN ALTERNATIVE: {X} must NOT appear as a numbered/named deep-dive entry, as a row in the at-a-glance comparison table, as a "Choose {X} when..." selection bullet, in the intro "tools we cover" enumeration, or in any ItemList/comparison JSON-LD. A FAQ that discusses the incumbent as the benchmark (e.g. "Is {X} still worth considering?") is fine; a list/table/JSON-LD entry that ranks it against itself is a hard failure.
   (b) DESCRIBED AT TOP: the page must open with a clearly labeled incumbent section (heading "What is {X}?" or "The incumbent: {X}", with a matching table-of-contents anchor) placed BEFORE the alternatives at-a-glance table and deep dives. It explains what {X} is and frames it as the baseline every alternative is measured against. The reader must understand the core tool before seeing its alternatives.
+  Keep the incumbent out of the alternatives list, deep dives, comparison table, and selection bullets; introduce it only in the labeled top section.
 
 
-NEVER put in-body JSON-LD on any WordPress property without a `<script type="application/ld+json">` wrapper, and NEVER trust that the wrapper survived the save. (Cross-property hard rule, all sites this skill drives.)
-  In-body structured data on WordPress must be exactly `<!-- wp:html --><script type="application/ld+json">{...}</script><!-- /wp:html -->`. Bare JSON in a wp:html block renders as visible text and wptexturize curls its quotes, which both leaks it into the article body and corrupts the schema. Kses can also STRIP the script tag on save depending on the write path: verified that one MCP page update path strips `<script>` from pages, while direct WP REST with an authenticated app password preserves it. So after EVERY save that carries in-body JSON-LD, you MUST (a) re-fetch the stored content (`context=edit`) and confirm the script tag survived, and (b) fetch the LIVE URL and confirm the JSON-LD extracts and json-parses from a script tag AND that no `@context` text renders visibly in the body (grep the rendered HTML for `{&#8220;@context` and `@context` outside script tags). A page showing schema JSON as visible text is a hard publish failure.
-If you use a team announcement channel (such as Slack), NEVER publish a demand page without posting a publish announcement to your configured channel: an Approve card in interactive runs, or `post_to_auto_approved_channel.py` if the owner has turned on auto-publish.
-  The publish event must be observable in your configured marketing or publishing channel (if you use one), not buried in the working doc.
-  MCP Slack tools (`slack_send_message`, `slack_send_message_draft`) are BANNED for this send per `comms/slack` and the parent comms policy. (Applies to non-Grok agents; if you run Grok Bot agents, send via the Slack MCP connector directly per the `Slack Send Routing (by agent) #rule #slack #p0` rule in CLAUDE.md.)
+NEVER put in-body JSON-LD on any WordPress property without a `<script type="application/ld+json">` wrapper, and NEVER trust that the wrapper survived the save.
+  In-body structured data on WordPress must be exactly `<!-- wp:html --><script type="application/ld+json">{...}</script><!-- /wp:html -->`. Bare JSON in a wp:html block renders as visible text and wptexturize curls its quotes, which both leaks it into the article body and corrupts the schema. Kses can also STRIP the script tag on save depending on the write path: some WordPress MCP page update paths strip `<script>` tags from pages, while authenticated direct WP REST writes preserve them. So after EVERY save that carries in-body JSON-LD, you MUST (a) re-fetch the stored content (`context=edit`) and confirm the script tag survived, and (b) fetch the LIVE URL and confirm the JSON-LD extracts and json-parses from a script tag AND that no `@context` text renders visibly in the body (grep the rendered HTML for `{&#8220;@context` and `@context` outside script tags). A page showing schema JSON as visible text is a hard publish failure.
+If you use Slack notifications, NEVER publish a demand page without posting a publish announcement to your configured publish channel (replace `#marketing-demand-page` / `C0EXEXH000` with your own channel): send an Approve card in interactive runs, and keep auto-publish and `post_to_auto_approved_channel.py` off until the owner turns them on.
+  The publish event must be observable in your configured publish channel (if you use one), not buried in the working doc.
+  MCP Slack tools (`slack_send_message`, `slack_send_message_draft`) are BANNED for this send per `comms/slack` and the parent comms policy.
   Required message fields: title (linked to live URL via `<https://...|title>` mrkdwn), target keyword, word count, H2 count, FAQ block count, working doc path, any SEO/GEO checklist flags. Do not include a separate hero image URL in the root post. Let the live page URL unfurl carry the hero preview so Slack only shows one visual preview. Slack auto-encodes `&` to `&amp;` in URLs, which trips the post-send integrity check; pre-encode `&amp;` in any query-string URLs and avoid em dashes.
-NEVER choose a picture before writing its row in the working document: slot, section, kind, what the reader needs to see, source, caption.
-NEVER upload a picture outside `scripts/qa_and_upload_image.py` or `scripts/upload_blog_hero.py`. Both check the record first, and there is no override. A failed check means take a real capture, label the illustration, or publish without the picture.
-If you embed a templates iframe on your site, set its height to 600 (or the standard height configured for your theme).
+NEVER skip the Inline Image Anchor Commitment table before generating any inline image.
+  Anchor commitment schema is in `yourcompany/references/image-system.md` Inline Images. Every inline slot gets a row in the working document. No prompt is written without the row.
+NEVER upload a demand-page inline image without a sibling QA JSON file that passes the image QA validator.
+  Use `scripts/qa_and_upload_image.py` for every demand-page inline image upload. The wrapper validates the QA JSON (image_contract block, all QA criteria from `image-system.md`, anchor_commitment block, image_sha256 matching the actual file) before calling WP REST. The PreToolUse hook `.claude/hooks/product-inline-image-validator.sh` blocks any raw upload of demand-page-pattern filenames without a passing sibling QA JSON. Emergency override: `DP_QA_BYPASS_REASON="<one-line reason>"` and log the reason in the working doc.
+If you embed template iframes from your site (such as `company.example/templates`), NEVER use a height other than 600 unless your embed specifies otherwise.
   This is the YourCompany-wide iframe standard, verified across 325 occurrences. See Iframe Embeds section.
 NEVER use the SEO title field if you are happy with the post title.
   80% of audited demand pages leave seo.title as "#post_title" because the demand.php template fills it from post_title at render. Only override when the SEO title needs to differ from the page title.
-NEVER keep a picture only because it was already there. Look at each one: is it honest, current, readable and useful in that section?
-NEVER ship an illustration with an extra, floating or impossible hand, arm or object. Look at it at full size.
-NEVER hold a page back for want of a picture. When no honest picture exists for a slot, leave the slot empty and say so in the working document.
+NEVER ship a demand page that preserves stale or generic inline images. Every inline image must satisfy these gates: (a) the wp:image block carries a valid `{"id":N}` and N resolves on the media endpoint; (b) the upload date is within 365 days of the page's hero; (c) the rendered image passes the current visual contract for its image_type; (d) product and listicle tool slots include the required B&W photographic person beside the product surface; (e) workflow, matrix, framework, control, and screenshot-replacement slots show one focused section-specific surface. Icon-only lifecycle diagrams, pictogram grids, generic symbol clusters, and decorative process maps fail even when they have a valid attachment id, recent upload date, and alt text. Inline images that fail any gate must be regenerated through the inline-image flow (`image_contract_compiler.py` plus direct WP REST upload via `scripts/qa_and_upload_image.py`), not preserved.
+NEVER ship an image with an orphaned, floating or extra hand or arm. A prior live alternatives page shipped a product inline where a third, disembodied hand held a pen; the self-graded QA matrix and `hero_hand_qa.py` both passed it. Two code gates now enforce this: `qa_and_upload_image.py` runs `yourcompany/scripts/human_body_integrity_qa.py` (independent Claude vision judge that traces every hand to a shoulder) before any upload, and the verifier check `images_pass_body_integrity` re-runs it on every body image, hero included, before publish in both the demand-page and demand-page-refresh verifiers. A judge error fails closed. Never fill the QA matrix with a blanket boilerplate PASS note; each note must describe what is actually visible.
+
+NEVER ship a demand page through any kind of fallback path that drops the visual quality bar. There is no "precision artifact fallback", no "documented fallback", no escape hatch, no special exception for framework, workflow, comparison, or control inline image types. Every inline image, regardless of image_type, must pass the 17-criterion post-generation QA AND `x_System/Skills/marketing/websites/yourcompany/scripts/verify_inline_image_quality.py` (file_size, dimensions, white_background, tonal_complexity, sibling_uniqueness) before upload, and again as a pre-publish verifier check (`inline_images_pass_quality_script`). If the model produces icon-only diagrams, fake text, dominant humans, low tonal complexity, dead whitespace bands, or any other failure mode, regenerate with a corrected concept brief and prompt. Keep iterating until the image passes EVERY gate. If iteration cannot reach the bar after reasonable variations, emit `DEMAND_PAGE_FAILED: <slug> inline_quality_unrecoverable` and STOP with NO publish. Quality is non-negotiable. Shipping a degraded image because the model is hard to wrangle is a hard rule violation.
+NEVER write a product or competitor inline image brief without a per-slot diversity plan. Each yourco_product_ui_inline / competitor_product_ui_inline brief MUST include `brand_persona`, `target_customer`, `human_persona_match`, and the controlled-vocab slot fields `slot_gender`, `slot_age_band`, `slot_ethnicity_band`, `slot_body_type`, `slot_wardrobe_register`, `slot_pose_category`, `slot_interaction_mode`, `slot_glasses`. The compiler rejects briefs without these fields. Across siblings, enforced by `image_contract_compiler.py validate-inline-batch`: no single gender > 60%, no single pose > 40%, no single wardrobe register > 50%, no single interaction prop > 50%, slot_glasses=true on at most 50% of slots, no consecutive sibling slots may share gender or pose. Run validate-inline-batch BEFORE generating any image. Generic "vary the people" guidance is not the standard.
 NEVER assert a material factual claim about any tool, product, or company on the page without a recorded PRIMARY-SOURCE URL. Material claims are: pricing (numbers, plan names, billing model), named features and product/engine/version names, integration or connector counts, founding/funding/company facts, ratings (G2/Capterra). Every such claim MUST appear as a row in the Competitor Fact Table (see Fact-Research and Verification Gate section) with a source_url that you actually fetched this run. The source must be PRIMARY: the tool's own website or docs for product/pricing/feature/integration facts, G2 or Capterra for ratings, the official press release or the company's own announcement for funding/launch facts. A model recollection, a "commonly known" fact, or a second-hand blog is NOT a primary source and does NOT satisfy this gate.
-NEVER fabricate a specific. No invented product names, engine names, model names, feature names, version numbers, integration counts, prices, or statistics. Model-generated specifics without a primary source are unreliable. If a specific cannot be verified against a primary source THIS run, you MUST omit it or generalize it ("supports popular integrations", "offers a free tier"), never assert the invented specific. When in doubt, leave it out.
-Facts about competitors must be accurate and neutral. Evaluate every tool, including YourCompany, on transparent buyer criteria and state honestly where each tool or a specialist alternative fits best.
+NEVER fabricate a specific. No invented product names, engine names, model names, feature names, version numbers, integration counts, prices, or statistics. Unverified model-generated specifics can introduce wrong names, dates, pricing models, or integration counts. If a specific cannot be verified against a primary source THIS run, you MUST omit it or generalize it ("supports popular integrations", "offers a free tier"), never assert the invented specific. When in doubt, leave it out.
+Facts about competitors must be accurate, but framing must keep YourCompany / the relevant YourCompany product holding the category. Accurate-but-neutral on competitor strengths; do not write a sentence that reads as "competitor X is the best at Y" in a way that cedes the category. See the never-promote-competitors rule in MEMORY.
 COMPARISON TABLE: required by default, and POSITION is part of the requirement. Every alternatives/"best of"/listicle page MUST include at least one comparison table whose start falls within the FIRST 45% of the body content, placed after the at-a-glance lead and BEFORE the first per-tool deep dive, with the standard columns Tool | Best for | Standout feature | Pricing, one row per named tool. Prefer THREE OR MORE tables (an at-a-glance table, a head-to-head table against the incumbent, and a must-have checklist), which is the strongest single signal in the data.
 
-
+  EVIDENCE BASIS:
     - table present: winners 70%, losers 51%. Odds ratio 2.18, p<0.01. Holds at OR 1.79 after Mantel-Haenszel adjustment for word count, so "length is the real driver" was tested and is false.
     - table in the first 45% of the page: winners 34%, losers 21%, OR 1.99.
     - three or more tables: winners 16%, losers 5%, OR 3.41.
     - 3500+ words: OR 2.08, 1.71 adjusted. Independent of the table effect.
-  STATE IT HONESTLY, DO NOT INFLATE IT. This is CORRELATIONAL, not causal. **30% of top-ranking alternatives pages have NO table at all.** The real lift on presence is 19 percentage points, not "69% of winners do this". Only a controlled test on our own pages would prove causation. The numbers were reviewed and the decision was that the majority pattern is a sufficient basis to keep the rule. The rule stands on that decision plus a real control group, not on a claim of proof. If you ever restate this basis, restate it with the 30% counterexample attached.
-  SCOPE: this governs FUTURE builds and rebuilds only. Do NOT retroactively republish or edit already-published pages to add or move tables without the owner's explicit approval.
+  STATE IT HONESTLY, DO NOT INFLATE IT. This is CORRELATIONAL, not causal. **30% of top-ranking alternatives pages have NO table at all.** The real lift on presence is 19 percentage points, not "69% of winners do this". Only a controlled test on our own pages would prove causation. The rule stands on that decision plus a real control group, not on a claim of proof. If you ever restate this basis, restate it with the 30% counterexample attached.
+  SCOPE: this governs FUTURE builds and rebuilds only. Do NOT retroactively republish or edit already-published pages to add or move tables; that is a separate open decision.
   Every factual cell (pricing, "best for", standout feature, any count) MUST map to a sourced Competitor Fact Table row and pass fact_gate.py. See templates/listicle.md.
-NEVER label the direct-answer lead "Quick answer:". The at-a-glance direct-answer lead block is mandatory on alternatives/listicle pages, but it must use a NEUTRAL label: "<Subject> alternatives at a glance" or a short bolded verdict. Do not use "Quick answer:" as an H2, a TOC entry, or a label on any new or refreshed page.
-NEVER ship a listicle/alternatives page where a named tool lacks a one-line "best for" use-case tag. The per-tool "best for" tag and the comparison table's "Best for" cell for that tool must be consistent.
+NEVER label the direct-answer lead "Quick answer:". The at-a-glance direct-answer lead block is mandatory on alternatives/listicle pages (77% of winners lead with one), but it must use a NEUTRAL label: "<Subject> alternatives at a glance" or a short bolded verdict. Do not use it as an H2, a TOC entry, or a label on any new or refreshed page.
+NEVER ship a listicle/alternatives page where a named tool lacks a one-line "best for" use-case tag. 100% of ranking winners tag each tool with the use case it wins. The per-tool "best for" tag and the comparison table's "Best for" cell for that tool must be consistent.
 ```
 
 ## Archetype Detection
@@ -185,11 +192,11 @@ If unsure, fall back to Comprehensive Guide at 2,500-4,000 words.
 
 ### YourProduct-funnel override (AI-agent / AI-coworker / AI-employee cluster)
 
-**Naming YourProduct on these pages is off until the owner turns it on.** Once approved by the owner, YourProduct may be named here. Two conditions attach. First, every claim about YourProduct must be verified firsthand against the live product.example site and the vault, never assumed; an inaccurate claim about your own product is worse than one about a competitor. Check your disclosure policy in the vault before naming any product.
+Two conditions attach whenever YourProduct is named on these pages. First, every claim about YourProduct must be verified firsthand against the live product.example site and the vault, never assumed; an inaccurate claim about our own product is worse than one about a competitor. Canonical: `Efforts/YourProduct/YourProduct Disclosure Policy.md`.
 
-Competitor prices from their own published pricing pages are fine. Where a YourProduct pricing cell is required, write "Published on the YourProduct pricing page" linked to `https://product.example/pricing/`; in prose write "YourProduct publishes its current plans on its pricing page". Never leave the cell blank. Never claim any uncleared YourProduct security or architecture property; limit claims to verified, approved documentation. Only cite product capabilities, compliance claims, and brand disclosures explicitly cleared in the approved product brief. Do not invent a claim to fill a gap. Applies to every property, including refreshes.
+Competitor prices from their own published pricing pages are fine. Where a YourProduct pricing cell is required, write "Published on the YourProduct pricing page" linked to `https://product.example/pricing/`; in prose write "YourProduct publishes its current plans on its pricing page". Never leave the cell blank. Never make any uncleared YourProduct security, data-isolation, or architecture claim. Only use product capabilities and compliance statements explicitly cleared in the approved facts reference, keeping approved compliance wording untouched. Do not invent a claim to fill a gap. This rule applies to all pages, including refreshes.
 
-Use the configured topic cluster to select the applicable product brief. Follow the applicable brief for product links and use documented evaluation criteria for rankings. Check the current product catalogue and approved positioning before including related products. The cron runner (`yourco-demand-page-runner.sh`) detects this from the claimed row's `topic_cluster` and injects the YourProduct-funnel addendum automatically. Full spec: `yourcompany/references/alternatives-product-funnel-spec.md`. For other pages, follow `references/alternatives-spec.md`. Both specs share the same incumbent handling (subject tool never ranked against itself, described in a labeled section at the top) and the "Research-backed enhancements" section in `references/alternatives-spec.md` (direct-answer-first passages, quotable per-tool verdict, "choose if / skip if" framing, category-specific real-HTML table columns, explicit methodology + E-E-A-T + dual dates, query-phrased FAQ, brand-mention off-page plan). Apply that enhancement section to every alternatives build on every property.
+If YourProduct serves the AI-agent / AI-coworker / AI-employee category, evaluate it on pages in that `topic_cluster` family. Rank every tool by documented evidence of fit for the reader's needs. Link to the product's verified website and omit deprecated products. The cron runner (`yourco-demand-page-runner.sh`) detects this from the claimed row's `topic_cluster` and injects the YourProduct-funnel addendum automatically. Full spec: `yourcompany/references/alternatives-product-funnel-spec.md`. For other pages, including `zapier-alternatives`, see `references/alternatives-spec.md`. Apply the same evidence-based ranking criteria to YourCompany and its competitors, regardless of any preset ranking in either spec or the injected addendum. Both specs share the same incumbent handling (subject tool never ranked against itself, described in a labeled section at the top) and the research-backed "Research-backed enhancements (2026-08-19)" section in `references/alternatives-spec.md` (direct-answer-first passages, quotable per-tool verdict, "choose if / skip if" framing, category-specific real-HTML table columns, explicit methodology + E-E-A-T + dual dates, query-phrased FAQ, brand-mention off-page plan). Apply that enhancement section to every alternatives build.
 
 ## Pre-Flight Checklist (Mandatory)
 
@@ -231,7 +238,7 @@ Follow these steps in order. Steps marked [AUTO] proceed without human input. St
 search_ai_content(query: "[primary keyword]", type: "demand-page,page,post", per_page: 25, status: "publish,draft")
 ```
 
-If a demand page on the same primary keyword already exists with traffic (check your site's existing page inventory or search traffic data), refresh it rather than create a duplicate so new pages fill genuine gaps.
+If a demand page on the same primary keyword already exists with traffic (check the site's current traffic and keyword audit data), refresh it rather than create a duplicate. New pages should fill genuine gaps.
 
 If a similar BOFU comparison page or blog post exists, the demand page should still be distinct (TOFU intent) but should not duplicate the BOFU positioning. Note overlaps in the working document.
 
@@ -239,13 +246,13 @@ If a similar BOFU comparison page or blog post exists, the demand page should st
 
 **[AUTO] Step 2: Keyword + SERP intelligence**
 
-Pull search-intent data so the page targets a real keyword cluster, not a guess. Use the Ahrefs MCP tools (server `ahrefs`).
+Pull search-intent data so the page targets a real keyword cluster, not a guess. Use the Ahrefs MCP tools (configured MCP server)...).
 
 ```
 keywords-explorer-overview(target=[primary keyword], country=us)
 keywords-explorer-related-terms(target=[primary keyword], country=us, limit=25)
 serp-overview(query=[primary keyword], country=us)
-gsc-keywords(project_id=<your_project_id>, date_from=<90d ago>, date_to=<today>, where={"field":"query","is":["isubstring","[keyword stem]"]}, limit=25)
+gsc-keywords(project_id=<project_id>, date_from=<90d ago>, date_to=<today>, where={"field":"query","is":["isubstring","[keyword stem]"]}, limit=25)
 ```
 
 Capture in the working document:
@@ -262,7 +269,7 @@ Ahrefs is KEYWORD research only. It does NOT verify any competitor or product fa
 
 **[AUTO] Step 2b: Fact research and the Competitor Fact Table (FAIL-CLOSED GATE)**
 
-This step prevents publishing unverified specifics about third-party tools. Without a primary-source check, model-generated specifics can be wrong. This gate closes that failure class.
+This step exists to prevent model-generated specifics (invented engine names, conflated launch dates, misstated pricing models, or inaccurate integration counts) from shipping without a primary-source check. This gate closes that failure class.
 
 Applies to ANY page that names or describes a specific tool, product, or company, and is MANDATORY for listicles, "alternatives", "vs", and "best X tools" pages. If the page names competitors, you cannot pass this step by reciting facts from memory.
 
@@ -453,14 +460,22 @@ FAQ topic selection: Pick the 5 questions an actual searcher would type into Goo
 
 ---
 
-**[AUTO] Step 9: Header picture**
+**[AUTO] Step 9: Generate hero image (B1+B2 composite)**
 
-1. Choose the kind with `yourcompany/references/image-system.md`. A real photo or capture comes first. Use an illustration when there is nothing real to show.
-2. For an illustration, write one idea that belongs only to this page, and generate it with the owner's image tool or `yourcompany/scripts/generate_hero_b1.py`. No screens, logos, readable text, or anything a reader could take for a real person or place.
-3. Open it at full size. Reject impossible hands, objects and marks.
-4. To set it in the owner's template: `python3 x_System/Skills/marketing/websites/yourcompany/scripts/render_blog_header.py "<picture path>" "<header text, max 6 words>" /tmp/blog_hero_final_<page-slug>.png`.
-5. Write the record for the finished file (`python3 x_System/Skills/marketing/websites/yourcompany/scripts/image_truth.py template <kind>`) and check it.
-6. Upload with `yourcompany/scripts/upload_blog_hero.py --png /tmp/blog_hero_final_<page-slug>.png --post-id <draft_page_id>`. Store the returned media id as `hero_attachment_id`.
+Use the unified hero pipeline at `yourcompany/references/image-system.md` Hero Pipeline section. Demand-page heroes are the same B1+B2 standard as blog and refresh lanes.
+
+**Standard hero mode:** `render_blog_header.py` runs in TEMPLATE-RAW mode by default: full branded template (frame + configured company logo + title overlay in the company's brand typeface) with the RAW generator image inserted, only the pure-white background removed so the solid brand shapes behind the subject are PRESERVED, composited at 78% canvas height. No saturation strip, no shape stripping. Demand pages inherit this behavior through the shared `render_blog_header.py`. Never pin `YOURCO_HERO_LEGACY_B2=1` for a new hero.
+
+Pipeline steps:
+
+1. Run the imagery test on the page title. Decide literal-operational vs metaphorical. Brainstorm 5 concepts varying imagery, silhouette, action, and moment (not Who-first). Pick the concept that satisfies both tests: could-only-belong-to-this-page AND memorable-without-the-title.
+2. Write a `hero_b1_cutout` concept brief in the working document and as `/tmp/<page-slug>-hero-brief.json`.
+3. Compile via `x_System/Skills/marketing/websites/yourcompany/scripts/image_contract_compiler.py hero-prompt --brief-json /tmp/<page-slug>-hero-brief.json --out /tmp/<page-slug>-hero-prompt.json`.
+4. Generate the B1 subject via `x_System/Skills/marketing/websites/yourcompany/scripts/generate_hero_b1.py` driven by the compiled prompt at 1792x1024.
+5. Open the B1 subject at full resolution and run the `image-system.md` Hero Physical-Object Integrity Pass before B2. For bound, hinged, folded, layered, or clipped props, write a one-line QA note naming the object and confirming the spine, hinge, covers, pages, rings, clips, and hand support are mechanically plausible. Regenerate or edit B1 if the object is impossible or if any colored background geometry, ghost shape, or artifact is present.
+6. Composite via `x_System/Skills/marketing/websites/yourcompany/scripts/render_blog_header.py "<B1 url or path>" "<hero text, max 6 words>" /tmp/blog_hero_final_<page-slug>.png`.
+7. Open the final B2 hero at full resolution and run every Post-Generation QA criterion from `image-system.md`. The `no_impossible_person_prop_geometry` note must identify the physical object and explain why its construction is plausible. Re-run B1 + B2 if any hard-fail trips or two FAILs accumulate.
+8. Upload via `x_System/Skills/marketing/websites/yourcompany/scripts/upload_blog_hero.py --png /tmp/blog_hero_final_<page-slug>.png --post-id <draft_page_id>`. Store the returned media id as `hero_attachment_id`.
 
 Embed the hero as the first wp:image block in `content_html` (full-width):
 
@@ -583,7 +598,7 @@ def secret(name):
         ["__HARNESS_HOME__/x_System/Scripts/get-secret.sh", name], text=True
     ).strip()
 
-WP_USER, APP_PASSWORD = secret("<wp-username-secret>"), secret("<wp-app-password-secret>")
+WP_USER, APP_PASSWORD = secret("yourco-wp-username"), secret("yourco-wp-app-password")
 
 requests.post(
     f"https://company.example/wp-json/wp/v2/pages/{page_id}",
@@ -600,7 +615,7 @@ After this update, refetch the page (`GET /wp/v2/pages/{id}?context=edit`) and a
 - `featured_media != 0` (if 0, the update silently failed; retry)
 - `template == "demand.php"` (auto-set by the AI endpoint on create; if not, the page will not render with the demand-page chrome and related-posts area)
 
-**Template + related posts**: The demand.php template is auto-assigned on draft creation via `create_ai_demand_page_draft`. Do not override it. Standard WordPress pages do NOT have a `category` taxonomy registered (`/wp/v2/types/page` returns `taxonomies: []`, and `category` is post-only unless your theme adds it). The demand.php template's "related posts" area at the bottom of every demand page is therefore driven entirely by the template's hardcoded query (likely `WHERE post_type = page AND _wp_page_template = demand.php` with a date or random sort), NOT by category or tag assignment. The related posts that surface on the live page will be whatever that template query returns at render time. Topic-relevant related-post curation requires a theme-side change and is out of scope for this skill. Document this in the working doc as a known limitation if the topic relevance of related posts matters for the launch.
+**Template + related posts**: The demand.php template is auto-assigned on draft creation via `create_ai_demand_page_draft`. Do not override it. Check `/wp/v2/types/page` for registered page taxonomies and inspect the template's related-posts query. If the demand.php template uses a hardcoded query that ignores categories and tags, assigning them will not affect related posts. The related posts that surface on the live page will be whatever that template query returns at render time. If curation requires a theme change, that change is out of scope for this skill. Document this in the working doc as a known limitation if the topic relevance of related posts matters for the launch.
 
 ---
 
@@ -648,7 +663,7 @@ Then:
 2. Verify FAQ JSON-LD is present: `curl -s https://company.example/{slug}/ | grep -o 'FAQPage' | head -1` should return at least one match.
 3. Update working document: set `status: published`, add `publication-url`.
 4. Upsert the published page into the master content spreadsheet:
-   - spreadsheet: `https://docs.google.com/spreadsheets/d/<sheet_id>/edit#gid=<gid>`
+   - spreadsheet: `https://docs.google.com/spreadsheets/d/GOOGLE_FILE_ID/edit#gid=<tab_id>`
    - tab: `Demand Pages`
    - matching order:
      - `wp_object_id`
@@ -698,7 +713,7 @@ Then:
      --canonical-url "https://company.example/<slug>/" \
      --wp-draft-url "https://company.example/wp-admin/post.php?post=<id>&action=edit" \
      --published-date "<YYYY-MM-DD>" \
-     --source-sheet-id "demand-page-skill"
+     --source-sheet-id "demand-page-skill-2026-04-29"
    ```
    - read the helper output back and record the `action`, `row_number`, and readback values in the working document
 5. Update the demand-page internal-link tracker for each demand-page link added under Step 11:
@@ -707,7 +722,7 @@ Then:
    - for a brand-new published demand page, treat the page as a new source page for every tracked demand-page target linked from it
    - read back every edited row and record the before/after values in the working document
 6. Report the live URL.
-7. Post a publish announcement to your team's demand-page Slack channel (`<slack_channel_id>`). This is the team's working channel; the publish event must be observable there, not buried in the working doc.
+7. If the owner approves a Slack announcement, post it to the owner's designated channel. Use the approved channel ID in place of the example ID below.
 
    Required message fields:
    - Title (with link to live URL using `<https://...|title>` Slack mrkdwn)
@@ -721,19 +736,19 @@ Then:
    In interactive runs, stage it as an Approve card; the daemon posts it after the owner's tap (MCP Slack tools are BANNED for sends per `comms/slack` and the parent comms policy):
 
    ```bash
-   python3 x_System/Skills/utilities/api/discord-api/scripts/request_approval.py --no-wait --send-operation slack_post --slack-channel <slack_channel_id> \
+   python3 x_System/Skills/utilities/api/discord-api/scripts/request_approval.py --no-wait --send-operation slack_post --slack-channel C0EXEXH000 \
      --slack-token-keychain-account <slack-bot-token-account> \
      --channel-id <discord_thread_id> --action "Slack post" --target "#marketing-demand-page" --draft-file <file>
    ```
 
    Slack mutates `&` in URLs to `&amp;` on insert, which trips the post-send integrity check. Use `&amp;` directly in any query-string URLs in the message body. Avoid em dashes and other unicode that can be normalized.
 
-   **Auto-publish mode Slack helper swap:** in `Mode: auto-publish`, use `post_to_auto_approved_channel.py` instead of a card. The auto-approved helper is on the allowlist for the demand-page Slack channel (`<slack_channel_id>`) and skips the explicit-approval JSON gate that requires human acknowledgment. Identical message body, identical channel, no `--gate-json` or `--approval-json` arguments:
+   **Auto-publish mode Slack helper:** Automatic Slack posting is off by default. Use `post_to_auto_approved_channel.py` only if the owner explicitly enables automatic announcements for the designated channel and all applicable approval gates permit it. Otherwise use an approval card. For an authorized automatic post, use the same message body and the approved channel ID in place of the example ID below:
 
    ```bash
    python3 x_System/Skills/utilities/api/slack-api/scripts/post_to_auto_approved_channel.py \
      --token-keychain-account <slack-bot-token-account> \
-     --channel <slack_channel_id> \
+     --channel C0EXEXH000 \
      --text "$MESSAGE"
    ```
 
@@ -763,7 +778,7 @@ Run all items before surfacing the draft. Self-contained; no cross-file lookup r
 
 ### GEO / AI Citability
 
-- [ ] Direct answer: First 2 paragraphs answer the page core question or define the topic clearly. AI engines cite content that answers directly. For alternatives/listicle pages, this is a standardized at-a-glance lead block under a NEUTRAL label ("<Subject> alternatives at a glance" or a short bolded verdict), NEVER "Quick answer:". (Most ranking alternatives pages lead with such a block; none used "Quick answer:".)
+- [ ] Direct answer: First 2 paragraphs answer the page core question or define the topic clearly. AI engines cite content that answers directly. For alternatives/listicle pages, this is a standardized at-a-glance lead block under a NEUTRAL label ("<Subject> alternatives at a glance" or a short bolded verdict), NEVER "Quick answer:". (77% of ranking alternatives pages lead with such a block; 0% used "Quick answer:".)
 - [ ] Comparison table (alternatives/listicle only): at least one comparison table is present AND its start falls within the FIRST 45% of the body (measure the offset, do not eyeball it), after the at-a-glance lead and before the per-tool deep dives, with columns Tool | Best for | Standout feature | Pricing, one row per named tool, every factual cell sourced in the Competitor Fact Table, YourCompany/YourProduct held in the category. Three or more tables preferred.
 - [ ] Per-tool "best for" tag (alternatives/listicle only): every named tool carries a one-line use-case "best for" tag, consistent with its comparison-table cell. (100% of ranking winners.)
 - [ ] Definitions inline: Any specialized term used is defined at first use within the body.
@@ -775,10 +790,10 @@ Run all items before surfacing the draft. Self-contained; no cross-file lookup r
 ### YourCompany Content Rules
 
 - [ ] No sensitive data: No ARR, MRR, revenue, churn, customer counts, deal sizes.
-- [ ] No founding year: No "since <year>", "<N> years", "over a decade".
+- [ ] No founding year: No "since <year>", "<N> years", or company-age claims.
 - [ ] No em dashes: Zero em dashes anywhere in the page. Use commas, colons, semicolons, or restructure.
 - [ ] Voice match: Conversational educational voice. Second-person "you" for guides and how-tos. Third-person for definition and framework explainers.
-
+- [ ] No confidential corporate activity: Never reference unannounced financing, ownership, or corporate transaction details.
 
 Gate: 3+ failures = fix all before presenting. 1-2 failures = flag to user with proposed fixes.
 
@@ -786,9 +801,9 @@ Gate: 3+ failures = fix all before presenting. 1-2 failures = flag to user with 
 
 ## P0: Clear the floated image before a table or embed
 
-The company.example theme floats every content image left (`.content-post img { float: left }`). An image figure followed directly by a table block (`figure.wp-block-table`, which has `overflow-x: auto`) or a responsive video wrapper (`div style="position:relative;padding-bottom:56.25%..."`) gets squeezed to 0px wide beside the float. The table or video disappears and leaves a 500 to 900px blank gap. Seen on several published demand pages.
+The company.example theme floats every content image left (`.content-post img { float: left }`). An image figure followed directly by a table block (`figure.wp-block-table`, which has `overflow-x: auto`) or a responsive video wrapper (`div style="position:relative;padding-bottom:56.25%..."`) gets squeezed to 0px wide beside the float. The table or video disappears and leaves a 500 to 900px blank gap. Seen on multiple published pages where an image directly preceded a table or embed.
 
-When the block right after an image is a table or a video/iframe wrapper, add `clear:both` to that block's opening tag: `<figure class="wp-block-table" style="clear:both">` or `<div style="clear:both;position:relative;...">`. Post-Publish QA: confirm no direct child of `.content-post .content` renders under 40% of the column width. The theme fix is a request to the web developer.
+When the block right after an image is a table or a video/iframe wrapper, add `clear:both` to that block's opening tag: `<figure class="wp-block-table" style="clear:both">` or `<div style="clear:both;position:relative;...">`. Post-Publish QA: confirm no direct child of `.content-post .content` renders under 40% of the column width. Refer theme fixes to the site manager.
 
 ## Iframe Embeds (When Linking YourCompany Templates)
 
@@ -835,15 +850,15 @@ After `publish_ai_demand_page` succeeds:
 4. **Wire the page into the Alternatives hub, both directions. This is a completion gate, see the P0 section below. A page is not done until both links are live.**
 5. Report the live URL to the user.
 6. Update working document with `publication-url`.
-7. Upsert the page into the master `Demand Pages` sheet and verify readback.
-8. Post the publish announcement to the team's demand-page Slack channel: an Approve card in interactive runs, `post_to_auto_approved_channel.py` in auto-publish. See Step 18.5 for the message format.
-9. Post to Discord `#content` (parallel notification for the broader content channel).
+7. If the owner uses a `Demand Pages` sheet and approves updates, upsert the page and verify readback.
+8. For Slack announcements, request approval for the owner's designated channel. Use `post_to_auto_approved_channel.py` only when the owner has explicitly enabled automatic posting for that channel and all applicable gates permit it. See Step 18.5 for the message format.
+9. If the owner approves a parallel Discord notification, post it to the designated content channel.
 
 ---
 
 ## P0: Alternatives hub linkage is a completion gate
 
-**Every new alternatives page, and every new demand page that belongs in a comparison category, must be wired into the Alternatives hub in BOTH directions before the page counts as done.** A page that is live but unlinked is an orphan: it receives no internal link authority, so unlinked pages fail to accumulate search visibility.
+**Every new alternatives page, and every new demand page that belongs in a comparison category, must be wired into the Alternatives hub in BOTH directions before the page counts as done.** A page that is live but unlinked is an orphan: it receives no internal link authority, as proven when a cluster of alternatives pages shipped with no inbound link from the homepage, the blog, or any hub, and failed to pick up ranking keywords until the gap was fixed.
 
 The hub is `https://company.example/alternatives/`.
 
@@ -863,11 +878,11 @@ The same gate applies when a BOFU or battle page is created for a competitor tha
 ## Related
 
 - Parent: `x_System/Skills/marketing/websites/yourcompany/SKILL.md`
-- Audit data + playbook: `Efforts/YourCompany/Marketing/Demand/audit-YYYY-MM-DD/`
+- Audit data + playbook: use the latest demand-page audit for YourCompany.
 - Local playbook: `PLAYBOOK.md` in this folder
 - YourCompany reference files: `Efforts/YourCompany/Marketing/`
 - YourCompany positioning: `Efforts/YourCompany/Marketing/yourco-positioning.md`
-- Existing audit reports: `x_System/Assistant/seo/reports/`
+- Existing YourCompany audit reports: `x_System/Assistant/seo/reports/yourcompany-seo-geo-top-100-audit.md`, `yourcompany-seo-priorities.md`
 
 [[Work]]
 
@@ -875,7 +890,7 @@ The same gate applies when a BOFU or battle page is created for a competitor tha
 
 Editing an `wp:aioseo/faq` block through `wp-json/wp/v2/pages/{id}` updates the VISIBLE answer on the page and leaves the FAQPage JSON-LD serving the OLD answer. The rendered document then contains a corrected visible FAQ and a stale schema FAQ at the same time, which is the worst possible state: Google and the AI systems read the schema.
 
-Reproduced on two pages the same day. Both had corrected body text and stale JSON-LD.
+Reproduced on two live alternatives pages the same day. Both had corrected body text and stale JSON-LD.
 
 Things that DO NOT fix it, all tried and measured:
 - Saving the post again through wp/v2 (twice, including a content-changing save in between).
@@ -900,8 +915,9 @@ keeps serving.
 
 Why: unpublishing is destructive and not reversible in effect. Bad content is
 fixable in an hour; a 404 costs rankings, sitemap presence, crawl budget, and
-inbound links that do not come back on republish.
-
+inbound links that do not come back on republish. Failed runs can leave
+multiple live pages unpublished and offline for
+extended periods while every run reported success.
 
 The failsafe/restore trap is a second line of defence, never the primary
 mechanism. The only permitted unpublish is brand-new content the same run just

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Human body-integrity QA gate (post-generation vision judge, hero and inline).
 
-Added after a competitor-comparison page shipped a YourCompany
+Added after a published comparison page shipped a YourCompany
 inline image where the woman held a folder with both hands while a THIRD,
 disembodied hand holding a pen floated out from behind the product card.
 It passed the self-graded 22-criterion QA and hero_hand_qa.py (score 5/5),
@@ -26,19 +26,17 @@ YOURCO_SKIP_BODY_CHECK_REASON, and the reason is returned so callers log it.
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
-BODY_QA_PROVIDER = os.environ.get("YOURCO_BODY_QA_PROVIDER", "claude")  # claude | openai
-BODY_QA_MODEL = os.environ.get("YOURCO_BODY_QA_MODEL", "sonnet" if BODY_QA_PROVIDER == "claude" else "gpt-4.1")
-# Calibration on a 7-image comparison-page test set: Claude sonnet and
+BODY_QA_PROVIDER = "subscription-router"
+BODY_QA_MODEL = "subscription vision"
+# Calibration on a 7-image test set (1 defective, 6 clean): Claude sonnet and
 # opus both flagged the orphan pen hand and passed the 6 clean images. gpt-4o and
 # gpt-4o-mini missed it every time; gpt-4.1 caught it 1 run in 3. Gemini returned 402.
-SECRET_SCRIPT = "__HARNESS_HOME__/x_System/Scripts/get-secret.sh"
+
 
 JUDGE_PROMPT = (
     "You are a strict QA inspector for AI-generated marketing images. Check ONLY "
@@ -65,72 +63,6 @@ JUDGE_PROMPT = (
 )
 
 
-def _fetch_openai_key() -> str:
-    proc = subprocess.run([SECRET_SCRIPT, "openai-api-key"], capture_output=True,
-                          text=True, check=False)
-    if proc.returncode != 0 or not proc.stdout.strip():
-        raise RuntimeError(
-            f"get-secret.sh failed for openai-api-key: {proc.stderr.strip() or 'empty output'}")
-    return proc.stdout.strip()
-
-
-def _ask(image_path: Path, api_key: str, model: str | None = None) -> dict:
-    import urllib.error
-    import urllib.request
-
-    mime = "image/webp" if image_path.suffix.lower() == ".webp" else (
-        "image/jpeg" if image_path.suffix.lower() in (".jpg", ".jpeg") else "image/png")
-    b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
-    body = json.dumps({
-        "model": model or BODY_QA_MODEL,
-        "messages": [{"role": "user", "content": [
-            {"type": "text", "text": JUDGE_PROMPT},
-            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "high"}},
-        ]}],
-        "response_format": {"type": "json_object"},
-        "temperature": 0.0,
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions", data=body,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"OpenAI HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')}") from exc
-    except (urllib.error.URLError, TimeoutError) as exc:
-        raise RuntimeError(f"OpenAI request failed: {exc}") from exc
-    try:
-        return json.loads(payload["choices"][0]["message"]["content"])
-    except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"OpenAI response malformed: {payload!r}") from exc
-
-
-def _ask_claude(image_path: Path) -> dict:
-    import re
-    import shutil
-    claude = shutil.which("claude") or "__HOME__/.local/bin/claude"
-    prompt = (f"Use the Read tool to open the image at {image_path.resolve()}, then answer. "
-              + JUDGE_PROMPT)
-    try:
-        proc = subprocess.run(
-            [claude, "-p", "--model", BODY_QA_MODEL, "--allowedTools", "Read",
-             "--output-format", "text", prompt],
-            capture_output=True, text=True, timeout=300, cwd=str(image_path.resolve().parent))
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise RuntimeError(f"claude judge failed to run: {exc}") from exc
-    out = proc.stdout or ""
-    blocks = re.findall(r"\{.*\}", out, flags=re.S)
-    for blob in reversed(blocks):
-        try:
-            v = json.loads(blob)
-            if isinstance(v, dict) and "ok" in v:
-                return v
-        except json.JSONDecodeError:
-            continue
-    raise RuntimeError(f"claude judge returned no JSON verdict (rc={proc.returncode}): {out[-300:]!r}")
-
-
 def _verdict_ok(v: dict) -> bool:
     hands = v.get("hands") or []
     if any(h.get("connected_to_shoulder") is False for h in hands if isinstance(h, dict)):
@@ -145,56 +77,6 @@ def _verdict_ok(v: dict) -> bool:
     return bool(v.get("ok", False))
 
 
-def _is_claude_capacity_error(exc: RuntimeError) -> bool:
-    """Return true only for explicit Claude quota/capacity failures."""
-    message = str(exc).lower()
-    return any(marker in message for marker in (
-        "quota limit",
-        "usage limit",
-        "rate limit",
-        "capacity limit",
-    ))
-
-
-def _judge_with_openai_fallback(image_path: Path, reason: RuntimeError) -> tuple[bool, dict]:
-    """Blocked: primary provider quota never fails over to a secondary API.
-
-    Failover-guard policy: never automatically switch to a
-    secondary paid API for automation. Fail closed and alert the error channel.
-    """
-    import sys as _sys
-    _sys.path.insert(0, str(Path(SECRET_SCRIPT).parent))
-    from consumption_guard import ConsumptionSwitchBlocked, block
-    try:
-        block("body-integrity QA", "Claude", "OpenAI API",
-              f"Claude hit a capacity limit: {reason}")
-    except ConsumptionSwitchBlocked as exc:
-        raise RuntimeError(str(exc)) from reason
-    api_key = _fetch_openai_key()
-    verdicts = []
-    for _run in range(3):
-        last_exc = None
-        for _attempt in range(3):
-            try:
-                verdicts.append(_ask(image_path, api_key, model="gpt-4.1"))
-                last_exc = None
-                break
-            except RuntimeError as exc:
-                last_exc = exc
-        if last_exc is not None:
-            raise last_exc
-    detail = {
-        "provider": "openai-fallback",
-        "model": "gpt-4.1",
-        "fallback_reason": str(reason),
-        "runs": len(verdicts),
-    }
-    for verdict in verdicts:
-        if not _verdict_ok(verdict):
-            return False, {**detail, "failed_verdict": verdict}
-    return True, {**detail, "verdict": verdicts[0]}
-
-
 def judge_body(image_path: str, runs: int = 1) -> tuple[bool, dict]:
     """Run the judge `runs` times. Any FAIL fails (conservative). Raises on judge failure."""
     if os.environ.get("YOURCO_SKIP_BODY_CHECK") == "1":
@@ -205,21 +87,15 @@ def judge_body(image_path: str, runs: int = 1) -> tuple[bool, dict]:
     p = Path(image_path)
     if not p.exists():
         raise RuntimeError(f"image not found: {image_path}")
-    key = _fetch_openai_key() if BODY_QA_PROVIDER == "openai" else ""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "Scripts"))
+    from subscription_vision import ask_json
     verdicts = []
     for _ in range(max(1, runs)):
-        last_exc = None
-        for _attempt in range(3):  # the model occasionally refuses a person image; retry
-            try:
-                verdicts.append(_ask_claude(p) if BODY_QA_PROVIDER == "claude" else _ask(p, key))
-                last_exc = None
-                break
-            except RuntimeError as exc:
-                last_exc = exc
-        if last_exc is not None:
-            if BODY_QA_PROVIDER == "claude" and _is_claude_capacity_error(last_exc):
-                return _judge_with_openai_fallback(p, last_exc)
-            raise last_exc
+        verdict = ask_json(JUDGE_PROMPT, [p], need=("ok", "hands", "orphan_limbs", "max_hands_per_person"),
+                           timeout=300, job="body-integrity-qa")
+        if type(verdict["ok"]) is not bool or not isinstance(verdict["hands"], list):
+            raise RuntimeError("Malformed subscription verdict")
+        verdicts.append(verdict)
     for v in verdicts:
         if not _verdict_ok(v):
             return False, {"provider": BODY_QA_PROVIDER, "model": BODY_QA_MODEL, "failed_verdict": v, "runs": len(verdicts)}

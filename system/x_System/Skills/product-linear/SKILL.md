@@ -1,6 +1,6 @@
 ---
 name: product-linear
-description: Track all YourProduct work in Linear (workspace yourcompany, teams EPD and GTM). File issues, link PRs and devlogs, update status, assign owners. Invoke whenever a bug, feature, decision, blocker, or planned change is found in the YourProduct repo (yourcompany/yourproduct) or surfaces in Slack/Discord/Loom about YourProduct. Triggers on phrases like "file a YourProduct bug", "create GTM ticket", "create EPD ticket", "track in Linear", "link to Linear", "GTM-NN", "EPD-NN", or any work inside __HOME__/Websites/yourproduct that doesn't already have a Linear issue.
+description: Track all YourProduct work in Linear (workspace yourcompany, teams ENG and GTM). File issues, link PRs and devlogs, update status, assign owners. Invoke whenever a bug, feature, decision, blocker, or planned change is found in the YourProduct repo (yourcompany/yourproduct) or surfaces in Slack/Discord/Loom about YourProduct. Triggers on phrases like "file a YourProduct bug", "create GTM ticket", "create ENG ticket", "track in Linear", "link to Linear", "GTM-NN", "ENG-NN", or any work inside __HOME__/Websites/yourproduct that doesn't already have a Linear issue.
 user-invocable: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 version: 2.0
@@ -10,23 +10,25 @@ exportable: false
 
 # YourProduct work tracking in Linear
 
-> **Scope (P0):** this skill covers **YourProduct work in Linear**. Use the owner's configured workspace and team for each product and function. Route website work to the team responsible for that website and other work to the team responsible for the affected product. Do not link to closed workspaces. The deciding factor is which product or website the work lands on, not who asked.
+> **Scope (P0):** this skill covers **YourProduct** work if you use Linear. Use the Linear workspace and team keys configured in USER.md (for example, separating engineering/product and GTM teams if you use them). Keep separate products or websites (such as YourCompany work) in their own configured teams rather than mixing them into a YourProduct team. The deciding factor is which product or website the work lands on, not who asked.
 
-Linear is the source of truth for **all** YourProduct work: bugs, features, refactors, security issues, deploy follow-ups, decisions made and rejected. The YourProduct repo (`yourcompany/yourproduct`) and Linear move together: every PR, devlog session and Slack or Discord report links to an EPD or GTM issue.
+Linear is the source of truth for **all** YourProduct work: bugs, features, refactors, security issues, deploy follow-ups, decisions made and rejected. The YourProduct repo (`yourcompany/yourproduct`) and Linear move together: every PR, devlog session and Slack or Discord report links to an ENG or GTM issue.
 
 This skill is the high-level workflow. For raw GraphQL access, see [[linear-api]] at `x_System/Skills/utilities/api/linear-api/SKILL.md`.
 
 ## Repo and git access (read before any push/clone)
 
-The app repo is the one named in the owner's settings, for example `yourcompany/yourproduct`. Use the GitHub account that has access to that organisation.
+The YourProduct app repo lives at **`github.com/yourcompany/yourproduct`** (the work org), after being transferred from `your-github-user/yourproduct`. The old `your-github-user/yourproduct` URL now returns a hard 404 with no rename redirect, because the repo moved orgs rather than renaming.
 
-GitHub answers `404` or `Repository not found` when the signed-in account has no access, so that error usually means the wrong account, not a missing repo. Do not push to a guessed destination and do not create a new repo. Instead:
+Access requires the **`owner` work GitHub account**, NOT the `your-github-user` personal account. On the local machine, `gh` and git may be authed as `your-github-user` (personal) by default, which has zero access to the `yourcompany` org, so it sees a 404. The standing vault rule: `yourcompany/*` repos need the `owner` work account.
 
-1. Run `gh auth status` and switch with `gh auth switch --user <work-account>` if needed.
-2. Check `git remote -v` in the local clone. If the repo moved, correct it with `git remote set-url origin <current-url>`.
-3. Then run `git ls-remote`, push, and open the pull request.
+If you hit `404` / `Repository not found` on `yourcompany/yourproduct`, it is almost certainly a **wrong-account auth issue, not a missing repo**. Do not conclude the repo is gone, do not push to a guessed destination, and do not create a fresh repo. Instead:
 
-The app repo is read-only for agents unless the owner approves the exact change.
+1. Confirm the work account is added: `gh auth status` should list `owner`. If not, add it (`gh auth login` as `owner`) or switch with `gh auth switch --user owner`.
+2. Check the local remote: the clone at `__HOME__/Websites/yourproduct` may still have `origin` pointing at the stale `https://github.com/your-github-user/yourproduct.git`. Re-point it: `git remote set-url origin https://github.com/yourcompany/yourproduct.git`.
+3. Then `git ls-remote`, push, and open the PR.
+
+Do not trust the repo's own `docs/CLAUDE.md` / `docs/troubleshooting.md` if they still cite `your-github-user/yourproduct` as the live URL; those predate the transfer. The canonical location is `yourcompany/yourproduct`. Agents submit changes to the YourProduct app repo for review and never merge or deploy there (rule submit-code-for-review-never-merge).
 
 ## Repo engineering harness
 
@@ -51,12 +53,12 @@ If a work session lands a PR and no issue exists yet, create one **before** open
 
 ## Workspace constants
 
-Verify workspace and team details against the live Linear API.
+Verify workspace-specific teams, states, and priorities against your live Linear API.
 
 | Thing | Value |
 |---|---|
 | Organization | urlKey `yourcompany` |
-| Team `EPD` (YourProduct engineering, product, design) | id `00000000-0000-4000-8000-203701361462` |
+| Team `ENG` (YourProduct EPD: engineering, product, design) | id `00000000-0000-4000-8000-203701361462` |
 | Team `GTM` (YourProduct GTM) | id `00000000-0000-4000-8000-161694774801` |
 | Issue URL pattern | `https://link.example/removed>-<n>` |
 
@@ -70,16 +72,16 @@ Always attach at least one of `Bug`, `Feature`, `Improvement`, or `Vulnerability
 
 ## Team, project and assignee
 
-1. **Team:** product, engineering, design, bugs and infra go to EPD. Go-to-market (launch, marketing, sales, listings) goes to GTM.
+1. **Team:** product, engineering, design, bugs and infra go to ENG. Go-to-market (launch, marketing, sales, listings) goes to GTM.
 2. **Project:** pick the open project in that team that matches the surface the user actually sees (for example Permissions, Security, Integrations, or Billing). Leave a completed project alone. If none fits, file without one.
 3. **Assignee:** the project lead, unless the owner is personally driving the work or has already named someone else. With no lead, leave it for the team's triage. Never default to the owner just because they opened the report; the owner is product, not implementation.
 
 ## Issue template
 
 Title format: imperative, short, scoped. Examples:
-- `Sign-in page: show an error when the link has expired`
-- `Export: keep column order in the CSV`
-- `Settings: save button hidden on small screens`
+- `Auth callback: redirect to /login on missing workspace session`
+- `Background worker: stop swallowing upstream API rate-limit errors`
+- `Dashboard: tab indicator misaligned on Firefox`
 
 Body:
 
@@ -115,7 +117,7 @@ Use Linear's 0-4:
 | Value | Meaning | When to pick it |
 |---|---|---|
 | 1 | Urgent | Production broken, security incident, paying customer blocked, multi-tenant data exposure. |
-| 2 | High | Onboarding broken for new workspaces, agent loop regression, billing math wrong, blocker for a teammate. |
+| 2 | High | Onboarding broken for new customers, core workflow regression, billing math wrong, blocker for a teammate. |
 | 3 | Normal | Default. Real work that should ship in the current or next session. |
 | 4 | Low | Polish, nice-to-have, "would be nice" copy tweaks. |
 | 0 | No priority | Decisions/explainers/log-only entries with no action attached. |
@@ -125,14 +127,14 @@ Use Linear's 0-4:
 ### A. Reactive: bug or report comes in
 
 1. Read the source (Slack thread, Loom, Discord, PR comment).
-2. If an EPD or GTM issue already covers it, link the source to that issue via a Linear comment instead of opening a new one.
+2. If an ENG or GTM issue already covers it, link the source to that issue via a Linear comment instead of opening a new one.
 3. If not, create a new issue with the template above. Set state to `Backlog` if you're not starting now, `Todo` if next-up, `In Progress` if working on it this session.
 4. Post the issue identifier back into the source thread so the reporter can follow along (normal send rules apply).
 
 ### B. Proactive: starting a YourProduct code change
 
 1. Create the issue **before** the branch. Set state `In Progress`, assign yourself.
-2. Use `<identifier>-<short-slug>` for the git branch name when reasonable (e.g. `epd-12-slack-callback-redirect`), so Linear auto-links the PR. Otherwise drop the identifier in the PR body and Linear picks it up.
+2. Use `<identifier>-<short-slug>` for the git branch name when reasonable (e.g. `eng-123-auth-callback-redirect`), so Linear auto-links the PR. Otherwise drop the identifier in the PR body and Linear picks it up.
 3. Reference the issue in:
    - The PR description (under `## Why`)
    - Today's devlog entry (`### Refs` block)
@@ -157,10 +159,10 @@ Always print the returned `identifier` and `url`, and paste them into the source
 
 ## Approval rules
 
-- **Reads** (list, search, get): use only access the owner has approved.
-- **Writes that change priority/state/assignee on an existing issue**: require the owner's approval.
-- **Issue create**: Create an in-scope issue only with the owner's approval, then echo and verify the URL.
-- **Comments**: Show the body before posting any decision or commitment. Post comments, including factual routine status updates ("PR #11 merged, moving to Done"), only with the owner's approval.
+- **Reads** (list, search, get): no approval needed.
+- **Writes that change priority/state/assignee on an existing issue**: only with the owner's approval (autonomous updates to existing issues are off until the owner turns them on).
+- **Issue create**: only with the owner's approval (autonomous issue creation is off until the owner turns it on). Once approved and in scope, create the issue, then echo and verify the URL.
+- **Comments**: show the body and get the owner's approval before posting. Unprompted routine status updates ("PR #11 merged, moving to Done") are off until the owner turns them on.
 
 ## Existing related skills
 
@@ -171,6 +173,6 @@ Always print the returned `identifier` and `url`, and paste them into the source
 ## Notes
 
 - The Linear personal API key is in Keychain as `linear-api-key`; where it comes from and how to re-import it is in [[linear-api]]. Run `linear-api/scripts/linear_access_probe.sh` before saying Linear is unreachable.
-- Linear's GraphQL `issue(id:"EPD-12")` accepts the short identifier directly; you only need the UUID for `issueUpdate` and `commentCreate`. Fetch the UUID first if you don't have it.
+- Linear's GraphQL `issue(id:"ENG-123")` accepts the short identifier directly; you only need the UUID for `issueUpdate` and `commentCreate`. Fetch the UUID first if you don't have it.
 
 [[Work]] [[YourProduct]] [[linear-api]]

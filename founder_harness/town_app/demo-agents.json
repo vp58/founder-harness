@@ -1,0 +1,574 @@
+{
+  "now_ms": 1798300000000,
+  "agents": [
+    {
+      "id": "1",
+      "name": "Moss",
+      "state": "working",
+      "engine": "North",
+      "function": "Marketing",
+      "started_ms": 1798299880000
+    },
+    {
+      "id": "2",
+      "name": "Ivy",
+      "state": "working",
+      "engine": "East",
+      "function": "Sales",
+      "started_ms": 1798299580000
+    },
+    {
+      "id": "3",
+      "name": "Star",
+      "state": "working",
+      "engine": "West",
+      "function": "Product",
+      "started_ms": 1798298920000
+    },
+    {
+      "id": "4",
+      "name": "Lily",
+      "state": "working",
+      "engine": "South",
+      "function": "Finance and legal",
+      "started_ms": 1798297900000
+    },
+    {
+      "id": "5",
+      "name": "Pearl",
+      "state": "working",
+      "engine": "North",
+      "function": "HR",
+      "started_ms": 1798296100000
+    },
+    {
+      "id": "6",
+      "name": "Cedar",
+      "state": "working",
+      "engine": "East",
+      "function": "Personal assistant",
+      "started_ms": 1798293400000
+    },
+    {
+      "id": "7",
+      "name": "Reed",
+      "state": "working",
+      "engine": "West",
+      "function": "IT and systems",
+      "started_ms": 1798288600000
+    },
+    {
+      "id": "8",
+      "name": "Dove",
+      "state": "working",
+      "engine": "South",
+      "function": "General",
+      "started_ms": 1798284400000
+    },
+    {
+      "id": "9",
+      "name": "Frost",
+      "state": "working",
+      "engine": "North",
+      "function": "Marketing",
+      "started_ms": 1798277800000
+    },
+    {
+      "id": "10",
+      "name": "Flax",
+      "state": "needs_you",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "11",
+      "name": "Berry",
+      "state": "needs_you",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "12",
+      "name": "Jade",
+      "state": "needs_you",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "13",
+      "name": "Cove",
+      "state": "failed",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "14",
+      "name": "Clay",
+      "state": "failed",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "15",
+      "name": "Gold",
+      "state": "failed",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "16",
+      "name": "Fern",
+      "state": "failed",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "17",
+      "name": "Swift",
+      "state": "failed",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "18",
+      "name": "Opal",
+      "state": "late",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "19",
+      "name": "Coral",
+      "state": "late",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "20",
+      "name": "Sage",
+      "state": "late",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "21",
+      "name": "Mist",
+      "state": "off",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "22",
+      "name": "Brook",
+      "state": "off",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "23",
+      "name": "Ray",
+      "state": "off",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "24",
+      "name": "Mint",
+      "state": "off",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "25",
+      "name": "Sky",
+      "state": "off",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "26",
+      "name": "River",
+      "state": "off",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "27",
+      "name": "Oak",
+      "state": "on",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "28",
+      "name": "Pine",
+      "state": "on",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "29",
+      "name": "Bean",
+      "state": "on",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "30",
+      "name": "Ash",
+      "state": "on",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "31",
+      "name": "Iris",
+      "state": "on",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "32",
+      "name": "Plum",
+      "state": "on",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "33",
+      "name": "Hazel",
+      "state": "standby",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "34",
+      "name": "Lake",
+      "state": "standby",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "35",
+      "name": "Wren",
+      "state": "standby",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "36",
+      "name": "Dawn",
+      "state": "standby",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "37",
+      "name": "Birch",
+      "state": "standby",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "38",
+      "name": "Rain",
+      "state": "standby",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "39",
+      "name": "Bay",
+      "state": "standby",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "40",
+      "name": "Stone",
+      "state": "standby",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "41",
+      "name": "Blue",
+      "state": "standby",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "42",
+      "name": "Elm",
+      "state": "standby",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "43",
+      "name": "Sun",
+      "state": "standby",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "44",
+      "name": "Bud",
+      "state": "standby",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "45",
+      "name": "Basil",
+      "state": "resting",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "46",
+      "name": "Vale",
+      "state": "resting",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "47",
+      "name": "Glen",
+      "state": "resting",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "48",
+      "name": "Ashen",
+      "state": "resting",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "49",
+      "name": "Rose",
+      "state": "resting",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "50",
+      "name": "Bloom",
+      "state": "resting",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "51",
+      "name": "Echo",
+      "state": "resting",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "52",
+      "name": "Silk",
+      "state": "resting",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "53",
+      "name": "Cloud",
+      "state": "resting",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "54",
+      "name": "Peach",
+      "state": "resting",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "55",
+      "name": "Twig",
+      "state": "resting",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "56",
+      "name": "Birchlet",
+      "state": "resting",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "57",
+      "name": "Robin",
+      "state": "resting",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "58",
+      "name": "Wild",
+      "state": "resting",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "59",
+      "name": "Ivylet",
+      "state": "resting",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "60",
+      "name": "Fig",
+      "state": "resting",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "61",
+      "name": "Hill",
+      "state": "resting",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "62",
+      "name": "Flint",
+      "state": "resting",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "63",
+      "name": "Snow",
+      "state": "resting",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "64",
+      "name": "Pip",
+      "state": "resting",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "65",
+      "name": "Cherry",
+      "state": "resting",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "66",
+      "name": "Almond",
+      "state": "resting",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "67",
+      "name": "Rust",
+      "state": "resting",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "68",
+      "name": "Breeze",
+      "state": "resting",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "69",
+      "name": "Salt",
+      "state": "resting",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "70",
+      "name": "Ember",
+      "state": "resting",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "71",
+      "name": "Copper",
+      "state": "resting",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "72",
+      "name": "Frosty",
+      "state": "resting",
+      "engine": "South",
+      "function": "General"
+    },
+    {
+      "id": "73",
+      "name": "Hope",
+      "state": "resting",
+      "engine": "North",
+      "function": "Marketing"
+    },
+    {
+      "id": "74",
+      "name": "Lark",
+      "state": "resting",
+      "engine": "East",
+      "function": "Sales"
+    },
+    {
+      "id": "75",
+      "name": "Cotton",
+      "state": "resting",
+      "engine": "West",
+      "function": "Product"
+    },
+    {
+      "id": "76",
+      "name": "Pebble",
+      "state": "resting",
+      "engine": "South",
+      "function": "Finance and legal"
+    },
+    {
+      "id": "77",
+      "name": "Leaf",
+      "state": "resting",
+      "engine": "North",
+      "function": "HR"
+    },
+    {
+      "id": "78",
+      "name": "Teal",
+      "state": "resting",
+      "engine": "East",
+      "function": "Personal assistant"
+    },
+    {
+      "id": "79",
+      "name": "Willow",
+      "state": "resting",
+      "engine": "West",
+      "function": "IT and systems"
+    },
+    {
+      "id": "80",
+      "name": "Poppy",
+      "state": "resting",
+      "engine": "South",
+      "function": "General"
+    }
+  ]
+}

@@ -18,7 +18,8 @@ from founder_harness.fleet import (
 )
 from founder_harness.rules_compiler import load_rules_config, write_compiled
 from founder_harness.skill_resolver import resolve_skills
-from founder_harness.starter import run_doctor, run_fill, run_init, run_job, run_join, run_network, run_owner, run_packs, run_schedules, run_setup
+from founder_harness.starter import run_doctor, run_fill, run_init, run_chat, run_job, run_join, run_model, run_network, run_owner, run_packs, run_schedules, run_setup
+from founder_harness.town import run_town
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -51,6 +52,16 @@ def main(argv: list[str] | None = None) -> int:
     p_owner = sub.add_parser("owner", help="Show or change your settings: name, sign-off, time zone, approval channel")
     p_owner.add_argument("sets", nargs="*", metavar="KEY=VALUE")
     p_owner.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_model = sub.add_parser("model", help="See or change which AI runs this folder and its jobs, and on which subscription")
+    p_model.add_argument("name", nargs="?", default=None, help="claude, codex, gemini or custom")
+    p_model.add_argument("--model", default=None, help="The model by the name that app uses. Empty: the app's own choice")
+    p_model.add_argument("--login", default=None, metavar="FOLDER", help="The login folder of another subscription, on this computer. default: the usual one")
+    p_model.add_argument("--command", default=None, help="With custom: how to start your own AI, with {prompt} where the text goes")
+    p_model.add_argument("--folder", default=".", help="Folder created by init")
+
+    p_chat = sub.add_parser("chat", help="Open the AI you picked in this folder")
+    p_chat.add_argument("--folder", default=".", help="Folder created by init")
 
     p_packs = sub.add_parser("packs", help="List the optional packs, or turn one on or off")
     p_packs.add_argument("--enable", default=None)
@@ -115,6 +126,12 @@ def main(argv: list[str] | None = None) -> int:
     p_agents.add_argument("--agents-dir", default=None, help="Directory containing agent packs")
     p_agents.add_argument("--pack", default=None, help="Filter by pack slug (e.g. revenue-and-deals)")
 
+    p_town = sub.add_parser("town", help="See your agents as characters in a 3D town, in six themes")
+    p_town.add_argument("--agents", type=Path, default=None, metavar="FILE", help="Your agents as JSON (default: made-up demo agents)")
+    p_town.add_argument("--theme", default=None, help="Open one theme: dogs, cats, humans, aliens, crimps or velts (default: dogs)")
+    p_town.add_argument("--port", type=int, default=8765)
+    p_town.add_argument("--no-open", action="store_true", help="Do not open the browser")
+
     sub.add_parser("demo", help="Run the 60-second offline safety engine demo (zero credentials)")
     sub.add_parser("bench", help="Run the 12-trap operational failure benchmark")
 
@@ -133,12 +150,16 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
-    if args.cmd in ("init", "update", "schedules", "doctor", "setup", "fill", "owner", "packs", "network", "join", "run-job"):
+    if args.cmd in ("init", "update", "schedules", "doctor", "setup", "fill", "owner", "packs", "network", "join", "run-job", "model", "chat"):
         try:
             if args.cmd == "doctor":
                 return run_doctor(Path(args.folder))
             if args.cmd == "owner":
                 return run_owner(Path(args.folder), args.sets)
+            if args.cmd == "model":
+                return run_model(Path(args.folder), args.name, args.model, args.login, args.command)
+            if args.cmd == "chat":
+                return run_chat(Path(args.folder))
             if args.cmd == "packs":
                 return run_packs(Path(args.folder), enable=args.enable, disable=args.disable)
             if args.cmd == "fill":
@@ -161,6 +182,13 @@ def main(argv: list[str] | None = None) -> int:
             return run_init(Path(args.target), update=True)
         except (ValueError, OSError) as exc:
             print(f"{args.cmd} stopped: {exc}", file=sys.stderr)
+            return 1
+
+    if args.cmd == "town":
+        try:
+            return run_town(args.agents, theme=args.theme, port=args.port, open_page=not args.no_open)
+        except (ValueError, OSError) as exc:
+            print(f"town stopped: {exc}", file=sys.stderr)
             return 1
 
     if args.cmd == "fleet":

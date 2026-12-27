@@ -22,16 +22,16 @@ AUTH_CHECK="${VAULT}/x_System/Assistant/scripts/check-auth-health.sh"
 TRIPWIRE="${VAULT}/x_System/Skills/marketing/websites/site-b/blog-refresh/verifier/tripwire.py"
 GET_SECRET="${VAULT}/x_System/Scripts/get-secret.sh"
 SLACK_POSTER="${VAULT}/x_System/Skills/utilities/api/slack-api/scripts/post_to_auto_approved_channel.py"
-SLACK_CHANNEL="C0EXMRD000"  # Enable posting to this channel only with the owner's approval.
+SLACK_CHANNEL="C0EXMRD000"  # Posting requires the owner's approval for this channel.
 CLAUDE_BIN="${CLAUDE_BIN:-/opt/homebrew/bin/claude}"
 
 # Reasons that indicate a PERMANENT failure that must NEVER be retried or
-# re-queued: guest posts, third-party authored content, and similar. These are
+# re-queued: guest posts, misattribution one-way doors, and similar. These are
 # routed to `picker.py skip` (status=skipped, excluded from cmd_next forever)
 # instead of `picker.py fail` (status=failed, which the site-b picker treats as
 # eligible again -> infinite re-queue against a post that can never pass).
-# Prevent infinite retries for guest-authored posts (third-party author,
-# signed content) when the generic-FAILED else branch calls
+# A guest post can enter an infinite retry loop when the
+# generic failure handler calls
 # `picker fail`, overwriting the agent's `skip` back to `failed`.
 # See memory feedback_no_autorefresh_guest_posts.
 PERMANENT_FAIL_RE='guest[_ -]?post|no[_ -]?autorefresh|misattribut|one-way door|third[_ -]?party|permanent'
@@ -41,8 +41,8 @@ mkdir -p "${LOG_DIR}"
 # --- Size-capped log rotation ---
 # Rotate at the very top of the run, BEFORE any writer opens the log via >>, so
 # no process holds the fd yet and a plain mv is safe. Caps each log at ~50 MB and
-# keeps one previous generation (.1). Prevents the unbounded growth that left
-# the error log growing without bound (library warnings, fallback noise, tool dumps).
+# keeps one previous generation (.1). Prevents unbounded growth from
+# repeated warnings, fallback messages and diagnostic output.
 LOG_MAX_BYTES=52428800
 rotate_if_big() {
     local f="$1"
@@ -70,8 +70,8 @@ fi
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S %Z')
 echo "[${TIMESTAMP}] Waking up. Starting site-b blog refresh run." >> "${LOG_FILE}"
 
-# Shared Slack mrkdwn canonicalizer (verbatim port of run-blog-refresh.sh's
-# wrap_bare_urls): bare URLs -> <>, bare domains/emails ->
+# Shared Slack mrkdwn canonicalizer:
+# bare URLs -> <>, bare domains/emails ->
 # backticks, non-entity angles + bare & encoded. Without it, Slack auto-links
 # bare tokens on store, mutating the text and tripping post_with_gate's
 # bare-token preflight / post-send integrity check, so the post silently dies.
@@ -83,7 +83,7 @@ notify_slack_error() {
     err_text=$(printf '%s' "${err_text}" | python3 "${WRAP_BARE_URLS}")
     CALLING_SKILL="marketing/websites/site-b/blog-refresh" \
         python3 "${SLACK_POSTER}" \
-        --token-keychain-account slack-bot-token \
+        --token-keychain-account slack-notification-bot-token \
         --channel "${SLACK_CHANNEL}" \
         --text "${err_text}" 2>> "${ERROR_LOG}" || true
 }
@@ -106,21 +106,24 @@ fi
 
 # --- Pre-flight auth check ---
 if [ -x "${AUTH_CHECK}" ]; then
-    AUTH_OUTPUT=$("${AUTH_CHECK}" --alert --job-name "${JOB_NAME}" 2>&1) || true
-    if echo "${AUTH_OUTPUT}" | grep -q "FAILURE"; then
-        echo "[${TIMESTAMP}] Auth pre-flight: token(s) expired" >> "${LOG_FILE}"
+    AUTH_RC=0
+    AUTH_OUTPUT=$("${AUTH_CHECK}" --alert --job-name "${JOB_NAME}" 2>&1) || AUTH_RC=$?
+    if [ "${AUTH_RC}" -eq 78 ] || echo "${AUTH_OUTPUT}" | grep -q "UNAVAILABLE"; then
+        echo "[${TIMESTAMP}] Auth pre-flight: UNAVAILABLE (rc=${AUTH_RC}, no probe attempted)" >> "${LOG_FILE}"
+    elif [ "${AUTH_RC}" -ne 0 ] || echo "${AUTH_OUTPUT}" | grep -q "FAILURE"; then
+        echo "[${TIMESTAMP}] Auth pre-flight: FAILED (rc=${AUTH_RC})" >> "${LOG_FILE}"
         echo "${AUTH_OUTPUT}" >> "${LOG_FILE}"
     fi
 fi
 
 # --- Pre-flight WordPress credential gate ---
-# Avoid wasting all three attempts when the WP
-# credential could not be resolved: `site-b-wp-username` / `site-b-wp-app-password`
-# lived ONLY in the login keychain, which an unattended launchd job cannot get
-# an authorization prompt answered for. If a run does not fail fast, it wastes retries and time.
-# Credential lookup must stay strictly inside the configured keychain resolver
-# and never fall back to external credential stores or other hosts.
-
+# An unattended job can exhaust its retry budget when a WordPress
+# credential requires interactive authorization. Use credentials
+# available to the authorized job through its configured secret provider.
+# If credential resolution fails, stop immediately.
+# Do not search other machines, browser sessions or password managers
+# for alternative access. Keep credential remediation separate from
+# the publishing workflow.
 #
 # So: prove the credential works BEFORE handing the post to the agent. A miss
 # aborts in seconds with the exact one-line remediation instead of three
@@ -147,7 +150,7 @@ try:
 except urllib.error.HTTPError as exc:
     print(f"REJECTED HTTP {exc.code}")
 except Exception as exc:
-    # A server can accept TLS then stall. A transport problem is not proof
+    # A connection can stall after TLS negotiation. This does not prove
     # the credential is bad, so let the run proceed and let the backup step's
     # own bounded retry policy decide.
     print(f"INDETERMINATE {type(exc).__name__}")
@@ -158,7 +161,7 @@ case "${CRED_PROBE}" in
         echo "[${TIMESTAMP}] WP credential pre-flight: ${CRED_PROBE:-empty}" >> "${LOG_FILE}"
         ;;
     *)
-        ERR_MSG=":no_entry: site-b blog-refresh cron aborted before picking a post: the site-b WordPress credential could not be resolved (${CRED_PROBE:-no probe output}). Nothing was claimed or changed. Check the credential resolver on the host machine. If using the guarded macOS Keychain resolver, ensure the WordPress username and app password are available to unattended jobs through the System keychain."
+        ERR_MSG=":no_entry: site-b blog-refresh cron aborted before picking a post: the site-b WordPress credential could not be resolved (${CRED_PROBE:-no probe output}). Nothing was claimed or changed. Restore access through the approved unattended credential provider before retrying. Do not seek alternative login methods."
         echo "[${TIMESTAMP}] ${ERR_MSG}" >> "${LOG_FILE}"
         notify_slack_error "${ERR_MSG}"
         exit 1
@@ -174,9 +177,9 @@ if [ -n "${SITE_B_BLOG_REFRESH_POST_ID:-}" ]; then
 else
     # FAIL-CLOSED: keep the picker's exit code. 3 means the
     # queue is genuinely empty; any other non-zero means the picker could not
-    # read the sheet at all. Swallowing that with "|| true" is what made three
-    # runs report "queue exhausted" and exit 0 while a Sheets API error
-    # went unalarmed and nothing published.
+    # read the sheet at all. Swallowing that with "|| true" can make
+    # a failed read appear to be an empty queue and suppress the alert
+    # that would otherwise identify the failure.
     PICKER_JSON=$(python3 "${PICKER}" next 2>> "${ERROR_LOG}") || PICKER_RC=$?
     PICKER_RC=${PICKER_RC:-0}
     if [ "${PICKER_RC}" -ne 0 ] && [ "${PICKER_RC}" -ne 3 ]; then
@@ -212,7 +215,7 @@ Run an automated site-b blog refresh on this post: POST_URL_PLACEHOLDER
 Post ID: POST_ID_PLACEHOLDER
 Slug: POST_SLUG_PLACEHOLDER
 
-Mode: draft (scheduled run). Save the refreshed post as a draft for the owner to approve. Publish only if the owner has recorded permission for this job.
+Mode: auto-publish (cron automation). Auto-publish only when documented standing authorization covers this job and all required approval gates are satisfied. Otherwise stop before publishing.
 
 Before verification, save /tmp/site-b-evidence-<post-id>.json following reference/content-evidence-contract.md. Bind it to the final raw WordPress body SHA256 and post id; include intent, useful_asset, original_contribution, editorial_review, authorship, claims, and original date. Do not fabricate review or source receipts. Verifier and tripwire load that receipt automatically.
 
@@ -221,7 +224,7 @@ Follow the full site-b blog-refresh skill workflow at x_System/Skills/marketing/
 Key cron rules:
 
 1. Always back up the live post first via scripts/backup_live_post.py. Capture the backup markdown path; you must emit it in your output.
-2. Use the site-b-wordpress MCP for reads and payload validation when available. For an existing published post, NEVER call `update_ai_post_draft`, even temporarily: that mutation can re-derive the slug or category path and create a canonical redirect loop. Stage locally, validate with the MCP, and save the live article only through `scripts/save_site_b_post.py --post-id <id> --body-path <path>`, with the original status preserved and no slug or category field. The MCP save path also strips JSON-LD `<script>` wrappers on some posts, which fails `schema_in_script_tags`. The helper uses the authenticated WordPress REST path and stops for review if a security control blocks the request. It refetches the post and requires exact body survival. Use WordPress REST directly for media uploads; use the helper for the final JSON-LD-preserving body, author, featured media, date, and status payload. Immediately confirm the locked permalink still returns a direct HTTP 200 before running the full verifier.
+2. Use the site-b-wordpress MCP for reads and payload validation when available. For an existing published post, NEVER call `update_ai_post_draft`, even temporarily: that mutation can re-derive the slug or category path and create a canonical redirect loop. Stage locally, validate with the MCP, and save the live article only through `scripts/save_site_b_post.py --post-id <id> --body-path <path>`, with the original status preserved and no slug or category field. The MCP save path also strips JSON-LD `<script>` wrappers on some posts, which fails `schema_in_script_tags`. Use the approved authenticated WordPress REST endpoint. Treat an HTTP 403 as a blocked save and stop for authorized review. It refetches the post and requires exact body survival. Use WordPress REST directly for media uploads; use the helper for the final JSON-LD-preserving body, author, featured media, date, and status payload. Immediately confirm the locked permalink still returns a direct HTTP 200 before running the full verifier.
 3. Preserve documented authorship. Assign an expert only when their actual contribution or review is documented in the evidence receipt.
 4. Preserve existing date and date_gmt on refresh. New posts use the actual publication timestamp. WordPress modified timestamps must reflect the substantive save. Never randomize or backdate.
 5. Run the pre-publish verifier before publishing:
@@ -229,7 +232,7 @@ Key cron rules:
    Rule: only verifier-approved non-applicability skips are acceptable. If the verifier reports 0 FAIL, save the draft and tell the owner it is ready. Publish only if the owner has recorded permission for this job. If there is ANY FAIL, do NOT publish. Output SITE_B_BLOG_REFRESH_FAILED: POST_URL_PLACEHOLDER <failed-check-names> and stop.
 6. After publishing, run the post-publish tripwire and screenshot QA (SKILL.md Step 13.5). The wrapper will independently re-run the tripwire after your run completes as a belt-and-braces check.
 7. Lane detection: site-b has 2 lanes (standard + quickbooks). Read the post's WP categories and apply the matching lane rules from SKILL.md.
-8. Slack: do NOT post to Slack yourself. The wrapper posts both the root notification and a threaded change log to the website Slack channel only after its own gates pass.
+8. Slack: do NOT post to Slack yourself. The wrapper may post the root notification and a threaded change log only when the owner has authorized the configured Slack channel and all wrapper gates pass.
 9. Emit the Slack drafts as text blocks in your output using the exact markers below.
 
 ==========================================================================
@@ -252,7 +255,7 @@ Emit the Slack drafts verbatim with these markers:
 SLACK_DRAFT_ROOT_BEGIN
 site-b blog refresh published: <https://site-b.example/<slug>/|<title>>
 Post ID: <id> | Date: <date> | Author: <documented author> | Categories: <category names> | Lane: <standard|quickbooks>
-Pre-publish verifier: VERIFIER_PASSED_PLACEHOLDER/VERIFIER_TOTAL_PLACEHOLDER PASS (VERIFIER_SKIPPED_PLACEHOLDER skipped)
+Post-publish tripwire: VERIFIER_PASSED_PLACEHOLDER/VERIFIER_TOTAL_PLACEHOLDER PASS (VERIFIER_SKIPPED_PLACEHOLDER skipped)
 SLACK_DRAFT_ROOT_END
 
 SLACK_DRAFT_THREAD_BEGIN
@@ -266,22 +269,22 @@ CATEGORIES RULES (HARD):
 - Carry forward the existing categories of the original post. Do not invent new ones.
 - NEVER POST to /wp/v2/categories to create a new category. If you genuinely need one, output SITE_B_BLOG_REFRESH_FAILED with reason "categories: needs new category <slug>" and stop.
 
-SLUG RULES (HARD, learned from an earlier cron regression):
+SLUG RULES (HARD):
 - NEVER change the post slug during refresh. The original slug is POST_SLUG_PLACEHOLDER.
-- Without automatic redirects, changing the slug can break external backlinks and return a 404.
+- Changing a slug can break external backlinks when automatic redirects are unavailable.
 - Do NOT include `slug` in your update payload. WP preserves the original when omitted.
 - Verifier check `slug_preserved` enforces. Any FAIL here blocks publish.
 
 CATEGORY RULES (HARD, addendum to existing CATEGORIES section):
 - NEVER change the post's WP category assignment during refresh. The original categories must be carried forward verbatim.
-- If categories are part of the permalink, changing them can move the URL and break backlinks without a redirect.
+- When permalinks include categories, changing a category can break backlinks just as changing a slug can.
 
-SHEET RULES (HARD, learned from an earlier sheet-pollution audit):
+SHEET RULES (HARD):
 - DO NOT edit the site-b Master Content Database Google Sheet (GOOGLE_FILE_ID) directly.
 - The ONLY way to update the Sheet is via picker.py subcommands: `picker.py complete <post_id>`, `picker.py fail <post_id> <reason>`, `picker.py skip <post_id> <reason>`. These touch only the refresh_status, refresh_completed_on, refresh_due_date columns.
 - NEVER write the new slug, new title, new categories, new tags, or any other content-derived value back to the Sheet. The Sheet is the queue, not the canonical content source.
 
-FAQ Q/A SPACING RULES (HARD, learned from an earlier cron regression):
+FAQ Q/A SPACING RULES (HARD):
 - Inside the Frequently Asked Questions H2 region, each Q/A pair MUST use these inline styles. Q tight to A, modest gap above each new Q.
 
   <!-- wp:heading {"level":3} -->
@@ -296,7 +299,7 @@ FAQ Q/A SPACING RULES (HARD, learned from an earlier cron regression):
 - Apply this on EVERY Q/A pair inside the FAQ block. The JSON-LD FAQPage schema block is unaffected.
 - Verifier check `faq_qa_tight_spacing` enforces. Any FAIL here blocks publish.
 
-FIGURE / IMAGE BLOCK RULES (HARD, learned from an earlier cron regression):
+FIGURE / IMAGE BLOCK RULES (HARD):
 - Every `<figure>` block in the body MUST include inline style for vertical spacing. Exact form:
 
   <!-- wp:image {"id":<attachment_id>,"sizeSlug":"large","linkDestination":"none"} -->
@@ -307,7 +310,7 @@ FIGURE / IMAGE BLOCK RULES (HARD, learned from an earlier cron regression):
 - Apply this to EVERY wp-block-image figure in the body. These are inline images only. The hero lives exclusively in `featured_media` because the site-b theme auto-renders it above the body. Never embed the hero in `post_content`.
 - Verifier check `figure_has_margin_style` enforces. Any FAIL here blocks publish.
 
-JSON-LD SCHEMA RULES (HARD, learned from an earlier cron regression):
+JSON-LD SCHEMA RULES (HARD):
 - EVERY JSON-LD block (Author Person schema AND FAQPage schema) MUST be wrapped EXACTLY like this:
 
   <!-- wp:html -->
@@ -319,10 +322,10 @@ JSON-LD SCHEMA RULES (HARD, learned from an earlier cron regression):
 - NEVER wrap JSON-LD in `<div>`, `<div hidden>`, `<div style="display:none">`, HTML comments, or leave it naked.
 - WP Kses strips the wrapper if it is anything other than `<script type="application/ld+json">`, and the raw JSON renders as visible escaped text on the page (the "@context" string and quotes show up to readers).
 - The site-b-wordpress MCP can also strip the valid `<script>` wrapper during save. Do not rely on MCP update output for final JSON-LD preservation. After any MCP update or validation, immediately re-send the exact refreshed body through `scripts/save_site_b_post.py`, then refetch and rerun `schema_in_script_tags`.
-- Use an existing correctly formatted post on the site as the canonical reference: read its raw post_content if you need a model.
+- Use the raw post_content of a verified reference article if you need a model.
 - Verifier check `schema_in_script_tags` enforces. Any FAIL here blocks publish.
 
-BODY PRESERVATION RULES (HARD, learned from repeated body_preserves_backup_terms failures):
+BODY PRESERVATION RULES (HARD):
 - This is a refresh, not a replacement. Keep the original article's named people, tools, sequence, distinctive phrases, and examples unless a specific term is wrong, dead, or obsolete.
 - The verifier requires at least 40% overlap against distinctive terms from the backup body. Treat 50% as the working target so small edits do not drop the run below the hard floor.
 - Before publishing or emitting completion, run the verifier check directly:
@@ -340,7 +343,7 @@ CLAUDE_PROMPT="${CLAUDE_PROMPT//POST_URL_PLACEHOLDER/${POST_URL}}"
 CLAUDE_PROMPT="${CLAUDE_PROMPT//POST_ID_PLACEHOLDER/${POST_ID}}"
 CLAUDE_PROMPT="${CLAUDE_PROMPT//POST_SLUG_PLACEHOLDER/${POST_SLUG}}"
 
-# Freeze verified backup, audit, and image
+# Checkpoint-freeze wiring: freeze verified backup, audit, and image
 # artifacts per post run so retries after a late verifier failure skip passing work.
 CHECKPOINT_HELPER="${VAULT}/x_System/Assistant/scripts/job_checkpoint.py"
 CHECKPOINT_OCC="$(date '+%Y-%m-%d')-${POST_ID}"
@@ -568,10 +571,10 @@ auth = (u, p)
 slug = "${POST_SLUG}"
 pid = ${AGENT_WP_POST_ID:-0} or None
 
-# NEVER take a live post offline. This used to PATCH
-# status=draft between retry attempts, 404ing a live URL for the whole retry
-# loop (that is how a live post once sat dead
-# for weeks). A failed attempt is not a reason to unpublish; the post
+# 1. NEVER take a live post offline. Setting
+# status=draft between retry attempts can leave a public URL unavailable
+# throughout the retry loop or indefinitely if the process exits
+# unexpectedly. After a failed attempt, the post
 # keeps serving and the failsafe restores its pre-run content.
 if pid:
     print(f'post {pid} left LIVE for retry (no unpublish; reason: ${LAST_FAIL_REASON})')
@@ -592,8 +595,8 @@ REVERT_ATTEMPT_PY
     echo "[${END_TIMESTAMP}] Attempt ${ATTEMPT}/${MAX_ATTEMPTS} failed: ${LAST_FAIL_REASON}" >> "${LOG_FILE}"
 
     # Permanent/guest-post failures can never pass the playbook. Do not burn
-    # further attempts retrying third-party guest content through the automated
-    # refresh workflow. Break to the final disposition, which
+    # further attempts refreshing signed third-party content. Preserve
+    # the original attribution and publication date. Break to the final disposition, which
     # routes these to `picker skip` (permanent, no re-queue).
     if echo "${LAST_FAIL_REASON}" | grep -qiE "${PERMANENT_FAIL_RE}"; then
         echo "[${END_TIMESTAMP}] Permanent/guest-post failure detected; skipping remaining retries: ${LAST_FAIL_REASON}" >> "${LOG_FILE}"
@@ -631,7 +634,7 @@ if [ ${REFRESH_SUCCEEDED} -eq 1 ]; then
     SLACK_ROOT_DRAFT=$(printf '%s' "${SLACK_ROOT_DRAFT}" | python3 "${WRAP_BARE_URLS}")
     ROOT_TS=$(CALLING_SKILL="marketing/websites/site-b/blog-refresh" \
         python3 "${SLACK_POSTER}" \
-        --token-keychain-account slack-product-bot-token \
+        --token-keychain-account slack-notification-bot-token \
         --channel "${SLACK_CHANNEL}" \
         --text "${SLACK_ROOT_DRAFT}" 2>> "${ERROR_LOG}" | python3 -c "import sys,json,re
 out=sys.stdin.read()
@@ -671,7 +674,7 @@ print(len(chunks))
             CHUNK_TEXT=$(python3 "${WRAP_BARE_URLS}" < "${CHUNK_FILE}")
             CALLING_SKILL="marketing/websites/site-b/blog-refresh" \
             python3 "${SLACK_POSTER}" \
-                --token-keychain-account slack-product-bot-token \
+                --token-keychain-account slack-notification-bot-token \
                 --channel "${SLACK_CHANNEL}" \
                 --thread-ts "${ROOT_TS}" \
                 --text "${CHUNK_TEXT}" 2>> "${ERROR_LOG}" || THREAD_FAIL=1
@@ -681,9 +684,9 @@ print(len(chunks))
         if [ ${THREAD_FAIL} -eq 1 ]; then
             echo "[${END_TIMESTAMP}] ERROR: Slack thread: one or more chunks failed to post (${THREAD_CHUNKS_SENT} attempted)." >> "${LOG_FILE}"
             python3 "${SEND_MSG}" \
-                --channel-id review \
+                --channel-id operations-alerts \
                 --mention-owner \
-                --text "site-b blog-refresh: Slack thread change log FAILED to post for ${POST_URL} (root=${ROOT_TS}). Check ${JOB_NAME}-error.log." 2>> "${ERROR_LOG}" || true
+                --message "site-b blog-refresh: Slack thread change log FAILED to post for ${POST_URL} (root=${ROOT_TS}). Check ${JOB_NAME}-error.log." 2>> "${ERROR_LOG}" || true
         fi
         echo "[${END_TIMESTAMP}] Slack posted: root=${ROOT_TS}" >> "${LOG_FILE}"
     else
@@ -704,7 +707,7 @@ else
 
     if echo "${LAST_FAIL_REASON}" | grep -qE "^slack_drafts_|^backup_path_"; then
         # Output-contract failure after all retries: skip (permanent).
-        # Safety rule: the post is NOT unpublished here. It stays live with
+        # Critical safeguard: the post is NOT unpublished here. It stays live with
         # its pre-run content (the EXIT failsafe guarantees that). A skipped
         # queue row must never cost us a live URL.
         python3 "${PICKER}" skip "${POST_ID}" "${LAST_FAIL_REASON}" 2>> "${ERROR_LOG}"
@@ -723,10 +726,10 @@ else
         notify_slack_error ":rotating_light: site-b blog-refresh cron failure (${MAX_ATTEMPTS} attempts exhausted) on ${POST_URL}. Reason: ${LAST_FAIL_REASON}. Last 5 lines: ${ERROR_TAIL}. Check x_System/Assistant/logs/${JOB_NAME}.log."
 
     elif echo "${LAST_FAIL_REASON}" | grep -qiE "${PERMANENT_FAIL_RE}"; then
-        # Permanent failure (guest post / third-party authored content). Route to
+        # Permanent failure (guest post / misattribution one-way door). Route to
         # `picker skip` so cmd_next excludes the row forever, NOT `picker fail`
         # (which the site-b picker treats as eligible again). Do NOT revert the live
-        # post to draft: guest posts were never published by us, so the real
+        # post to draft: guest posts may belong to other authors, so the
         # third-party content must stay untouched.
         python3 "${PICKER}" skip "${POST_ID}" "${LAST_FAIL_REASON}" 2>> "${ERROR_LOG}"
         echo "[${END_TIMESTAMP}] Permanent/guest-post failure. Marked skipped (no auto-retry); live post untouched: ${LAST_FAIL_REASON} on ${POST_URL}" >> "${LOG_FILE}"

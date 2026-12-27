@@ -104,7 +104,7 @@ Encoded here so this skill is self-contained. These override any generic caption
 - **No robotic transitions.** No "In this clip", "Here's the thing", "Let's dive in", "Without further ado". Start on the idea.
 - **Vary the opener.** Do not reuse the same hook pattern across clips in a batch. Check the last few captions for the account before writing (scan `Efforts/Work/Create/` for recent posts if writing as the owner).
 - **No sensitive business data.** Never put ARR, MRR, revenue, churn, customer counts, deal sizes, internal metrics, or team size in a caption. Use relative framing only, and only figures the owner has approved.
-- **YourProduct is live in clips.** Clip captions may name and describe YourProduct. Every YourProduct copy rule and claim check still applies.
+- **YourProduct is live in clips.** Clip captions may name and describe YourProduct. Every YourProduct copy rule still applies; small inexact wording is not a finding (rule `marketing-copy-performance-first`).
 - **Match the speaker's voice.** If it is the owner's clip, short, declarative, peer-to-peer, no hype. If it is a company clip, follow the YourCompany social voice (check product-brain if positioning is unclear).
 - **Hashtags are per-platform** (table above), not copied across. X gets none.
 

@@ -82,18 +82,18 @@ Do not present a converted file to the owner until step 5 has actually been run.
 you cannot finish the native rebuild, deliver what IS native, say exactly which
 beats are not, and never describe a padded or blurred output as the deliverable.
 
-Worked reference (this pattern):
+Worked reference for this pattern:
 - 16:9 source: `side-project-videos/src/sandbox/YourCoUseCasesDark/index.tsx`
 - native 9:16: `side-project-videos/src/sandbox/YourCoUseCasesDarkVertical/index.tsx`
 - comps: `YourCoOnboardingDarkVertical`, `YourCoComplianceDarkVertical` (1080x1920)
 
-Rule origin: Earlier 9:16 social cuts had
-been produced with an ffmpeg blurred-backfill reframe and delivered as the
-vertical versions and were rejected in review: a vertical cut cannot just fit
-the landscape frame into a box; every element must be redesigned and every frame
-must be checked so the output is a truly native video. The native rule was
-already written below after a prior padded-cut rejection and was skipped,
-which is why it is now the first section in this file and a hard gate.
+
+
+vertical versions. They were rejected because squishing a landscape cut
+into a vertical box is not a native cut; every element must be redesigned
+and every frame checked for a true native video.
+
+Native layout is a hard gate.
 
 ## Photos and clips fill the vertical frame
 
@@ -112,8 +112,8 @@ Turning 16:9 into 9:16 / 4:5 without ugly letterboxing OR cutting the product UI
    correctness, durations, and audio (so music + SFX cues still line up). The
    result must look DESIGNED for vertical: NO bands, NO blue/empty space top or
    bottom, NO centered 16:9 tile, no squish. This is what the owner requires for
-   brand videos (padded versions of earlier product demos were rejected in
-   review). Reuse the ratio-agnostic shared elements (bookends, the MCP flip,
+   brand videos.
+   Reuse the ratio-agnostic shared elements (bookends, the MCP flip,
    confetti, the SFX layer, the music, the theme tokens, the workflow data model)
    and add vertical scene layouts; do NOT break the existing 16:9 composition.
    Register the new comp in `src/Root.tsx` at width 1080 height 1920.
@@ -141,7 +141,7 @@ result claiming it is the native deliverable.
 
 Brand band color (padded/blurred fallback only): YourCompany videos use YourCompany
 blue `#2F6FED`. For a YourProduct video pass `--band-color`. YourCompany hex is in
-`side-project-videos/src/themes/yourco.ts`.
+`side-project-videos/src/themes/company.ts`.
 
 ## Safe zones
 
@@ -151,8 +151,8 @@ the upper-middle band. For reference: TikTok keeps content out of the bottom
 vertical, confirm no important UI sits where the platform overlays its own
 controls.
 
-NATIVE 9:16 SAFE-AREA INSETS (mandatory for native vertical
-social cuts). A native per-scene vertical redesign fills the frame
+NATIVE 9:16 SAFE-AREA INSETS.
+A native per-scene vertical redesign fills the frame
 edge to edge, so it does NOT get the padded-canvas safe band for free. Every
 KEY element must be inset from the platform chrome bands: top 12% (platform top
 bar + caption/handle), bottom 20% (caption + CTA + the comment/share action
@@ -173,9 +173,9 @@ result beats. A node whose position changes across a beat cut still follows the
 end-waypoint across the cut (here the publish->result Codex node), never two
 marks fading over each other.
 
-CHAT/AGENT SCENES MUST BE A REAL FULL-SCREEN PHONE CHAT (P0; vertical chat
-scenes must fill the screen and read
-like a real mobile chat experience). A vertical 9:16 chat or agent
+CHAT/AGENT SCENES MUST BE A REAL FULL-SCREEN PHONE CHAT (P0).
+Verify that the chat fills the screen and does not
+read as a real phone chat experience). A vertical 9:16 chat or agent
 conversation scene must be a true EDGE-TO-EDGE phone chat: a full-bleed chat
 surface that IS the background (never a card floating in white space), an app
 header pinned at the top right under the device status bar, a full-height
@@ -197,8 +197,8 @@ still keeping headline text and the composer off the extreme edges. (The full
 12%/20% band insets still apply to floating overlays like the host/agent node
 and to any platform-caption punchline, not to the in-app surface itself.)
 
-NOTHING MAY BE CUT OFF, ANYWHERE (P0 hard QA rule; established after an earlier
-review where an editor
+NOTHING MAY BE CUT OFF, ANYWHERE (P0 hard QA rule).
+Check that the editor
 AI-step row was clipped at the bottom). No text or UI element may be clipped by
 a frame edge, a card/panel boundary, or a safe-area band, in ANY beat. A scene
 that has more content than fits must be RE-LAID-OUT to fit (smaller rows, tighter
@@ -231,8 +231,8 @@ implementation (`YourCoAuditReadyMCP60.tsx` in side-project-videos): the
 "PERSISTENT-HOST OVERLAY" P0 rule in
 `x_System/Skills/marketing/create/video/production/remotion/product-video/SKILL.md`.
 
-SMOOTH MOTION, never jolting or flickering (P0,
-non-negotiable). Every transition and every on-screen change must read SMOOTH,
+SMOOTH MOTION, never jolting or flickering (P0).
+Every transition and every on-screen change must read SMOOTH,
 never jolting, jumpy, or flickering. Transitions between scenes/beats are smooth
 (eased fades/cross-dissolves, no hard jump cuts that snap the layout). NEVER
 abruptly change an element's SIZE or LAYOUT between or within beats (e.g. a
@@ -337,8 +337,8 @@ orchestration note: the "UI/UX Expert Council" section in
 - Manual trigger only. Not wired into the daily auto-pipeline.
 - For hero / product / brand videos the non-16:9 version is a NATIVE per-scene
   redesign (full-bleed, no bands), NOT a padded/letterboxed reframe. Padded /
-  blurred fill is a last-resort fallback only. Padded vertical cuts were rejected
-  in earlier reviews; native redesign is the default now.
+  blurred fill is a last-resort fallback only.
+  Native redesign is the default.
 - Never hard center-crop a product-UI video.
 - Use the correct brand color for the band ONLY in the fallback path (YourCompany blue
   for YourCompany videos).
@@ -373,6 +373,6 @@ python3 scripts/reframe.py \
 ```
 
 
-## Optional Video Lab catalog
+## Video Lab catalog (P0, if enabled)
 
-Cataloging and posting are off until the owner enables them. On delivery, use the approved storage and catalog to save the master (never in git or on page hosting), add a video row and record the skill, model, tools, changes and session link. Post the video and links only to an owner-approved destination with the owner's approval. Steps: `__HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/video-lab-catalog.md`.
+If the owner enables the Video Lab catalog, record each new video on delivery using the configured destinations. Upload or post only with the owner's approval. For example, use a master in Google Drive (never git or owner-pages hosting), a row in the Videos tab, an entry on the configured Video Lab page with skill, model, tools, what changed and the session link, then a post in the approved delivery thread with the video and the Drive and Video Lab links. Steps: `__HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/video-lab-catalog.md`.

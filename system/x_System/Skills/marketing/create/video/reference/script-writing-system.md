@@ -12,8 +12,8 @@ are adapted because a script is heard rather than read, (c) which do not transfe
 ## Why this exists
 
 Written posts and spoken scripts can fail for the same reason: a template does the writing
-instead of an idea. A production checklist alone is insufficient as a writing
-system, especially when it prescribes "PAS structure (Hook / Problem / Solution /
+instead of an idea. A video script needs a writing
+system beyond a stage contract prescribing "PAS structure (Hook / Problem / Solution /
 Proof / CTA)". That template IS the old style. It is now banned as a default (see below).
 
 ## 1. Inherited unchanged from the parent
@@ -37,8 +37,8 @@ Apply exactly as written in `post-writing-system.md`:
 
 | Parent rule | Adaptation for script, and why |
 |---|---|
-| Discipline 2, idea-quality playbook: map to one of the owner's pillars | Pillars do not apply to a product video. Replace the pillar step with a **feature argument**: name the one feature, the one concrete way to use it, and what changes for the user. Keep the rest of the playbook verbatim, especially the **sharp sentence gate**: if you cannot say the point in one sharp sentence, stop and sharpen the idea before writing a polished weak draft. |
-| Discipline 4, "write in the owner's voice" | A product video is not in the owner's first-person voice. Substitute the **approved reference recipe** for the brand (use the current approved brand reference). The brutal test becomes: could any AI SaaS company have shipped this exact narration with their logo swapped in? If yes, rewrite. |
+| Discipline 2, idea-quality playbook: map to one of the owner's personal-brand pillars, if configured | Pillars do not apply to a product video. Replace the pillar step with a **feature argument**: name the one feature, the one concrete way to use it, and what changes for the user. Keep the rest of the playbook verbatim, especially the **sharp sentence gate**: if you cannot say the point in one sharp sentence, stop and sharpen the idea before writing a polished weak draft. |
+| Discipline 4, "write in the owner's voice" | A product video is not in the owner's first-person voice. Substitute the **approved reference recipe** for the brand. The brutal test becomes: could any AI SaaS company have shipped this exact narration with their logo swapped in? If yes, rewrite. |
 | Hook construction | A read hook can be a long clause the eye scans back over. A heard hook gets one pass and no scrollback. So: **a concrete noun inside the first six words**, and the opening line stands alone as a complete thought. Openings that state a category truth ("Every process has a moment where...") are the read-hook shape and land as filler when heard. |
 | Formatting rules (line breaks, no title line, char caps, hashtags) | Do not transfer. Scripts have no formatting. The equivalent constraint is **time**: every segment has a frame budget, so word count is the cap. Roughly 2.1 to 2.4 words per second at 130 to 145 WPM. |
 | "One real detail only the author could know" | Becomes one real detail only someone who has actually used the product would say: the real task name, the real place the decision lands, the real next thing that happens. |
@@ -85,13 +85,13 @@ mechanics. None of these have a spoken analogue. Do not force them in.
 
 ## Approval is never the headline
 
-A secondary feature can distract from the main benefit. Give it prominence only when it is central to the viewer's task.
+A secondary feature should appear only when it helps explain the work being done. Avoid making it the central promise of every campaign.
 
-Across ads, scripts, headlines and end cards, lead with the primary work the product does. For example, avoid repeating an approval step in every scene or implying that an optional control is mandatory. One passing mention is the most, and only when it helps the story. Verify which actions require approval against current product documentation. Keep the positioning rule and its automated copy check in sync.
+Across campaign formats, lead with the main task the product performs. Never make approval the hook, headline, subhead, end card or a pillar. Never show an Approve tap in every scene, and never write slogans such as "nothing sends until you approve" or "YourProduct drafts. You approve." One passing mention is the most, and only when it helps the story. Verify how approvals work in the current product before describing them. Canonical: rule `dash-approval-not-headline` in rules.yaml; mechanical check `check_product_approval_headline` in `comms/outbound-consistency/scripts/email_qa_gate.py`.
 
 ## 5. Check narration before every re-render
 
-A technical fix can leave outdated narration untouched,
+A technical fix can leave outdated narration in place,
 especially when no stage in the production pipeline
 asks whether the script is current or good. So:
 
@@ -105,63 +105,63 @@ unfixed script.
 Every video script is written with three layers together. None is used alone.
 
 1. **This file** (voice, hook, pacing and QA rules). It wins every conflict.
-2. **Shot schema, adapted from Shotkit (Apache-2.0, retain the upstream attribution and notices).** The storyboard is the HyperFrames
+2. **Shot schema, adapted from the shotkit project (Apache-2.0, retain upstream attribution in the release notices).** The storyboard is the HyperFrames
    `STORYBOARD.md` format (`~/.claude/skills/hyperframes/references/storyboard-format.md`), and every frame
    carries these extra keys: `framing`, `motion`, `on_screen_text` with exact enter and exit times and
    position, `visual_source` (HyperFrames motion graphic, or real product UI and where it was captured),
    `continuity_lock` (the character, set, UI element, color and lighting that must look identical across
    frames), and `sound`. Keep one persistent on-screen spine object that carries the idea across shots
    (for example the same task card swapping its contents) rather than cutting to a new screen per beat.
-3. **Shot craft, adapted from visual-skills (CC BY 4.0, preserve the required creator attribution in the license notices).** Each frame names its
+3. **Shot craft, adapted from the visual-skills project (CC-BY-4.0, retain required creator attribution in the release notices).** Each frame names its
    job in the story and carries `three_details`: the pressure in the scene, one physical or UI
    micro-action, and a recurring motif. Show the mechanism on screen instead of naming a feeling.
 
-For a **Meta ad**, also apply the variant logic from a public UGC production method: storyboard approved
-before any render, and 15 words per 4 seconds only as a ceiling (our spoken pace of 2.1 to
+For a **Meta ad**, also apply the variant logic from a public user-generated content method: storyboard approved
+before any render, and the 15-words-per-4-seconds figure only as a ceiling (our spoken pace of 2.1 to
 2.4 words per second in section 2 wins), and hook variants that change the image,
 person, setting or use case, never just the copy. Do NOT take its "product appears late" rule. The
-brand is on screen inside the first 3 seconds (Meta Video Ad Format Strategy). The
+brand is on screen inside the first 3 seconds. The
 Andromeda "similar first 3 seconds counts as the same ad" rule is practitioner advice, not a Meta
 statement. Use it as a variant discipline, not as a cited fact.
 
 Every master ships in its native aspect plus a native recomposition (16:9 and 9:16 full bleed, 4:5
 for Meta Feed). Recompose the layout; never letterbox, blur-fill or crop to fit.
 
-**How to evaluate the default:** compare alternative methods blindly on the same briefs,
-using a consistent rubric for explainers and ads.
-Check whether any method falls
-back into the banned template shape or reveals the brand too late.
-Keep the evaluation record alongside worked examples.
-The storyboard fields above describe the method in our
+**Why combine these methods:** use blind comparisons across several briefs and
+judges to evaluate whether the combined approach improves both explainers and ads.
+Check whether individual methods fall
+back into the banned template shape or reveal the brand too late. Keep a record of
+the evaluation criteria, scores and worked examples in
+a `final/` folder. The fields above are described in our
 words.
 
-**Optional: offload rendering to a separate machine.** If you use a dedicated render machine, once the script and storyboard are final, follow
-`../_contracts/remote-render-handoff.md`; otherwise render locally.
+**Rendering.** Once the script and storyboard are final, render locally. If a second computer is configured for rendering, follow
+`../_contracts/remote-render-handoff.md` for the handoff.
 
 ## 7. Sounds like a person, not an ad
 
-Use a natural spoken sign-off.
-Give the narration a little more
-variation by letting some sentences run longer when that sounds natural.
+Write a natural spoken sign-off. Use a conversational invitation and
+allow the narration to have a little more
+variation in rhythm. Let a sentence run longer when it sounds more natural.
 
 **The sign-off.** The last voiced line is a spoken, conversational sentence in a real person's
-register, for example: "You can try it today and see how it fits your work." Never a
-clipped tagline such as "Try it free for fourteen days. No credit card." or "14 days free, no credit
-card". On-screen text at the end can stay short (a URL, a "Free 14-day trial" chip); the voice and the
+register, for example, "You can try it for yourself today." Never a
+clipped tagline such as "Try it today. Get started." or "Quick setup. Easy
+start". On-screen text at the end can stay short (a URL or a trial button). The voice and the
 screen still say different halves of the beat (rule 5).
 
-**YourCompany feature videos.** Use the approved closing sentence for the current offer. Clearly identify company-produced videos and disclose sponsorship or other commercial relationships in comparisons and listicles.
+**YourCompany feature videos.** Use the approved closing sentence for the current feature campaign, word for word. Disclose company authorship and sponsorship clearly in listicles and other promotional videos.
 
-**YourCompany feature videos: what, why, how, where.** Open with the feature and explain why it matters. Skip the problem-first opener and any preliminary hook.
+**YourCompany feature videos: what, why, how, where.** Open with the feature and explain why it matters. This framework takes precedence over problem-first openings and teaser hooks.
 
 At stake: a viewer decides in the first seconds whether this video is for them, and a problem story or a teaser hides what shipped, so they leave without knowing the feature exists. Put the main point first, as newspapers (the inverted pyramid), the US Army (bottom line up front), Apple keynotes and Linear's changelog do. Wistia's viewer data says early drop-off means "you're not delivering on the promise fast enough." Research and examples: https://pages.example/your-page/
 
 Four beats, in this order, for a 40 to 60 second video (for a 30 second cut, merge beats 2 and 3):
 
 1. **What it is (0 to 5 seconds).** The title slide names the feature in plain words, written like the email subject in the Plain writing rule ("Mark a workflow, form, page or file as Official"), up to about 9 words. The first spoken line says the same thing as one sentence, usually "You can now ..." or "YourCompany now lets you ...", and names YourCompany. If the feature name holds a term a viewer might not know (Markdown, API, MCP), explain it in one plain line right after.
-2. **Why it matters.** One concrete result for the person using it, stated as a fact: what was hard or impossible before, and what they can do now. No story, no made-up customer, no fictional scenario.
-3. **How it works.** Two or three steps on the real product screen, each with a short label. Only the main path.
-4. **Where to get it.** Who has it and where to find it (plan, admins only, API), then the approved closing line, word for word.
+2. **Why it matters.** One concrete result for the person using it, stated as a fact: what they can do now and why that is valuable. Never what the product could not do before, or that it was weak or unsafe. No story, no made-up customer, no fictional scenario.
+3. **How it works.** Two or three steps on the real product screen at real size (`UI-SYSTEM.md` v4): pure screen and UI on calm grey `#eef0f2` with ZERO floating step title, "Before:" / "Now" strip, or caption above the app window. Let the real buttons, cursor clicks, camera zooms, and voiceover carry each step. Only the main path.
+4. **Where to get it.** Where to find it in the product, then, only if a viewer needs it, who can do it (admins). No plan, price, date or changing limit; the written update carries those. Then use the approved campaign closing line word for word.
 
 The title slide on frame zero carries the feature name. No logo sting, no "Introducing", no tease, no question. With the sound off, a viewer knows what shipped within 3 seconds. Never open on a problem, a scenario, an event, a question or a hook line. No big question, no head fake, no billboard softening in a feature video: sections 10 and 11 and the ad-copy check's billboard test are for explainers and ads.
 
@@ -169,17 +169,23 @@ Good, then bad:
 - Title "Edit YourCompany Pages with Markdown through the API". Line: "You can now edit a YourCompany page by sending it Markdown through the API." Not: title "Procedures go out of date", line "Your return window doubled, but the procedure still says fifteen days."
 - Title "Mark a workflow, form, page or file as Official". Line: "YourCompany now lets you mark any workflow, form, page or file as Official." Not: "Which policy counts?" / "Policies drift over time, until nobody's sure which one to follow."
 
-When the owner gives wording in a jam, it is direction, not copy: write fresh lines from the idea. This applies to YourCompany's own feature videos only. Company-produced listicles must disclose their authorship and any sponsorship. Never present them as independent reviews.
+Treat brainstorming feedback as direction and write fresh lines from the idea. This applies to YourCompany's own feature videos only. Company-produced listicles must identify the publisher and disclose any commercial interest.
 
-**The two approved examples.** Use approved feature videos as production references. Their screens, headlines, length, close and title shape are written down in `../_contracts/yourco-feature-video-build-brief.md`, "The standard". Read it before writing.
+**Both rules, with examples and the check that enforces them (`feature_value_qa.py`):** `../_contracts/yourco-feature-video-build-brief.md`, "The standard".
+
+**Surface first.** Identify the relevant product surface before scripting or designing the video. Before any line, decide which app the user is in at each step (a Slack app feature happens in Slack) and write `SURFACES.json`: `../_contracts/yourco-feature-video-build-brief.md`, step 2a-0. `feature_surface_qa.py` enforces it.
+
+**Old is never sold as new.** Distinguish newly released capabilities from existing ones. Fill in `BEFORE-AFTER.json` before writing the title or script: `../_contracts/yourco-feature-video-build-brief.md`, step 2a. `feature_opener_qa.py` enforces it.
+
+**The default visual and build standard.** `videos/yourco-feat-slack-app-in-slack` (`r23`/`r25`, pure-UI, title-free, real-size app windows on `UI-SYSTEM.md` v4, `ui-examples/pure-ui-base.html`, `assemble-pure-ui.py`) is the single default skill for YourCompany feature videos. The four-beat script shape, length, close, and title rules are written down in `../_contracts/yourco-feature-video-build-brief.md`, "The standard". Read it before writing.
 
 **Enforced in code:** `../_contracts/scripts/feature_opener_qa.py` reads the title slide and the first spoken line and fails the script when either does not name the feature plainly (a word check against the feature name in `meta.json`, then a cold reader who sees only those two lines and must name the feature). It also fails a script that misses a beat, runs too long or short, or does not end on the closing line, and a title that is not `<search term>: <feature name>`. Run it at the script stage, before any voice or render, and it runs again in `final_delivery_gate.py`.
 
 **The offer stays true.** A trial sign-off must match the live company.example pricing page on the day of
-writing. Confirm the plan, trial duration and payment requirements.
-A free trial does not imply a permanently free plan.
-Check every relevant signup path. If any requires a payment card, the
-video must avoid blanket claims that no card is required. Close on a verified benefit.
+writing. Verify the trial duration, eligibility and payment requirements.
+A temporary trial does not justify a claim of permanent free access.
+Check every signup path covered by the campaign. If any requires payment details, the
+video must avoid unconditional claims that no credit card is needed. Use a verified offer instead.
 Re-read the pricing page before reusing a trial line; if it changed, the line changes.
 
 **Human flaws, in rhythm only.**
@@ -205,11 +211,11 @@ same change.
 
 ## 8. Voiceover standard: written for the ear, voiced in one take
 
-Applies to EVERY video with narration: YourCompany, YourProduct, any other brand, personal, every recipe and
-engine. Evaluate alternate openings by listening to the rewritten
-script voiced in one take.
-Listen for unnatural pauses and
-robotic delivery. Diagnosis, sources and the before and after clips: `voiceover-naturalness-research.md`.
+Applies to EVERY video with narration: YourCompany, YourProduct, personal videos, every recipe and
+engine. Compare alternate reads of the same opening, including a rewritten
+script voiced in one take. Listen for
+unnatural pauses and overly regular phrasing that make the voiceover sound
+robotic. Document the diagnosis, sources and before-and-after clips in a voiceover reference guide.
 
 **Why the old reads sounded robotic.** One ElevenLabs call per line (11 takes for 48 seconds), each
 starting fresh and dropping to a full stop, joined by the same 0.2s gap, with tails trimmed and lines
@@ -236,7 +242,7 @@ waiting for storyboard slots. The fix is in both the writing and the generation.
 - Other engines (Remotion, Kokoro, other TTS) follow the same shape: one continuous take, word timings
   from the engine or WhisperX forced alignment, animation keyed to words.
 
-**Narrator.** Configure your brand's default narrator voice in `voices.json` (or pass an ElevenLabs voice ID).
+**Narrator.** Use the voice approved for YourCompany.
 
 **Reference example (the approved clip 3, Conditional Logic opening).**
 Before, one take per line:
@@ -249,19 +255,19 @@ After, written for the ear and voiced in one take:
 > each one up a bit differently... so somebody always ends up scrolling past steps that aren't theirs.
 > Now, HR picks the role in the run, and the IT task shows only the designer setup.
 
-
+Example explainer: `videos/yourco-cl-studio/src/vo.json`.
 
 **Not adopted (kept for reference, not rules):** separate takes with request stitching, eleven_v3
 audio tags, speech-to-speech from a human read. Use only if the owner asks.
 
-**Legacy projects.** Older projects pinned to `"mode": "per-line"` keep that setting so their
+**Legacy projects.** Keep legacy projects pinned to `"mode": "per-line"` so their
 cached takes still resolve. Any re-voice of them moves to one-take and this style.
 
 ## 9. Pronunciation lexicon
 
 "SOC 2" is spoken "sock two" ("sock two type two" for "SOC 2 Type II"). On-screen text and captions
 still read "SOC 2"; only the spoken audio changes. Same treatment for "SOC 1" ("sock one") and the
-existing "company.example" ("company dot example", section on-screen URL rule elsewhere in preferences.md).
+existing "company.example" ("your company dot com", section on-screen URL rule elsewhere in preferences.md).
 
 Enforced in code: `reference/pronunciations.json` is the shared find/say lexicon, applied by
 `videos/yourco-bakeoff-shared/tts.py` to the spoken text sent to ElevenLabs (both one-take and legacy
@@ -276,8 +282,8 @@ same lexicon and apply it before its provider call, not re-derive its own list.
 
 Not for YourCompany feature videos: they follow "what, why, how, where" in section 7. This section stays for explainers and ads.
 
-Reference: a public storytelling method based on an attention
-loop. The hook rules in section 2 decide how the first line sounds. This check decides whether the
+Source: a public storytelling framework called the "Dopamine Addiction
+Loop". The hook rules in section 2 decide how the first line sounds. This check decides whether the
 story keeps pulling after it. It is not a template and it does not override section 4.1: the beats
 can land in any order the idea needs. Every script's working document names all four before render:
 
@@ -300,30 +306,29 @@ its big question is not ready to storyboard. A script with no head fake or a sce
 gets one added, or the working document records why that scene does not need one (a 6-second ad
 with a single beat, for example).
 
-### 10.1 Short ads: keep the people the hook stopped (experimental)
+### 10.1 Meta ad scripts: plain talk
 
-At stake: the hook pays for the viewer, and a middle that only lists what the product does loses them
-before the offer. Check for repetitive scripts that move through
-a problem, a feature list and a brand introduction without raising another question.
-Treat the following structure as an experiment, never a proven rule. For a 20 to 25 second ad:
+Overly compressed scripts can leave viewers unable to explain what the product is. Test comprehension before production.
 
-1. **0 to 3s:** the visual hook and the role, unchanged.
-2. **About 3 to 6s:** the viewer's own doubt in a few plain words, with YourProduct named in the same line.
-   It must be a doubt real buyers have. Never invent a test, comparison or customer.
-3. **Middle:** the work starts, then something goes wrong that the viewer wants to see solved
-   ("Then nine said no."). Cut to a new angle on that line. This is the section 10 rehook, spoken.
-4. **Payoff, then the closer.** The answer to that problem is the last thing before the offer.
+**What went wrong.** The voice was capped at 30 to 35 words and any line the picture showed was cut, so only fragments were left. The old version of this section then put a doubt about YourProduct ("one more app to babysit") before anyone had said what they are. Give the product explanation a full sentence.
 
-Vary the doubt and the mid-ad problem from ad to ad, or this becomes the next loop. Judge it on hold rate
-first, then cost per proven signup. Record the evidence and results alongside the experiment.
+**Write it the way you would tell a friend, in whole sentences:** who I am and what went wrong, why that mattered, "so I asked YourProduct", what YourProduct is and how you use them in ONE sentence, what they did, how it ended, what to do next. About 110 to 145 words, 34 to 42 seconds. The length follows the story, never a word limit. The words must make sense with no picture.
+
+**One test, before any picture is made.** Stop the script one sentence after YourProduct is first named and give only those words, once, to three fresh readers on different models. Each must say what went wrong, what YourProduct is and how you would use them. Any vague or wrong answer means a rewrite. Testing only the whole script can hide an opening that leaves viewers confused until the last line. Record whether each reader understands the product at the stopping point.
+
+**Illustrative ad scripts.** Clearly label fictional first-person scenarios as dramatizations. Never present them as customer testimonials.
+
+> I'm a property manager, and last month I thought we'd lost the keys to one of our buildings. I searched the whole office for them, and I was about to pay a locksmith to change every lock. Then I asked YourProduct to look into it. YourProduct is an AI teammate for property managers, so you text or email them a job, and they do the work for you. They checked our key log, and they saw that our window cleaner had signed the keys out and never brought them back. So they emailed the cleaner, and we had the keys back by lunch. If you want to try YourProduct, you can sign up today.
+
+The others: the party room booked twice, the empty storage lockers, the router still being billed, the front desk with nobody on it. Take the shape, not the sentences: every new ad still needs its own story. Measure signups before drawing conclusions about which story works best.
 
 ## 11. Visual-first explainer scripts
 
 Explainers only. YourCompany feature videos never "open on an event": their first 5 seconds name the feature (section 7).
 
-For an abstract topic, consider opening with a visible consequence,
-such as a collapsing structure. Even an accurate script can feel like it
-was written as a lecture with pictures added later. Explainers (daily business explainers, faceless
+For a compliance explainer, a dramatic collapse can make an abstract risk visible.
+Even an accurate script can feel static if it
+is written as a lecture with pictures added later. Explainers (daily business explainers, faceless
 explainers, chalkboard or whiteboard series) now write the PICTURE first and the words second.
 
 1. **Two columns, picture column first.** Every beat is written as `SEE:` (what physically happens on
@@ -331,16 +336,16 @@ explainers, chalkboard or whiteboard series) now write the PICTURE first and the
    headline or a bullet list, the beat is not written yet. Words on the board are labels, never the scene.
 2. **Open on an event, not a definition.** The first 5 seconds show something happening: a collapse, a
    signature, a door shutting, a number falling. Open on the payoff or the crisis, never on "X is a law
-   that..." ([OutlierKit, scriptwriting methods compared](https://outlierkit.com/resources/youtube-scriptwriting-methods-compared/)).
+   that..." (see comparative guides to video scriptwriting methods).
 3. **Every abstract noun gets a physical stand-in.** "Accountability" is a pen and a signature line.
    "Internal control" is two hands that cannot both touch the same payment. "Material weakness" is a crack
    in a beam. Pick the stand-in before writing the line, and keep it as the recurring motif (section 6 spine object).
 4. **Show it, then name it.** The picture lands first, the VO names it a beat later. The viewer's
    "what is that?" is a micro open loop the name closes.
 5. **One loop per section, closed before the next opens** (section 10 rehook). Keep at most 1 or 2 big
-   loops open at once, or the viewer stops trusting the payoff (a retention scripting principle).
+   loops open at once, or the viewer stops trusting the payoff (see guidance on scripting for audience retention).
 6. **Pattern interrupt at each section change**: a scale change (wide to close-up), a colour hit, a sound,
-   or a camera move. Not a new title card over an empty board (check this during visual review).
+   or a camera move. Not a new title card over an empty board.
 7. **Characters with faces beat diagrams.** Use the same named characters through the video (the CEO and
    CFO of the 302 board) so stakes attach to people. RSA Animate is the reference
    ([RSA Animate: Drive](https://www.youtube.com/watch?v=u6XAPnuFjJc)).
@@ -367,7 +372,7 @@ A script that fails any line is not ready for VO.
 - [ ] Concept, scenes and stand-ins differ from every shipped episode.
 - [ ] No AI-phrase blacklist clean.
 
-
+Worked example: `videos/biz-explainer-sox-b-chalkboard/src/script-302-collapse.md`.
 
 ## Where this is wired
 
@@ -381,14 +386,14 @@ If you add a new video surface, wire it here too.
 
 ## Plain writing rule for subjects, preheaders and scripts
 
-Use simple, concrete language for feature announcements and apply the same standard to video scripts.
+Use the same plain-language standard for feature subjects and video scripts. Replace vague verbs and decorative metaphors with specific actions.
 
 Every email subject, preheader, on-screen headline and narration line names the feature in plain words and says what it does. No clever verb phrase, no metaphor, no slogan, no teaser. Short sentences, one fact each. Subject shape: plain verb phrase naming what you can do.
 
 Bad, then good:
 - "Know which policy counts" -> "Mark a workflow, form, page or file as Official"
 - "See every workflow change before you publish" -> "Compare a workflow draft with the published version"
-- "Updates to the YourCompany Slack App" -> "Complete tasks and add comments from the Slack app"
+- "Updates to the YourCompany Slack App" -> "Read and write task comments in the YourCompany Slack app"
 - "Find the runs that match" -> "Filter report runs by form field values"
 - "Keep your API keys out of sight" -> "Store API keys as workflow secrets"
 - "Build it once, add it anywhere" -> "Add one workflow's tasks to another workflow"
@@ -398,18 +403,24 @@ Bad, then good:
 - No repeated prefix such as "New:" across a batch. Vary the openings. Example: "Store API keys as workflow secrets", "Filter report runs by form field values", "Mark a workflow, form, page or file as Official".
 
 ### Video titles: keyword research first, evergreen, varied
-Write evergreen titles with varied openings. Use search data to decide whether a brand name helps new viewers find the video.
-Apply the following formula consistently. Weekly sweep builds run it as step 2b of `yourco-feature-video-build-brief.md`.
+Write evergreen titles that reflect search intent and vary their opening words. Use search data to decide whether including the brand helps new customers find the video.
+Apply this formula consistently. Weekly sweep builds run it as step 2b of `yourco-feature-video-build-brief.md`.
 Video titles (YouTube, Video Lab, Videos tab, Drive file names) are not email subjects. Rules:
 - **Keyword research decides the title, never a template.** For each video, pull real search data through the official Ahrefs client (`x_System/Skills/utilities/api/ahrefs-api/scripts/ahrefs_client.py`, `keywords-explorer/overview` and `matching-terms`, country us) for the problem-language a new buyer types ("document control", "task management in slack", "how to store api keys securely"). Pick the query with real volume, low difficulty and a true fit to the feature. No SerpApi, no scraping.
-- **Lead with that query.** It goes at or near the start of the title, in the buyer's words, not our feature name.
-- **No "YourCompany" in the title** unless the target query itself is branded. The brand only matches people who already know us. New customers search the problem. On YouTube the channel name already carries the brand.
-- **Every title in a batch starts with a different word and uses a different shape** (question, "how to", colon, plain noun phrase, imperative). Never a repeated prefix such as "How to ... in YourCompany" on every title.
+- **Lead with that query, and name the feature too.** Every feature video title uses the shape `<search term>: <feature name>` so the buyer's search query leads and the plain feature name follows (example: `API key management: store API keys as workflow secrets`). Never leave the feature name out of the title.
+- **No "YourCompany" in the title** unless the target query itself is branded, or the feature name needs it to read plainly (an API or app feature). The brand only matches people who already know us. New customers search the problem. On YouTube the channel name already carries the brand.
+- **Different first words across a batch:** because each feature leads with its own search term, no two titles start with the same word. Never use a repeated prefix such as "How to ... in YourCompany" on every title.
 - **Evergreen and plain:** no "New", no dates, no "now", no metaphors. Never retitle a published YouTube video.
 - Report the target query and its monthly volume next to each title.
-Record each batch like this, with your own search data (term, monthly volume, difficulty):
-- `<feature>` -> "<title that leads with the search term>" (`<search term>`, `<volume>`, `<difficulty>`)
+Example (Ahrefs US, monthly volume, KD):
+- Page compare -> "Document version control: compare a draft with the live page" (document version control, 350, KD 11)
+- Workflow compare -> "Review SOP changes side by side before you publish" (sop version control, 60)
+- Official items -> "What is document control? Mark the one official version" (document control, 3,200, KD 6)
+- Slack app -> "Task management in Slack for checklists and approvals" (task management in slack, 400, KD 4)
+- Filter reports -> "Workflow reports filtered by form answers" (workflow reports, 60, KD 0)
+- Workflow secrets -> "How to store API keys securely in a workflow" (how to store api keys securely, 100, KD 0)
+- Add one workflow to another -> "Reuse workflow templates: add one workflow's steps to another" (workflow template, 800, KD 7)
 
 ## YourProduct ad videos use the TV commercial format
 
-YourProduct ad video scripts are not written with the explainer tools in this file. They are broadcast spots in two-column AV format: `../_contracts/tv-commercial-script-format.md`. Hooks still come from `Efforts/YourProduct/Marketing/YourProduct Ad Idea Bank.md`.
+YourProduct ad video scripts are not written with the explainer tools in this file. The words follow section 10.1 (plain talk). The shots are laid out in two-column AV format: `../_contracts/tv-commercial-script-format.md`. Hooks still come from `Efforts/YourProduct/Marketing/YourProduct Ad Idea Bank.md`.

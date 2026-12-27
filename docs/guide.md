@@ -2,11 +2,11 @@
 
 For the person who sets it up and looks after it. New here? Start with [the homepage](../README.md).
 
-**Run revenue, growth, coaching and ops work from Claude Code, Codex or Gemini CLI, and overnight with Claude Code. Claude Code and Codex get safety hooks; Gemini CLI does not.**
+**How to install the harness, pick the AI model that runs it, turn on schedules and use it on several computers.**
 
 ## Install
 
-You need Python 3.10+ and Claude Code, Codex or Gemini CLI. It runs on macOS and Linux, on one computer or many. Schedules use launchd on a Mac and cron on Linux. Keys are kept in the Mac Keychain, or on Linux in the desktop's key store (`secret-tool`) or in `pass`. With none of these, work that needs a key stops and says so. The package's own scripts never store your keys in a plain file, and agents are told not to.
+You need Python 3.10+ and one AI app: Codex, Claude Code, Gemini CLI or another one you can start with a command. It runs on macOS and Linux, on one computer or many. Schedules use launchd on a Mac and cron on Linux. Keys are kept in the Mac Keychain, or on Linux in the desktop's key store (`secret-tool`) or in `pass`. With none of these, work that needs a key stops and says so. The package's own scripts never store your keys in a plain file, and agents are told not to.
 
 ```bash
 git clone https://github.com/vp58/founder-harness.git
@@ -14,12 +14,12 @@ cd founder-harness
 python3 -m founder_harness init ~/my-company
 cd ~/my-company
 .harness/bin/harness setup
-claude
+.harness/bin/harness chat
 ```
 
 Keep the `founder-harness` folder you cloned: your jobs, sync and updates run from it. If you move it, run `python3 -m founder_harness update ~/my-company` once from its new place.
 
-`init` asks a few questions first: your name, company, work email, time zone, how you label times, how you close an email and your title line. They go in one settings file, `x_System/Assistant/owner.yaml`, and every rule and script uses them instead of the author's habits. Skip any you like and change them later with `.harness/bin/harness owner key=value`. To install without questions: `init ~/my-company --owner name=Maya --owner time_zone=Europe/Berlin`.
+`init` asks a few questions first: your name, company, work email, time zone, how you label times, how you close an email, your title line and which AI runs it. They go in one settings file, `x_System/Assistant/owner.yaml`, and every rule and script uses them instead of the author's habits. Skip any you like and change them later with `.harness/bin/harness owner key=value`. To install without questions: `init ~/my-company --owner name=Maya --owner time_zone=Europe/Berlin`.
 
 `setup` makes a private Python in `.venv` and adds the packages some skills need. It takes about a minute. Skip it and the skills still work as instructions, but some scripts and schedules will not run, and the rules and the skill index can still name packs you did not install.
 
@@ -31,7 +31,27 @@ Your settings live in one place, `owner.yaml`: use `.harness/bin/harness owner`.
 
 To check the install at any time, run `.harness/bin/harness doctor`. It tests the files, the safety hooks and the skill finder, and says what to fix.
 
-It works on a folder you already use too. It adds what is missing and never overwrites a file of yours. The one file of yours it writes in is `owner.yaml`, if you have one: your answers stay, and it adds the settings you lack and the packs you picked. If you already have your own `CLAUDE.md` or settings, it tells you what to merge.
+It works on a folder you already use too. It adds what is missing and never overwrites a file of yours. The one file of yours it writes in is `owner.yaml`, if you have one: your answers stay, and it adds the settings you lack and the packs you picked. If you already have your own agent files or settings, it tells you what to merge.
+
+## Pick the AI that runs it
+
+One AI runs your folder: its chats and every scheduled job. You pick it at setup and change it in one step.
+
+```bash
+.harness/bin/harness model                              # what is installed, signed in and picked
+.harness/bin/harness model codex                        # switch
+.harness/bin/harness model claude --model <its name>    # an exact model, by the name that app uses
+.harness/bin/harness model codex --login ~/.codex-work  # another subscription, by its login folder
+.harness/bin/harness model custom --command 'my-agent --prompt {prompt}'
+.harness/bin/harness chat                               # open the AI you picked in this folder
+```
+
+- **It checks first.** A choice that is not installed, not signed in or too old for the safety hooks changes nothing and says why. Gemini CLI has no command that tells whether it is signed in, so open it once yourself.
+- **Jobs follow.** A scheduled job uses the new choice from its next run. You do not turn it on again.
+- **Several subscriptions.** To add a second login, sign in with its own folder once: `CODEX_HOME=~/.codex-work codex login`, or `CLAUDE_CONFIG_DIR=~/.claude-work claude auth login`. Then pass that folder with `--login`. `--login default` goes back to the usual one. The login stays on that computer and is never shared.
+- **Several computers.** The choice of AI travels with your folder. Each computer picks its own login.
+- **Your own command.** `custom` starts any program that takes the job's text as `{prompt}`, a local model too. You can use `{model}` as well. Open its chat yourself: `harness chat` cannot. The safety hooks do not run in it, so a job needs `--allow-commands` before it uses one.
+- **What does not follow yet.** Some optional packs call one AI directly for a step of their own, such as the video checks.
 
 ## A core, plus packs
 
@@ -56,7 +76,7 @@ A pack brings its skills, scripts, rules, hooks and schedules. The rules your ag
 | `x_System/Skills/` | The workflows: how to triage an inbox, prep a call, write in your voice, run ads, plan a week, and the scripts they call. |
 | `x_System/Assistant/` | The machinery: model router, approval gates, chat bridges, coaching and memory files, and the schedules. |
 | `x_System/Scripts/`, `x_System/Templates/` | Shared tools and note templates. |
-| `.claude/` | Hooks that load the right rules for each task and block risky commands. |
+| `.claude/`, `.codex/` | Hooks that check commands before they run. |
 
 ## Start with these
 
@@ -70,7 +90,7 @@ Say any of them in plain words once your agent is open:
 
 ## Turn on the overnight work
 
-Every schedule ships switched off. Schedules run with Claude Code. Read one with `--show` before you turn it on: some fit only the business they were built for.
+Every schedule ships switched off. They run with the AI you picked. Read one with `--show` before you turn it on: some fit only the business they were built for.
 
 ```bash
 cd ~/my-company
@@ -80,7 +100,7 @@ cd ~/my-company
 .harness/bin/harness schedules --enable morning-pulse
 ```
 
-`--run-now` runs it once while you watch and turns nothing on. As shown, the job can read and edit files in your folder and runs no commands. A tool you told Claude Code to always allow in this folder stays allowed. `--allow-commands` also lets that one run, or that one schedule, run scripts without asking. Many jobs need it to read your inbox or calendar. Those bring in text from strangers, so add it only for a job you have read and watched run once. Jobs that are a script need both `--allow-commands` and `setup`. Times are in your own time zone (`owner.yaml`), even on a server set to another one.
+`--run-now` runs it once while you watch and turns nothing on. As shown, the job can read and edit files in your folder and runs no scripts. In Codex it reads files with shell commands inside a sandbox: no internet, and changes only in this folder. In Claude Code, a tool you told it to always allow in this folder stays allowed. `--allow-commands` also lets that one run, or that one schedule, run scripts without asking. Many jobs need it to read your inbox or calendar. Those bring in text from strangers, so add it only for a job you have read and watched run once. Jobs that are a script need both `--allow-commands` and `setup`. Times are in your own time zone (`owner.yaml`), even on a server set to another one.
 
 Every schedule, ad spending limit and auto-publish permission starts off. You turn on each one yourself.
 
@@ -133,12 +153,12 @@ New product, computer, app or migration? Tell your agent what changed and point 
 
 ## What to expect
 
-- **What the safety hooks stop, and what they do not.** In Claude Code, a hook reads every shell command and every connected tool (MCP) call before it runs.
+- **What the safety hooks stop, and what they do not.** In Codex and Claude Code, a hook reads every shell command and every connected tool (MCP) call before it runs.
   - **Shell commands:** each command in a chain is judged on its own. Stopped: mail programs, the package's own sender scripts, web requests that write to an email, chat, text message, social, payment, ad or domain service, code on the command line that names such a service or uses one of its common code kits, deleting a main folder, and the git commands that throw away all your unsaved changes in this folder. Deleting or replacing a file or folder you name inside it is **not** stopped. The check knows the common services, kits and commands, not every one. It is there to catch a slip, and a command written in an unusual way can get past it, so keep a private repository or another backup as your way back. A program an agent writes to a file and then runs is **not** opened and checked.
   - **Connected tools:** reading, searching, saving a draft and saving to your own notes, files, calendar and records pass. Archiving, labelling, moving and marking mail pass too: only the written rule to ask you first covers those. Sending, posting, paying, booking, inviting and deleting stop. So does changing a calendar event, because its guests may be told, unless the call says nobody is notified. A tool whose name does not say what it does stops too, and the message shows the one line to add to `x_System/Assistant/allowed-tools.txt` if you trust it. Only you edit that file. A move to the trash counts as deleting when the call names the folder, not when it gives only a code for it. The check goes by the tool's name, so turn off the sending tools of a connection you do not trust.
-  - **Cost:** a scheduled job runs on the subscription Claude Code is signed in to. The common pay-per-use AI keys in your terminal (Anthropic, OpenAI, Gemini, Google and xAI) are kept from it. If you do want jobs to use that key, add the line `pay_per_use: yes` to `x_System/Assistant/owner.yaml`.
-  - **Codex** gets the same checks on shell commands, connected tools and file edits, once you trust this folder's hooks in Codex. It does not get the hook that hides keys in command output, or the one that loads rules by task: it is told to read all the rules instead.
-  - **Gemini CLI** gets the rules and skills and **no hooks**. Nothing but the written rules stops it, so check its work before anything goes out.
+  - **Cost:** a scheduled job runs on the subscription of the AI and login you picked. The common pay-per-use AI keys in your terminal (Anthropic, OpenAI, Gemini, Google and xAI) are kept from it. If you do want jobs to use that key, add the line `pay_per_use: yes` to `x_System/Assistant/owner.yaml`.
+  - **Codex** gets the same checks on shell commands, connected tools and file edits, once you trust this folder's hooks in Codex. Scheduled jobs trust them by themselves, which adds this folder to the trusted projects in your Codex settings. It does not get the hook that hides keys in command output, or the one that loads rules by task: it is told to read all the rules instead.
+  - **Gemini CLI** gets the rules and skills and **no hooks**. Nothing but the written rules stops it, so check its work before anything goes out. Its scheduled jobs can read and write files, and a job that needs commands stops and says so. The harness starts it with the options its own help lists, and has not been tried on a real Google account yet.
   - These hooks catch mistakes. They are not a wall against a program that sets out to get round them. Give each account the smallest access that does the job.
 - **Big files stay on one computer.** Images, PDFs and video go in `x_System/Attachments/`, which git leaves out, so they are not shared or backed up with your notes. To have them on every computer, link a synced folder (Dropbox, iCloud Drive, OneDrive, Google Drive) inside it on each one: `ln -s <your synced folder> x_System/Attachments/Synced`.
 - **You bring the accounts.** Email, chat, calendar, CRM and ad accounts are yours to connect. A workflow that needs a tool you do not have will not run until you connect it or change that step.
@@ -146,10 +166,44 @@ New product, computer, app or migration? Tell your agent what changed and point 
 - **Some pointers lead nowhere yet.** A few skills mention a file that stayed out because it was private. `x_System/Skills/_NOT_INCLUDED.md` lists them and tells your agent what to do.
 - **Keep your copy private.** It will hold your notes. Put it in a private repository. `harness network start` refuses a public one, and asks you to check when it cannot tell.
 
+## See your agents as a town
+
+```bash
+python3 -m founder_harness town
+```
+
+This opens a 3D page with made-up agents. Working agents stand on a stage that rises the longer they run. Failed, late and resting agents each have their own place. Click a character to read what it is doing.
+
+There are six worlds, and the name at the top left switches between them:
+
+| Name for `--theme` | World |
+|---|---|
+| `dogs` | Dog Town, twenty breeds and their kennels |
+| `cats` | Purr Quay, a fishing harbour |
+| `humans` | Tram Square, a city in autumn |
+| `aliens` | Phase Basin, living crystal rings |
+| `crimps` | Crimp Yard, a loud workshop crew |
+| `velts` | Loom Hollow, a small village of weavers in the woods |
+
+To show your own agents, write them to a file and pass it:
+
+```json
+[
+  {"id": "1", "name": "Inbox helper", "state": "working", "engine": "Codex", "function": "Email"},
+  {"id": "2", "name": "Weekly report", "state": "resting", "engine": "Claude", "function": "Finance"}
+]
+```
+
+```bash
+python3 -m founder_harness town --agents my-agents.json --theme cats
+```
+
+`state` is one of `working`, `needs_you`, `failed`, `late`, `on`, `standby`, `resting` or `off`. Change the file and the town follows within about 20 seconds. The page runs on your computer only, and nothing is sent anywhere. To put it in your own site, read [its guide](../founder_harness/town_app/README.md).
+
 ## Also in this repository
 
 - `agents/`: 15 short, readable summaries of the main workflows, a quick way to see what the system does.
-- `founder_harness/`: a small Python package with the installer, a rules compiler, an approval gate and an offline demo (`python3 -m founder_harness demo`).
+- `founder_harness/`: a small Python package with the installer, a rules compiler, an approval gate, an offline demo (`python3 -m founder_harness demo`) and the town.
 - [MISSION.md](../MISSION.md), [COVERAGE.md](../COVERAGE.md), [THIRD-PARTY.md](../THIRD-PARTY.md), [architecture.md](architecture.md)
 
 The author also builds [Dash](https://dashpup.ai), an AI teammate for whole companies, and some skills here mention it or its tools.

@@ -64,7 +64,7 @@ Proof of concept: `src/sandbox/YourCoApprovalsStatement/` (techniques 1,2,3,4,5,
 
 ## Script quality bar (P0, the copy equivalent of the visuals above)
 
-Lesson from review: strong visuals cannot save weak copy. A weak script reused a prior
+Review feedback noted stronger visuals paired with weak copy. The failed script reused a prior
 approved opening verbatim, then went label-generic ("Approvals", "follow-up messages
 sent"). The bar for every yourco-daily script:
 
@@ -75,8 +75,8 @@ sent"). The bar for every yourco-daily script:
 3. One idea per beat. If a line carries two ideas, it is two beats or one is cut.
 4. No feature lists and no feature-name-as-copy. A frame that just says the feature
    name ("Approvals") is a placeholder, not a script.
-5. Register is EXPLAINER PROSE, plain-spoken instructional style (avoid
-   fragmented haiku-like phrasing): complete conversational sentences that teach a smart
+5. Register is EXPLAINER PROSE, conversational educator style (after reviews flagged overly
+   fragmented, haiku-like copy): complete conversational sentences that teach a smart
    friend how the thing works, step by step. Hook as a question or relatable pain,
    then walk the mechanism, then why it matters. Never fragmentary display-copy haiku
    ("Buried." / "Again." / "Route the yes."). A lone word on screen is a VISUAL choice
@@ -85,14 +85,14 @@ sent"). The bar for every yourco-daily script:
    automatically"), no robotic transitions, no marketing fluff.
 6. Never reuse a shipped script's lines. Openings and CTAs included. The novelty
    gate applies to words, not just visuals.
-7. REAL USE CASES ONLY (P0, never fabricate hypothetical
-   scenarios). Every script's scenario must come from `reference/REAL-USE-CASES.md`, the
+7. REAL USE CASES ONLY (P0, after reviews flagged invented scenarios as
+   unrealistic). Every script's scenario must come from `reference/REAL-USE-CASES.md`, the
    verified library sourced from internal docs and published case studies. Invented
    scenarios, made-up companies, and imagined situations are banned. Cite the library
    entry number in the composition's header comment.
-8. NO SPARSE SCENES (P0, avoid empty frames with an isolated
-   control and no surrounding context; aim for rich, detailed
-   compositions rather than bare boxes). No beat may be a single small element floating on
+8. NO SPARSE SCENES (P0, after reviews flagged sparse layouts:
+   isolated controls lack context; scenes need detailed, polished environments
+   rather than bare boxes). No beat may be a single small element floating on
    an empty ground. Every scene carries a full environment: layered depth
    (background context, midground subject, foreground detail), supporting
    context elements (app chrome, sidebars, activity feeds, form fields, avatars,

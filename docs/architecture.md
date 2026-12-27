@@ -13,10 +13,11 @@ The checks in sections 2 to 5 run in `demo`, `bench`, `fleet --demo` and `checkp
 
 ## 1. Your folder: rules and hooks
 
-- `x_System/Assistant/bootstrap/rules.yaml` is the one place where rules are written. `build.py` next to it writes `CLAUDE.md`, the full rules for Codex and one file of rules per kind of task. `AGENTS.md` is a short file of its own that points Codex to them.
+- `x_System/Assistant/bootstrap/rules.yaml` is the one place where rules are written. `build.py` next to it writes the instruction file of each AI app and one file of rules per kind of task. `AGENTS.md` is a short file of its own that points Codex to them.
 - **Claude Code** runs the hooks in `.claude/settings.json`. Before a shell command or a connected tool (MCP) call runs, they look for sending, paying and writing a key into a file. The `websites-and-seo` pack adds one for taking a live page down. Other hooks load the rules for the task and hide keys in command output.
-- **Codex** runs the same checks on commands, connected tools and file edits from `.codex/hooks.json`, once you trust them in Codex. It does not get the hook that loads rules by task or the one that hides keys.
-- **Gemini CLI** gets the rules and skills, and no hooks.
+- **Codex** runs the same checks on commands, connected tools and file edits from `.codex/hooks.json`, once you trust them in Codex. Scheduled jobs trust them by themselves. It does not get the hook that loads rules by task or the one that hides keys.
+- **Gemini CLI** gets the rules and skills, and no hooks. Its scheduled jobs run no commands.
+- **Which AI runs it** is one setting, `ai` in `owner.yaml`. `founder_harness/models.py` turns it into the command for each chat and job. The login and the place of the program stay on each computer, so a shared file can never name a program to run.
 - Hooks catch mistakes. They do not look inside every program, and they will not stop someone who sets out to get round them. Give each account the smallest access that does the job.
 
 ## 2. Rules compiler (`rules_compiler.py`)

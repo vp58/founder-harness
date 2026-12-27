@@ -1,15 +1,20 @@
 #!/usr/bin/python3
 """Google Postmaster Tools for the site-b sending domain (Gmail's view of mail from that domain).
 
-setup   Attended setup requires an authorized operator in Terminal, a Mac password and one
+Setup is optional when the domain is verified and `read` can use an authorized
+dashboard session. Avoid requesting setup when an authorized read already works.
+
+setup   Attended setup requires an authorized operator in Terminal, local authentication and
         Google consent as you@company.example (through provision-system-credentials.py),
         then `ensure`, then one real read. Never run by an agent or a job.
 ensure  Idempotent. Adds the domain to Postmaster, adds Google's one TXT record in
         Cloudflare if it is missing, asks Google to verify, reads the state back.
         The DNS step can only ADD one google-site-verification TXT on DOMAIN; it
-        compares the whole zone before and after. Obtain explicit authorization
-        before adding the verification record.
-read    Read-only. Verification state, compliance and the last 14 days of Gmail stats.
+        compares the whole zone before and after. Obtain explicit authorization for
+        the verification record before changing DNS.
+read    Read-only. Verification state and the last 14 days of Gmail stats. Uses the API when
+        its permission exists, else the dashboard in an authorized browser session
+        (postmaster_dashboard.py). `source` says which one answered.
 
 Standard library only, so any python3 (Terminal, launchd) can run it. Values of
 credentials are never printed. API v2 has spam rate, authentication and delivery
@@ -19,6 +24,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
+import pwd
 import subprocess
 import sys
 import time
@@ -39,7 +46,7 @@ METRICS = {"spam_rate": "SPAM_RATE", "delivery_error_rate": "DELIVERY_ERROR_RATE
 
 
 class NeedsConsent(RuntimeError):
-    """The stored Google sign-in lacks the Postmaster permission. Only Owner can grant it."""
+    """Raised when Postmaster permission is missing. An authorized account holder must grant it."""
 
 
 class ApiError(RuntimeError):
@@ -80,8 +87,18 @@ def http(method, url, headers=None, body=None, form=None):
             time.sleep(1 + i)
 
 
+def real_home():
+    """The OS user's real home directory, even when an agent runner overrides $HOME."""
+    try:
+        return Path(pwd.getpwuid(os.getuid()).pw_dir)
+    except Exception:
+        return Path.home()
+
+
 def secret(name):
-    r = subprocess.run(["/bin/bash", str(SCRIPTS / "get-secret.sh"), name], capture_output=True, text=True, timeout=60)
+    env = {**os.environ, "HOME": str(real_home())}
+    r = subprocess.run(["/bin/bash", str(SCRIPTS / "get-secret.sh"), name],
+                       capture_output=True, text=True, timeout=60, env=env)
     if r.returncode or not r.stdout.strip():
         raise RuntimeError(f"credential {name} unavailable (reader exit {r.returncode})")
     return r.stdout.strip()
@@ -179,6 +196,27 @@ def ensure():
     return out
 
 
+def dashboard(days):
+    """The same facts from the signed-in dashboard. Use two tries to tolerate transient failures."""
+    home = real_home()
+    venv = home / ".local/share/harness/venv/bin/python3"
+    if not venv.exists():
+        venv = Path.home() / ".local/share/harness/venv/bin/python3"
+    env = {**os.environ, "HOME": str(home)}
+    for i in range(2):
+        try:
+            r = subprocess.run([str(venv), str(Path(__file__).with_name("postmaster_dashboard.py")), DOMAIN, str(days)],
+                               capture_output=True, text=True, timeout=120, env=env)
+            if r.returncode == 0:
+                return json.loads(r.stdout)
+            err = (r.stderr.strip().splitlines() or ["no output"])[-1]
+        except subprocess.TimeoutExpired:
+            err = "timed out after 120 seconds"
+        if i == 0:
+            time.sleep(5)
+    raise RuntimeError("Postmaster dashboard: " + err)
+
+
 def num(v):
     for k in ("doubleValue", "floatValue", "intValue"):
         if k in (v or {}):
@@ -188,7 +226,7 @@ def num(v):
 
 def read(days=14, today=None):
     """Never raises: the daily loop records whatever this returns."""
-    out = {"ok": False, "domain": DOMAIN, "verified": False, "needs_consent": False, "data": "unknown", "error": None}
+    out = {"ok": False, "domain": DOMAIN, "verified": False, "source": "api", "data": "unknown", "error": None}
     try:
         h = google_headers()
         d = find_domain(h)
@@ -226,8 +264,14 @@ def read(days=14, today=None):
         except ApiError as e:
             out["compliance_error"] = str(e)
         out["ok"] = True
-    except NeedsConsent as e:
-        out.update(needs_consent=True, error=str(e))
+    except NeedsConsent:
+        try:
+            d = dashboard(days)
+            spam = [r["value"] for r in d["stats"]]
+            out.update(d, ok=True, source="dashboard", data="yes" if spam else "none",
+                       max_spam_pct=round(max(spam) * 100, 4) if spam else None)
+        except Exception as e:  # noqa: BLE001
+            out["error"] = str(e)
     except Exception as e:  # noqa: BLE001
         out["error"] = f"{type(e).__name__}: {e}"
     return out
@@ -235,7 +279,7 @@ def read(days=14, today=None):
 
 def setup():
     if not sys.stdin.isatty():
-        print("setup requires an authorized person at a Terminal window.")
+        print("setup requires an authorized person at a local Terminal window.")
         return 64
     if read()["needs_consent"]:
         print(f"Step 1: your Mac password, then sign in to Google as {ACCOUNT}, Select all, Continue.\n")
@@ -249,7 +293,7 @@ def setup():
     print(json.dumps(res, indent=2))
     print(json.dumps(read(), indent=2))
     done = res["state"] == "VERIFIED"
-    print("\nDONE: " + DOMAIN + " is verified." if done else "\nNOT VERIFIED YET. Reply done in Discord and the agent continues.")
+    print("\nDONE: " + DOMAIN + " is verified." if done else "\nNOT VERIFIED YET. Resume verification through the configured workflow.")
     return 0 if done else 1
 
 

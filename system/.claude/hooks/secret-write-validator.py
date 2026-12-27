@@ -59,10 +59,6 @@ _PATTERNS = (
     ("Google access token",       re.compile(r"\bya29\.[A-Za-z0-9_\-]{40,}")),
     ("GitHub fine-grained token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}")),
     ("sign-in token",            re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{16,}")),
-    ("Google client secret",      re.compile(r"\bGOCSPX-[A-Za-z0-9_\-]{20,}")),
-    ("Google access token",       re.compile(r"\bya29\.[A-Za-z0-9_\-]{40,}")),
-    ("GitHub fine-grained token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}")),
-    ("sign-in token",            re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{16,}")),
     ("OAuth refresh token",      re.compile(r"\b1//[A-Za-z0-9_\-]{30,}")),
 )
 

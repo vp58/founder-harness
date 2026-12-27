@@ -1,6 +1,6 @@
 ---
 name: marketing/websites/owner-pages
-description: Build and deploy pages and private notes on pages.example using the shared Paper design system (off-white paper, near-black ink, one orange accent, Inter type, one 720px reading column with a small label above each heading, TL;DR cards, card grids, pull quotes, callouts, tables, timelines, HTML/CSS/SVG diagrams built with the diagram-design plugin). Older pages keep their dark look. Use this whenever creating, editing, or deploying anything on pages.example. Every long-form thesis must include at least one diagram.
+description: Build and deploy pages and unlisted notes on pages.example using the shared Paper design system (off-white paper, near-black ink, one orange accent, Inter type, one 720px reading column with a small label above each heading, TL;DR cards, card grids, pull quotes, callouts, tables, timelines, HTML/CSS/SVG diagrams built with the diagram-design plugin). Older pages keep their dark look. Use this whenever creating, editing, or deploying anything on pages.example. Every long-form thesis must include at least one diagram.
 user-invocable: true
 allowed-tools: Read, Edit, Write, Bash, Glob, Grep
 version: 2.3
@@ -16,7 +16,7 @@ Personal-brand publishing site for the owner. Astro static site, hosted on Cloud
 
 ## Company work goes here only when the owner asks for it here, P0
 
-pages.example is the owner's personal site. What is at stake: the company cannot own, edit or keep anything published there, teammates cannot find it in the company workspace, and it leaves with the owner's account. So by default company work (YourCompany, YourProduct, and every company property) gets its home where the company owns it: a shared company document or workspace (for example, a Google Doc, Sheet, or Slides in a Shared Drive for company.example, if you use Google Workspace). That includes playbooks, launch and project files, trackers, team kits and anything meant for teammates. owner-pages is for the owner's personal writing and standalone artifacts. Before creating a page, ask: will a teammate need this, or does it describe company work? If yes, it does not go here unless the owner named owner-pages for this piece. Taking an existing work page down still runs `live_page_gate.py` with an enumerated manifest. Pages the owner asked for here by name stay.
+pages.example is the owner's personal site. Keep company work accessible to teammates under company ownership and retention controls. So by default company work (YourCompany, YourProduct, and every company property) gets its home where the company owns it: a shared company document or workspace (for example, a Google Doc, Sheet, or Slides in a Shared Drive for company.example, if you use Google Workspace). That includes playbooks, launch and project files, trackers, team kits and anything meant for teammates. owner-pages is for the owner's personal writing and standalone artifacts. Before creating a page, ask: will a teammate need this, or does it describe company work? If yes, it does not go here unless the owner named owner-pages for this piece. Taking an existing work page down still runs `live_page_gate.py` with an enumerated manifest. Pages the owner asked for here by name stay.
 
 ## Retiring pages nobody uses
 
@@ -58,7 +58,7 @@ __HOME__/Websites/owner-pages/
 │   └── content/
 │       ├── content.config.ts
 │       └── notes/
-│           └── <slug>.md          ← private notes (one file per note)
+│           └── <slug>.md          ← unlisted notes (one file per note)
 ├── astro.config.mjs
 ├── package.json
 └── dist/                          ← build output, deployed to Cloudflare Pages
@@ -73,7 +73,7 @@ The owner picked the Paper look. Every new page uses it. Paper is off-white pape
 - **Turn it on:** `<Layout title="..." description="..." image="/og/<slug>.png" theme="paper">`. Use `theme="paper-dark"` for the dark twin. The Layout then loads Inter, loads `/styles/paper.css`, sets `data-look="paper"` on `<html>` and puts class `vt` on `<body>`.
 - **One stylesheet:** `public/styles/paper.css` in the site repo holds the tokens and every component class. Pages do not redeclare these styles. A page-level `<style is:global>` is only for parts unique to that page, and it uses the CSS variables, never raw hex colours.
 - **Pages without `theme`** keep whatever styles they carry. Older pages are bespoke and mostly dark. Do not restyle an old page unless the owner asks.
-- **Private notes** (`/n/<slug>/`) do not use Paper yet. `src/pages/n/[slug].astro` still renders them in the old look.
+- **Unlisted notes** do not use Paper yet. `src/pages/n/[slug].astro` still renders them in the old look.
 - **Reference pages built in Paper:** `/example-page/`, `/example-page/`, `/example-page/`. Copy their markup.
 - **Interactive dashboards and tools use Liquid Glass controls.** Reading pages (reports, explainers, teardowns) stay Paper. When an owner-pages page is an interactive dashboard or tool (filters, toggles, trackers, live charts), render its controls with Liquid Glass UI as React islands (`@astrojs/react`, `client:load`) on the Paper page. Install and layout rules: `Atlas/Reference/Liquid Glass Internal Design Language.md`. Rule id: liquid-glass-internal-design-default.
 - **Design canvas mirror:** if you mirror these tokens and components in Claude Design (`<your-claude-design-artifact-url>`) or another design tool for mocking pages before building, update that mirror whenever `paper.css` changes.
@@ -248,7 +248,7 @@ Legacy dark-theme pages use a dark look: background `#0a0a0a`, text `#ededed`, a
 Any research or profile page that covers people or works includes, for every person and every work it names:
 
 - **A headshot of each person** where a verified public one exists, such as a TMDB profile that carries their credits or a firm or studio bio page. Never guess a face. If none can be verified, show a neutral placeholder card that says so.
-- **A poster or key art for each work.** Prefer TMDB (IDs via Wikidata) or Wikimedia. Serve the files locally from `public/media/<page-slug>/`, and check that each one is non-empty and has the right dimensions.
+- **A poster or key art for each work.** Use images authorized for republication, retain required attribution, and serve permitted local copies from `public/media/<page-slug>/`. Verify file size and dimensions.
 - **YouTube embeds** (`youtube-nocookie.com/embed`, lazy iframes) for trailers, episodes, interviews, talks and reels. Prefer official channels. Before embedding, confirm each video is public and embeddable with oEmbed (HTTP 200) or yt-dlp `playable_in_embed`. Confirm interview identity from the description or captions.
 - **Gaps stated on the page.** If no verified image or video exists, the page says so.
 
@@ -424,7 +424,7 @@ When you want to ship one of these, copy the CSS block from `src/pages/diagram-t
 
 ## Authoring workflows
 
-### Adding a private note (most common)
+### Adding an unlisted note
 
 1. Generate a hash:
 
@@ -511,7 +511,7 @@ unrelated private material, and third-party actions.
 
 ### Build
 
-The site builds with Astro. Cloudflare Pages is on the **personal** Cloudflare account.
+The site builds with Astro. Use the Cloudflare account configured for this property.
 
 ```bash
 cd __HOME__/Websites/owner-pages
@@ -568,7 +568,7 @@ There is no index page that lists unlisted notes; put access controls in front o
 |---|---|
 | `/` | Root marker, just shows "owner-pages." |
 | `/example-thesis/` | Public thesis page. |
-| `/n/example-private-update/` | Example of a private update note. |
+| `/n/example-private-update/` | Example of an unlisted update note. |
 | `/n/example-howto/` | Notes-system how-to (canonical reference). |
 
 ## OG share image on every page

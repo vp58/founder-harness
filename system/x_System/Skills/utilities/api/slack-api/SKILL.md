@@ -51,7 +51,7 @@ This wrapper:
 - Hands off to `post_with_gate.py` so duplicate suppression, single-root guard, and post-send integrity check still run.
 - Cleans up the temp approval/gate files after send.
 
-The outbound consistency gate STILL RUNS unless `--gate-json` with PASS is auto-generated. Auto-approve only bypasses the per-message text-hash approval, never the consistency check.
+For allowlisted posts, the wrapper generates approval automatically. If no `--gate-json` is supplied, it also generates a PASS result without independently checking outbound consistency.
 
 Allowlist file: `x_System/Skills/utilities/api/slack-api/auto-approve-channels.json`. Each entry records `id`, `name`, `purpose` (which calling skill posts to it), `added` date, and `added-by`. Add a channel only when the calling skill is the source of truth for content. Do NOT add high-traffic decision channels here; that defeats the consistency gate.
 
@@ -169,7 +169,7 @@ Naming convention for YourProduct bot Keychain accounts: `slack-<bot-display-nam
 
 Verify the app owner, bot display name and dependent integrations before making changes. Coordinate with the app administrator before scope changes or reinstalls that would invalidate an existing token.
 
-Phase 2 (bidirectional Socket Mode listener: people @mention or DM the bot, a background listener routes to a Claude responder, bot replies) is **not implemented yet**. See the follow-up plan once it exists.
+This integration supports outbound bot posts only.
 
 ### Channel allowlist
 

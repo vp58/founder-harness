@@ -69,11 +69,11 @@ See `reference/content-types.md` for the full sub-skill directory, other content
 1. **Voice and format are law.** Follow `x_System/Skills/comms/SKILL.md` for shared voice and persona alignment, and route to channel skills (`comms/email`, `comms/slack`, `comms/linkedin`) when drafting channel-specific outbound copy. Follow `Atlas/Reference/Writing as Owner.md` for voice. No exceptions.
 1a. **Outbound consistency gate is mandatory.** Before any outbound draft, publish action, or delegated send instruction, run `x_System/Skills/comms/outbound-consistency/SKILL.md`. If contradiction result is FAIL, stop and request explicit override.
 1b. **Collateral auto-execution is mandatory.** For renderable collateral sub-skills (especially `two-pager` and `pitch-deck`), run end-to-end by default: draft, render, PDF assembly, Drive upload, and return link in one pass. Do not pause to ask whether to render or upload unless the user explicitly requests draft-only output.
-2. **Product positioning is context.** Load the product reference before writing. Use current positioning, not outdated framings. Use the latest approved product category and retire superseded descriptions.
+2. **Product positioning is context.** Load the product reference before writing. Use current positioning, not outdated framings. YourCompany is a compliance operations platform (2024-2025), not "recurring checklists" (2013-2021).
 3. **Draw from real material.** Reference actual customer stories, actual product capabilities, actual metrics. Check vault for existing case studies, sales calls, and customer data before inventing examples.
 4. **Channel-native formatting.** Each channel has its own formatting rules. A LinkedIn post is not a blog post reformatted. See `reference/channels.md` for channel-specific guidelines.
 5. **Source everything.** If referencing a stat, customer, or claim, include the source. Link back to vault notes, Drive files, or external URLs.
-5a. **Claim verification gate is mandatory.** For any Tier 1 or Tier 2 output (investor materials, proposals, decks, external content), run `x_System/Skills/comms/claim-verification/SKILL.md`. Every factual assertion must meet the minimum evidence level for the output tier. Do not inflate, infer, or fabricate claims.
+5a. **Claim verification gate is mandatory.** For any Tier 1 or Tier 2 output (investor materials, proposals, decks, external content), run `x_System/Skills/comms/claim-verification/SKILL.md`. Figures, customers, quotes and results must meet the minimum evidence level for the output tier. This gate audits formal factual citations (investor materials, proposals, and reports); for ads, landing pages, emails, social, listings, and scripts, verify concrete claims while judging stylistic wording on performance.
 6. **Personal-brand integration is mandatory.** If output is for the owner's personal brand, capture and update ideas via `x_System/Skills/content/capture/SKILL.md` (universal content system). Source of truth is `x_System/Assistant/content/_master.md` (filter `property:[owner]`):
    - idea-only request -> `/content capture "[idea]"` -> lands in `## Inbox`
    - draft generated -> move idea to `Drafting` via `content/SKILL.md move [id] drafting`
@@ -102,7 +102,7 @@ See `reference/content-types.md` for the full sub-skill directory, other content
 
 Plan multi-channel campaigns with goal definition, audience, channels, content calendar, assets, measurement, and dependencies.
 
-**Split, never bundle:** treat independently usable features as separate campaign subjects. Every calendar day, spotlight, post, video, ad, campaign, content idea, task and talking point gives each its own moment, angle, asset and owner line, without combining distinct features into one item. Split any other features that can stand alone the same way. A sentence that lists channels side by side (text, email, Slack, Teams, then web chat) is not a bundle. Rule id: split-features-never-bundle.
+**Split, never bundle:** texting YourProduct and emailing YourProduct are two separate features. Every calendar day, spotlight, post, video, ad, campaign, content idea, task and talking point gives each its own moment, angle, asset and owner line, never "text and email" as one item. Split any other features that can stand alone the same way. A sentence that lists channels side by side (text, email, Slack, Teams, then web chat) is not a bundle. Rule id: split-features-never-bundle.
 
 See `reference/campaign-planning.md` for the full campaign structure, output format template, pipeline management, pipeline file format, and Growth Ideas Database triggers.
 
@@ -145,7 +145,7 @@ When doing competitive analysis (`competitive [topic]`):
 
 Delegates to: `l-and-d` (training as marketing), `gmail-api` (emails, testimonials), `google-drive-api` (assets, shared folders), `slack-api` (coordination, draft review), `vault-ace` (filing), `task-management` (action items), `research` (R&D enrichment), `youtube-transcript` (video repurposing), `video` (production pipeline), `frontend-design` (new websites), `google-ads` (sub-skill at `google-ads/SKILL.md`), `seo` (sub-skill at `seo/SKILL.md`), Apollo MCP (lead enrichment, contact search).
 
-For live X/Twitter posting after the owner approves the content and its publication, use `x_System/Skills/utilities/api/x-api/SKILL.md`. Use the official X API via `x_client.py`, with OAuth 1.0a static keys for writes and an app-only bearer for reads. Store keys in the configured credential store. Do not use browser-cookie auth or the bird CLI.
+For live X/Twitter posting after content is approved, use `x_System/Skills/utilities/api/x-api/SKILL.md`. Canonical path: the OFFICIAL X API via `x_client.py`, OAuth 1.0a static keys for writes, app-only bearer for reads, all keys in Keychain. Never use browser-cookie auth or unofficial CLIs.
 
 ## Key Files
 
@@ -153,9 +153,9 @@ For live X/Twitter posting after the owner approves the content and its publicat
 
 **Entity-specific** (in `{reference_path}/`): Resolve path from `registry.md`. Pattern: `{slug}-facts.md`, `{slug}-voice.md`, `{slug}-brand.md`, `{slug}-positioning.md`, `{slug}-products.md`, `{slug}-{purpose}.md`, `{slug}-customer-stories.md`, `{slug}-content-themes.md`, `{slug}-seo-keywords.md`, `{slug}-collateral-inventory.md`, `{slug}-website-pages.md`.
 
-**Swipe file**: Swipe file: every ad, video, post or campaign the owner flags as a good example goes in the one unified swipe file, the configured marketing examples library, under its section (YourCompany, YourProduct or General) with the next entry number. Tag every entry with a `**Tags:**` line of nested tags (`#swipe/for/`, `/format/`, `/channel/`, `/technique/`, `/goal/`, `/source/`, at least one per facet, reuse existing values) and add its row to the file's Index table. Never start a new swipe file in a skill folder, effort folder, Drive or Doc.
+**Swipe file**: Swipe file: every ad, video, post or campaign the owner flags as a good example goes in the one unified swipe file, [[Marketing Swipe File]] (`Atlas/Reference/Marketing Swipe File.md`), under its section (YourCompany, YourProduct or General) with the next entry number. Tag every entry with a `**Tags:**` line of nested tags (`#swipe/for/`, `/format/`, `/channel/`, `/technique/`, `/goal/`, `/source/`, at least one per facet, reuse existing values) and add its row to the file's Index table. Never start a new swipe file in a skill folder, effort folder, Drive or Doc.
 
-**Vault files**: [[Example Author Voice Guide]], [[YourCompany]], [[Fictional Moonbeam Museum Marketing Plan]], [[Fictional Moonbeam Museum Social Ideas]], [[Fictional Moonbeam Museum Advertising Guide]], [[Example Knowledge Management Guide]], [[Example Personal Knowledge Guide]].
+**Vault files**: [[Writing as Owner]], [[YourCompany]], [[Marketing Strategy]], [[Content Ideas]], [[Advertising Strategy]].
 
 ## Safety Rules
 
@@ -198,23 +198,23 @@ For any website work, load `web-design/SKILL.md` first. It is the orchestrator t
 | Skill | Path | When to Use |
 |-------|------|-------------|
 | Web Design (orchestrator) | `marketing/web-design/SKILL.md` | **Start here for all web work** |
-| Product Website | `marketing/websites/{slug}/SKILL.md` | Adding pages or content to a specific product website |
+| Site-specific skill | `marketing/websites/<site-slug>/SKILL.md` | Adding pages/content to a specific product site |
 | Astro Websites | `marketing/web-design/astro-websites/SKILL.md` | Any Astro framework configuration |
 | Web Quality Audit | `marketing/web-design/web-quality-audit/SKILL.md` | Post-build audits, Lighthouse, accessibility |
 | Frontend Design | `marketing/web-design/frontend-design/SKILL.md` | New website from scratch, design system, visual aesthetics |
 
 When the `website` action is invoked, read `web-design/SKILL.md` first, then the site-specific sub-skill.
 
-## Retired Products
+## Sunset Products
 
-Check the approved product registry before creating content. Exclude retired products. Never present a discontinued feature or service as a current offering in generated content. See `reference/registry.md` for current product scope.
+Maintain a locked active product lineup and exclude any sunset products or discontinued services from all generated content. Reference your internal positioning-lock document for active versus sunset offerings.
 
 ## Related
 
 - `x_System/Skills/thinking/right-problem-first/SKILL.md`
-- [[Example Author Voice Guide]]
+- [[Writing as Owner]]
 - [[YourCompany]]
-- [[Fictional Moonbeam Museum Marketing Plan]]
-- [[Fictional Moonbeam Museum Social Ideas]]
+- [[Marketing Strategy]]
+- [[Content Ideas]]
 
 [[Work]]

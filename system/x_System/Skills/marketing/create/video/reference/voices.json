@@ -1,17 +1,17 @@
 {
-  "_comment": "Named ElevenLabs narrators for the video pipeline, read by videos/yourco-bakeoff-shared/tts.py. In a project's src/vo.json, \"voice\" may be one of these names (or a raw voice id), \"model\" is optional. Default narrator and model for NEW videos are set by default_voice and eleven_v4 (change them to match your brand). A vo.json with a raw voice id and no model keeps eleven_multilingual_v2 so previously cached takes still resolve. The pronunciation lexicon (pronunciations.json) applies to every voice and model.",
+  "_comment": "Named ElevenLabs narrators for the video pipeline, read by videos/yourco-bakeoff-shared/tts.py. In a project's src/vo.json, \"voice\" may be one of these names (or a raw voice id), \"model\" is optional. Default model for new videos is Eleven v4 using the configured default_voice (pick any narrator below or set your own). A vo.json with a raw voice id and no model keeps eleven_multilingual_v2, so existing cached takes still resolve. The pronunciation lexicon (pronunciations.json) applies to every voice and model.",
   "default_voice": "person_ywb",
   "default_model": "eleven_v4",
   "models": {
     "eleven_v4": "Default for new videos. Most emotive, follows audio tags and direction best. Supports with-timestamps.",
     "eleven_v4_turbo": "Faster v4; use for drafts or long scripts when speed matters.",
-    "eleven_multilingual_v2": "Legacy default for older projects that do not specify a model."
+    "eleven_multilingual_v2": "Legacy fallback model for projects using a raw voice id with no model set."
   },
   "voices": {
     "person_ywb": {
       "id": "IKne3meq5aSn9XLyUdCD",
       "character": "Australian male, deep, confident, energetic. Closest match to the 'g'day Melbourne' newsreader in the Eleven v4 launch video.",
-      "when": "Default narrator option for YourCompany: explainers, industry sets, ads, VSLs (replace with your preferred brand voice).",
+      "when": "DEFAULT YourCompany narrator: explainers, industry sets, ads, VSLs.",
       "picked": ""
     },
     "person_egl": {
@@ -29,13 +29,13 @@
     "alice": {
       "id": "Xb7hH8MSUJpSbSDYk0k2",
       "character": "British female, clear, crisp educator.",
-      "when": "How-to tutorials, walkthroughs, or when a crisp educator style fits.",
+      "when": "How-to tutorials, educational explainers, or whenever the owner requests this voice.",
       "picked": ""
     },
     "matilda": {
       "id": "XrExE9yKIg1WjnnlVkGX",
       "character": "American female, knowledgeable, professional, upbeat.",
-      "when": "Legacy option. Use only to match existing videos that already use this voice.",
+      "when": "Legacy narrator option. Use only when matching older projects that already use this voice.",
       "picked": ""
     }
   },

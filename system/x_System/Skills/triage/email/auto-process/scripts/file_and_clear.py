@@ -3,7 +3,7 @@
 
 WHAT THIS IS
 ------------
-When the owner enables automatic document filing, the rule applies to any
+Automatic filing is off until the owner enables it. Once enabled, the rule applies to any
 inbound email whose ONLY needed action is to file a document for the record (a
 signed agreement, a tax or investment statement, a title, an executed contract, an
 insurance or government letter, a receipt kept for records, etc.) should be filed
@@ -44,8 +44,12 @@ import json
 import os
 import re
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import google_route  # noqa: E402
 
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
 # Local staging for downloaded documents. Under Attachments (gitignored), never
@@ -57,8 +61,8 @@ STAGING_ROOT = VAULT / "x_System/Attachments/triage-filing"
 # subfolders hang off this so routing generalizes without a hardcoded list.
 DOCUMENTS_ROOT_NAME = "Documents"
 
-# Best-effort link following is bounded so a slow or auth-walled link cannot wedge
-# the run. Attachments are the primary path; links are a bonus.
+# Link fetching requires destination and redirect validation before deployment.
+# Attachments are the primary document source.
 LINK_FETCH_TIMEOUT_SEC = 20
 MAX_LINKS_PER_EMAIL = 5
 MAX_DOC_BYTES = 40 * 1024 * 1024  # skip anything implausibly large for a document
@@ -95,31 +99,15 @@ def _safe_name(s: str, default: str = "document") -> str:
 
 def _drive(config: Path, args: list[str], upload: str | None = None,
            body: dict | None = None) -> dict:
-    env = os.environ.copy()
-    env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = str(config)
-    cmd = ["__HARNESS_HOME__/x_System/Scripts/gws", "drive", *args]
-    if body is not None:
-        cmd.extend(["--json", json.dumps(body)])
     if upload is not None:
-        cmd.extend(["--upload", upload])
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
-    if proc.returncode != 0:
-        raise RuntimeError((proc.stderr or proc.stdout or "").strip()[:300])
-    if not proc.stdout.strip():
-        return {}
-    return json.loads(proc.stdout)
+        # The reviewed Google route lacks file upload support. Raising here keeps
+        # the email in the inbox: nothing is archived without a verified filed copy.
+        raise RuntimeError("Drive file upload has no reviewed route; email kept in the inbox")
+    return google_route.run(config, "drive", args, body, timeout=120)
 
 
 def _gmail(config: Path, args: list[str]) -> dict:
-    env = os.environ.copy()
-    env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = str(config)
-    cmd = ["__HARNESS_HOME__/x_System/Scripts/gws", "gmail", *args]
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
-    if proc.returncode != 0:
-        raise RuntimeError((proc.stderr or proc.stdout or "").strip()[:300])
-    if not proc.stdout.strip():
-        return {}
-    return json.loads(proc.stdout)
+    return google_route.gmail(config, args)
 
 
 # ---------------------------------------------------------------------------
@@ -201,9 +189,9 @@ def resolve_destination_folder(
 ) -> tuple[str, str]:
     """Resolve (or create) the destination folder. Returns (folder_id, human_path).
 
-    STRUCTURE-AWARE FIRST. Use the existing Drive structure to infer where
-    things belong (e.g. `Finance/Tax/YYYY`, `Operations/Active
-    Contracts/...`). Filing every document into a self-invented
+    STRUCTURE-AWARE FIRST. Check whether existing Drive folders indicate where
+    things belong (`Finance/Taxes/YYYY`, `Operations/Active
+    Vendors/...`). Filing every document into a self-invented
     `Documents/<Category>/<Entity>` tree was "filed to Drive" but not "filed
     correctly", and it accumulated near-duplicate per-entity folders. So we ask
     `drive_destination.resolve()` to match this document against the folders that
@@ -411,12 +399,12 @@ def file_and_clear(
     if not docs:
         # NOTHING TO FILE. There is no attachment and no reachable/downloadable
         # document link. This is the login-gated "your X is now available" /
-        # notice-available class (e.g. "your account notices are now available",
+        # notice-available class (e.g., "your account notices are now available",
         # "your statement is ready to view", "you have a new secure message").
         # There is genuinely no document to file, so file-and-clear cannot run.
         # We surface this with the structured `no_document` flag (NOT a string
         # match) so the caller can distinguish it from a real document that failed
-        # to upload: a NOTICE that needs no action routes to
+        # to upload: when the owner enables automatic clearing, a NOTICE that needs no action routes to
         # the brief Notifications lane and clears the inbox (the brief line is the
         # durable record). A genuine document that failed to upload/verify (below)
         # keeps `no_document` absent/false and still fails closed to eyes-on, so

@@ -11,7 +11,7 @@ exportable: true
 ---
 
 <!-- voice-first-step -->
-> **Step 0, voice first.** Before writing a word in the owner's name, run `python3 x_System/Skills/marketing/voice-lab/scripts/voice_lab.py voice --channel x --locked <file of the owner's own words, optional> --task <label>` and read the whole pack it prints. It puts their voice guide first (`Atlas/Reference/Writing as Owner.md`; for email, `comms/email/VOICE.md` first), then the measured layers and real pieces that went out under their name, and ends with a VOICE RECEIPT id. This step comes before every other step in this file. The anti-slop checker refuses to run without the receipt, and their public posts and pasted social copy are refused without a voice-backed PASS. Their guide and their locked lines outrank every checker, writing system and template below. Entry point and routing: `marketing/voice-lab/SKILL.md` (Voice first).
+> **Step 0, voice first.** Before writing a word in the owner's name, run `python3 x_System/Skills/marketing/voice-lab/scripts/voice_lab.py voice --channel x --locked <file of their own words, optional> --task <label>` and read the whole pack it prints. It puts their voice guide first (`Atlas/Reference/Writing as Owner.md`; for email, `comms/email/VOICE.md` first), then the measured layers and real pieces that went out under their name, and ends with a VOICE RECEIPT id. This step comes before every other step in this file. The anti-slop checker refuses to run without the receipt, and their public posts and pasted social copy are refused without a voice-backed PASS. Their guide and their locked lines outrank every checker, writing system and template below. Entry point and routing: `marketing/voice-lab/SKILL.md` (Voice first).
 
 > **Writing paths.** Before drafting, offer the writing paths printed at the end of the voice pack, Storyworthy first (`storyworthy-five-second-moment`, a true story built on one five-second moment of change). A path the owner names wins; otherwise rotate and label each variation with its path. Picking Storyworthy: rerun `voice_lab.py voice --channel <c> --system storyworthy-five-second-moment`. Canonical: `marketing/create/writing-systems/SKILL.md` (Writing paths).
 
@@ -21,16 +21,16 @@ exportable: true
 
 > **No UTM in social posts.** Every post, reply, first comment, quote post and caption uses the clean link with no utm_ tags, on every platform and account. Ads and emails keep their own rules. Enforced by `voice-lab/scripts/social_checks.py` in `voice_lab.py slop` and `blotato-api/scripts/post.py`. Rule no-utm-in-social-posts.
 
-> **Every relevant skill before any social post.** Run `voice_lab.py voice --channel <platform> --brand <brand>` (brand flag for any YourProduct copy). It prints the voice guide, this platform skill, the writing-systems, publishing and Blotato skills and the YourProduct brand files, and records them. Read and run every step. `voice_lab.py slop` refuses a social post whose receipt lacks them. Lock only lines the owner wrote as copy, never an instruction they gave a worker (for example, a conversational briefing note to a worker is an instruction, not copy to open a launch draft). Rule every-skill-before-social-post.
+> **Every relevant skill before any social post.** Run `voice_lab.py voice --channel <platform> --brand <brand>` (brand flag for any YourProduct copy). It prints the voice guide, this platform skill, the writing-systems, publishing and Blotato skills and the YourProduct brand files, and records them. Read and run every step. `voice_lab.py slop` refuses a social post whose receipt lacks them. Lock only lines the owner wrote as copy, never an instruction they gave a worker (for example, an internal direction given to a writer is an instruction, not approved copy to open a draft). Rule every-skill-before-social-post.
 
 
 ## P0: Build from researched winners, never agent judgment
 
-Standing rule: research successful posts to identify effective patterns, then develop original copy grounded in the owner's experience.
+Study successful posts to identify effective frameworks, structures and opening techniques. Write original copy grounded in verified material.
 
 - Every social post and launch piece (X, threads, articles, LinkedIn, Instagram, TikTok, YourProduct launch posts and launch blogs) is built from a specific researched winning example.
-- Use researched examples to inform the hook, pacing, structure and CTA. Write original language and angles.
-- Study how successful examples use length and structure, then adapt those principles to the new material.
+- Document the research behind each structural choice and develop original hooks and angles.
+- Use successful examples to inform length, structure and media choices.
 - Each draft cites its source under it: link, views and follower count, and which framework, structure and hook it borrows.
 - Adapt only with cleared claims. If a winner's element needs an uncleared claim (revenue, customers, price), drop that element and say so. Never fill the gap with an invented one.
 - If no researched winner fits, research more first. Do not draft from judgment.
@@ -45,7 +45,7 @@ The owner-personal-brand tweets follow the default post-writing system: source i
 
 ## YourProduct is live: name it freely
 
-YourProduct is launched and fully live. Posts, threads, articles, comments and captions from this skill may name and describe YourProduct on every platform. Every YourProduct copy rule still applies (introduce YourProduct fresh to new audiences, follow current pricing and positioning guidelines, verified claims only), and nothing posts under the owner's name without their approval of the exact post.
+YourProduct is launched and fully live. Posts, threads, articles, comments and captions from this skill may name and describe YourProduct on every platform. Every YourProduct copy rule still applies (introduce YourProduct fresh to new audiences, follow current product positioning and pricing copy rules, verified claims only), and nothing posts under the owner's name without their approval of the exact post.
 
 ## Hard Character Cap (Compose-Time Enforcement)
 
@@ -55,7 +55,7 @@ This is a hard rule. Never present an over-cap draft. The check runs after every
 |---|---|---|---|
 | **`@owner` (X Premium)** | **25,000** | 24,500 (50-char buffer) | This is the canonical tweet cap. There is no separate 280 default. Brevity is still recommended for engagement, but it is a creative choice, not a structural cap. |
 
-Use the posting account's actual character limit. Eligible X Premium accounts can post up to 25,000 characters. For accounts with a 280-character cap, enforce that limit. Within the applicable limit, choose brevity when it serves the post.
+Check the owner's X tier: standard accounts are capped at 280 characters per post, while X Premium accounts support long posts up to 25,000 characters. If the owner has X Premium, do not artificially compress ideas to 280 characters unless brevity genuinely serves the post.
 
 ### After every draft (initial AND every revision):
 
@@ -91,7 +91,9 @@ A draft that exceeds 25,000 is a research note, not a tweet. Tighten, split into
 
 Before presenting ANY draft that describes a product, a tool, a competitor, or a capability gap, build a claim ledger and show it with the draft. This applies to the owner's own projects too, and to copy the owner dictates themselves.
 
-For every factual claim in the draft, record:
+Scope: the ledger covers hard facts only, meaning what a third-party product can do, numbers, dates, customers, quotes and what an earlier post said. Include sales language whenever it implies a factual claim about availability, timing, scope or eligibility. Flag unsupported wording for revision.
+
+For every such claim in the draft, record:
 
 1. The claim, quoted from the draft.
 2. Status: TRUE, FALSE, or NEEDS REWORDING.
@@ -105,7 +107,6 @@ Rules:
 - Never build a launch narrative on a competitor gap without checking the gap still exists. The honest angle is whatever sits in the real remaining gap.
 - Show the ledger to the owner with the draft, not after they ask.
 
-Verify competitor capabilities before using them in launch copy.  Canonical memory: `feedback_truth_validator_claim_ledger_before_product_posts`.
 
 ## Format Rules
 
@@ -316,7 +317,7 @@ If cross-posting LinkedIn content to X, generate a new image at 16:9 with the sa
 
 ### Media option: page scroll recording video
 
-Alongside a generated image, a tweet can carry a **page scroll recording**: build a page for the idea using an available page builder, record a smooth scroll of it, attach the recording as native video. Best when the idea is visual or long (gallery, progression, teardown, data page) and an image cannot hold it.
+Alongside a generated image, a tweet can carry a **page scroll recording**: build a web page for the idea (on your own site or local HTML page), record a smooth scroll of it, attach the recording as native video. Best when the idea is visual or long (gallery, progression, teardown, data page) and an image cannot hold it.
 
 X spec: 16:9 at 1920x1080 (1:1 at 1080x1080 also works), 15 to 45s, silent autoplay so the page must read without sound.
 
@@ -335,7 +336,7 @@ Before finalizing a tweet, verify:
 - [ ] The opening words are strong enough to stop the scroll without sounding corporate
 - [ ] There are no hashtags (---) anywhere, no unnecessary links, and no generic motivational filler
 - [ ] **Banned Internal Framing Vocabulary check passed.** No `scar`/`scars`, no pillar names used as labels, no five-decisions framework labels (`sharp sentence`, `reader payoff`, etc.), no skill-internal process vocabulary (`humanizer`, `the owner-only`, etc.) in the tweet body. Tweets are highly exposed to this leak because every word counts. Canonical list with allowed-borderline-words is in `marketing/create/reference/banned-internal-vocabulary.md`.
-- [ ] **YourCompany Brand Framing check passed (if tweet mentions YourCompany, YourCompany, or company.example).** Follow the company's current positioning guidelines and avoid banned framing terms. Canonical: `marketing/create/reference/yourco-brand-framing.md`.
+- [ ] **YourCompany Brand Framing check passed (if tweet mentions YourCompany, YourCompany, or company.example).** Follow the company's current brand positioning rules and avoid off-brand framing or banned messaging angles. Canonical: `marketing/create/reference/yourco-brand-framing.md`.
 - [ ] At least one concrete detail, number, or sharp observation makes the post feel earned
 - [ ] The ending lands with conviction, curiosity, or tension instead of a flat informational stop
 - [ ] **Algorithm Performance Gate:** ran the 5-Question Optimizer Pass and at least one of send / reply / quote-repost / follow triggers hits strongly

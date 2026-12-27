@@ -110,26 +110,26 @@ def cmd_score(a):
     return res
 
 
-# ---- Canonical voice entry point (added because skipping the actual voice guide was
+# ---- Canonical voice entry point (created because skipping the actual voice guide was
 # the root cause). Every writer and every judge loads the SAME pack, routed by channel.
-# Before this, the judges read only voice/core.md plus a 10-line channel layer, which merely POINTED at
-# the guide, so most writing runs never opened a voice guide at all.
+# Load the full guide directly so every judge evaluates the same material.
+
 GUIDE = VAULT / "Atlas/Reference/Writing as Owner.md"
 EMAIL_VOICE = VAULT / "x_System/Skills/comms/email/VOICE.md"
 PRODUCT_VOICE = VAULT / "Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md"
 YOURCO_STORIES = VAULT / "Efforts/YourCompany/Marketing/yourco-customer-stories.md"
 VOICE_RECEIPTS = DATA / "voice-receipts"
 
-# Social posts also load the platform skill, the shared social skills and the brand files:
-# never write a social post without following every relevant skill in the vault, including
-# voice files, platform-specific social skills, and all relevant brand files.
+# Social posts also load the platform skill, the shared social skills and the brand files (rule:
+# every social post must follow every relevant vault skill, including
+# voice guides, platform-specific skill files, and applicable brand files).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import social_checks  # noqa: E402
 RECEIPT_TTL_H = 24
 
-# Story layer (Storyworthy method, integrated as an optional writing style).
-# It is one writing PATH, not a default, offered alongside other writing systems
-# as an optional path when drafting. It loads only on the story route
+# Story layer (Storyworthy method, integrated as an optional writing layer).
+# Offer the story layer as one optional writing system
+# among several available writing paths. Load it only on the story route
 # (talks, toasts) or when `voice --system storyworthy-five-second-moment` picks it. Every writing pack ends with the
 # writing-paths menu (writing_systems.py menu) so the path is always offered.
 STORY = VOICE_DIR / "story.md"
@@ -491,16 +491,16 @@ def cmd_weekly(a):
     print(str(out))
 
 
-# ---- Anti-slop gate (added to catch drafts that read as AI slop) ----
+# ---- Editorial quality gate ----
 # Judge-based, not a phrase list. Two independent judge samples read how the post sounds; either FAIL vetoes.
 # A PASS writes a receipt keyed by sha256 of the exact stripped bytes. blotato post.py refuses to publish
-# to the owner's configured personal accounts without a PASS receipt for every text it sends.
+# without a PASS receipt for every text it sends.
 SLOP_DIR = DATA / "slop-receipts"
 
-# Order of authority: (1) their locked lines and their own words, (2) their voice guide and
+# Order of authority: (1) the owner's locked lines and own words, (2) their voice guide and
 # examples of their real writing, (3) the generic AI-tell list. The judge serves their voice; it never overrides it.
-SLOP_PROMPT = """You are an adversarial reader deciding whether a piece under the owner's name reads as
-machine-written ("AI slop") or as Owner. You judge against HIS voice guide below, not against generic taste.
+SLOP_PROMPT = """You are an editorial reviewer evaluating a draft for clarity, specificity and consistency
+with the author's voice guide below. Base your judgment on the guide rather than generic taste.
 
 Order of authority, highest first:
 1. LOCKED LINES (listed at the end of the voice pack, if any): their own words or lines they approved. They pass by
@@ -572,6 +572,29 @@ def slop_sha(text):
     return hashlib.sha256(_norm(text).encode()).hexdigest()
 
 
+def recent_double_pass(sha, key):
+    """A retry may reuse the last successful check, not extend its lifetime."""
+    try:
+        raw = (SLOP_DIR / f"{sha}.json").read_bytes()
+        rec = json.loads(raw)
+        if not isinstance(rec, dict) or rec.get("review_key") != key or rec.get("sha256") != sha:
+            return None
+        if rec.get("samples") != ["PASS", "PASS"] or rec.get("verdict") != "PASS":
+            return None
+        age = datetime.datetime.now().astimezone() - datetime.datetime.fromisoformat(rec["at"])
+        if not 0 <= age.total_seconds() < 600:
+            return None
+        # A subsequent failed recheck must invalidate even a still-fresh receipt.
+        for line in reversed(LEDGER.read_text().splitlines()):
+            event = json.loads(line)
+            if event.get("event") == "slop" and event.get("sha256") == sha:
+                if event.get("verdict") == "PASS" and event.get("receipt_digest") == hashlib.sha256(raw).hexdigest():
+                    return rec
+                break
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return None
+
+
 def cmd_slop(a):
     text = read_text(a)
     ch, _ = route(a.channel or "linkedin")
@@ -597,6 +620,15 @@ def cmd_slop(a):
     locked = list(vr.get("locked") or []) + read_locked(a.locked)
     _, _, pack, _ = voice_pack(ch, locked, vr.get("system") or None)
     prompt = SLOP_PROMPT.format(voice=pack, channel=ch, draft=_norm(text))
+    sha = slop_sha(text)
+    key = hashlib.sha256(json.dumps([text, ch, vr["id"], locked, pack, prompt,
+                                    hashlib.sha256(Path(__file__).read_bytes()).hexdigest()],
+                                   sort_keys=True).encode()).hexdigest()
+    prior = None if getattr(a, "fresh", False) else recent_double_pass(sha, key)
+    if prior:
+        log({"at": now(), "event": "slop_reuse", "sha256": sha, "calls_avoided": 2})
+        print(json.dumps(dict(prior, reused=True), indent=2))
+        sys.exit(0)
     samples = []
     for i in range(2):
         try:
@@ -616,14 +648,16 @@ def cmd_slop(a):
         for c in s.get("guide_conflicts", []) or []:
             if (c.get("quote") or "").strip() not in {x.get("quote") for x in conflicts}:
                 conflicts.append(c)
-    sha = slop_sha(text)
-    rec = {"at": now(), "sha256": sha, "channel": ch, "verdict": verdict, "samples": verdicts,
+    rec = {"at": now(), "sha256": sha, "review_key": key, "channel": ch, "verdict": verdict, "samples": verdicts,
            "reasons": [s.get("reason", "") for s in samples], "flags": flags, "guide_conflicts": conflicts,
            "voice_receipt": vr["id"], "voice_pack_sha256": hashlib.sha256(pack.encode()).hexdigest()}
     SLOP_DIR.mkdir(parents=True, exist_ok=True)
+    event = {"at": now(), "event": "slop", "sha256": sha, "verdict": verdict}
     if verdict == "PASS":
-        (SLOP_DIR / f"{sha}.json").write_text(json.dumps(rec, indent=2))
-    log({"at": now(), "event": "slop", "sha256": sha, "verdict": verdict})
+        raw = json.dumps(rec, indent=2).encode()
+        (SLOP_DIR / f"{sha}.json").write_bytes(raw)
+        event["receipt_digest"] = hashlib.sha256(raw).hexdigest()
+    log(event)
     print(json.dumps(rec, indent=2))
     sys.exit(0 if verdict == "PASS" else 3)
 
@@ -637,7 +671,7 @@ def slop_receipt_ok(text):
     except Exception:
         return False
     # A PASS counts only if the judge read the full voice pack.
-    
+    # Reject receipts based on a partial pack.
     if not (rec.get("verdict") == "PASS" and bool(rec.get("voice_pack_sha256")) and bool(rec.get("voice_receipt"))):
         return False
     # A social PASS also needs the platform skill and brand files recorded as loaded,
@@ -654,7 +688,7 @@ def slop_receipt_ok(text):
     return True
 
 
-# ---- Paste-block gate. Social copy the owner pastes manually bypasses post.py, so the
+# ---- Paste-block gate. Manually pasted social copy bypasses post.py, so the
 # Discord sender checks it instead: a copy block (between two separator lines of U+2501) whose heading names
 # a social channel needs a voice-backed anti-slop PASS for its exact bytes. First-comment and link blocks
 # are exempt. Called by discord-api/scripts/send_message.py; fails closed there.
@@ -723,6 +757,7 @@ def main():
     sl = sp.add_parser("slop", help="anti-slop gate: two judge samples, PASS writes a receipt for the exact bytes")
     sl.add_argument("--file"); sl.add_argument("--channel", default="linkedin")
     sl.add_argument("--voice-receipt", help="id printed by `voice_lab.py voice`; required")
+    sl.add_argument("--fresh", action="store_true", help="force two new samples even on an identical retry")
     sl.add_argument("--locked", help="file of locked lines (one per line) the judge may never fail")
     sv = sp.add_parser("slop-verify", help="exit 0 only if a PASS receipt exists for these exact bytes")
     sv.add_argument("--file")

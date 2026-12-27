@@ -57,6 +57,7 @@ Connect SEO to business outcomes. Example:
 ### 2. Revenue and Pipeline Contribution
 - Organic revenue by product (from GA4 data-driven attribution, if available)
 - Qualified leads via CRM (from Attio/HubSpot, if UTM tracking is configured)
+- HubSpot contacts from search, **YourCompany and YourProduct in separate rows, never one total**: run `python3 x_System/Skills/marketing/seo/daily-agent/scripts/search_contacts.py --month YYYY-MM` and copy both blocks. Split deals the same way by HubSpot pipeline: the YourProduct pipeline is YourProduct, the others are YourCompany.
 - Content ROI: revenue attributed to organic / cost of content production
 - If revenue data unavailable: note the gap and recommend GA4 + CRM attribution setup
 

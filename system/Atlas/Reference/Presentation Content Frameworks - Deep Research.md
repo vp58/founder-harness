@@ -77,7 +77,7 @@ Purpose: Landscape of frameworks, methodologies, and schools of thought for craf
 **Strengths:**
 - Deeply audience-centric
 - Provides a visual diagnostic tool (the Sparkline) to evaluate any presentation's emotional arc
-- Backed by analysis of hundreds of great speeches (MLK, PersonAN Jobs, etc.)
+- Backed by analysis of hundreds of great speeches (MLK, PersonAM Jobs, etc.)
 - Excellent for keynotes, vision talks, and persuasive pitches
 
 **Codifiability: MODERATE.** The Sparkline structure (what-is/what-could-be oscillation) can be templated. The S.T.A.R. moment types can be prompted for. But the emotional resonance and contrast quality require creative judgment. A skill could enforce the structural pattern and prompt for each element, but content quality depends on the writer.
@@ -202,7 +202,7 @@ Purpose: Landscape of frameworks, methodologies, and schools of thought for craf
 
 ### 9. The Hero's Journey (Campbell, adapted for business)
 
-**Origin:** PersonAO Campbell's "The Hero with a Thousand Faces" (1949). Universal mythic structure adapted for business presentations.
+**Origin:** PersonAN Campbell's "The Hero with a Thousand Faces" (1949). Universal mythic structure adapted for business presentations.
 
 **What it covers:** Three-act transformation story applied to pitches and presentations.
 
@@ -311,11 +311,11 @@ Purpose: Landscape of frameworks, methodologies, and schools of thought for craf
 | Talk Like TED | Carmine Gallo | Delivery, engagement, memorable moments | Speaking skills, TED-style talks | Low |
 | Made to Stick | Chip & Dan Heath | Making ideas memorable (SUCCESs) | Message crafting, content stickiness | High |
 | Building a StoryBrand | Donald Miller | Customer-hero messaging (7-part) | Marketing messages, sales decks | Very High |
-| The Presentation Secrets of PersonAN Jobs | Carmine Gallo | Keynote structure, showmanship | Product launches, keynotes | Low-Moderate |
+| The Presentation Secrets of PersonAM Jobs | Carmine Gallo | Keynote structure, showmanship | Product launches, keynotes | Low-Moderate |
 | Storytelling with Data | Cole Nussbaumer Knaflic | Data visualization, analytical storytelling | Data-heavy presentations | Moderate |
 | Everyday Business Storytelling | Kurnoff & Lazarus | Practical business narrative | Day-to-day business comms | Moderate |
 | Don't Say Um (2025) | Michael Chad Hoeppner | Speaking clarity and confidence | Delivery skills | Low |
-| Get to the Point! (2025) | PersonAP Schwartzberg | Concise, compelling messaging | Message discipline | Moderate |
+| Get to the Point! (2025) | PersonAO Schwartzberg | Concise, compelling messaging | Message discipline | Moderate |
 
 ### Additional Framework: SUCCESs (Made to Stick)
 

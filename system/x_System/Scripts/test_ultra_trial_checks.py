@@ -43,6 +43,15 @@ class UltraPageClassification(unittest.TestCase):
             (dict(site="Flow", url="https://flow.google.com/about",
                   account_labels=["you@personal.example"],
                   has_visible_sign_in=False), "sign-in-required"),
+            (dict(site="Flow", url="https://flow.google.com/u/1/",
+                  account_labels=["Google Account: the owner (you@personal.example), Google membership"],
+                  has_visible_sign_in=False, has_onboarding_dialog=True), "onboarding-required"),
+            (dict(site="Flow", url="https://flow.google.com/u/1/",
+                  account_labels=["Google Account: Owner (you@company.example)"],
+                  has_visible_sign_in=False, has_onboarding_dialog=True), "wrong-account"),
+            (dict(site="Flow", url="https://flow.google.com/u/1/",
+                  account_labels=[],
+                  has_visible_sign_in=False, has_onboarding_dialog=True), "unverified"),
         ]
         for payload, expected in cases:
             with self.subTest(payload=payload):
@@ -53,6 +62,7 @@ class UltraPageClassification(unittest.TestCase):
             dict(site="Flow", url="http://flow.google.com/", account_labels=[], has_visible_sign_in=False),
             dict(site="Flow", url="https://flow.google.com/", account_labels="you@personal.example", has_visible_sign_in=False),
             dict(site="Flow", url="https://flow.google.com/", account_labels=[], has_visible_sign_in="no"),
+            dict(site="Flow", url="https://flow.google.com/", account_labels=[], has_visible_sign_in=False, has_onboarding_dialog="yes"),
             dict(site="Flow", url="https://flow.google.com/", account_labels=["x" * 300], has_visible_sign_in=False),
         ]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):

@@ -14,6 +14,8 @@ from page_performance_lib import DEFAULT_SHEET_ID, PERF_FIELDS
 
 
 GWS_CONFIG_DIR = os.path.expanduser("~/.config/gws-work")
+# Use the reviewed Google route to protect sign-in files.
+GWS_ACCT = str(Path(__file__).resolve().parents[6] / "Scripts/gws-acct")
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,18 +43,18 @@ def col_letter(index_zero_based: int) -> str:
 
 def gws_read(sheet_id: str, rng: str) -> list[list[str]]:
     proc = subprocess.run(
-        ["__HARNESS_HOME__/x_System/Scripts/gws", "sheets", "+read", "--spreadsheet", sheet_id, "--range", rng],
+        [GWS_ACCT, "work", "sheets", "spreadsheets", "values", "get", "--params",
+         json.dumps({"spreadsheetId": sheet_id, "range": rng})],
         capture_output=True,
         text=True,
-        env=gws_env(),
         timeout=60,
     )
     if proc.returncode != 0:
-        raise SystemExit(f"gws sheets +read failed: {proc.stderr.strip()}")
+        raise SystemExit(f"gws-acct sheets read failed: {proc.stderr.strip()}")
     body = proc.stdout
     start = body.find("{")
     if start < 0:
-        raise SystemExit(f"gws sheets +read produced no JSON: {body[:300]}")
+        raise SystemExit(f"gws-acct sheets read produced no JSON: {body[:300]}")
     return json.loads(body[start:]).get("values", [])
 
 

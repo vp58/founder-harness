@@ -17,4 +17,6 @@ approver_id: ""         # your own Discord user id
 discord_server: ""      # the id of your own Discord server; messages to you go nowhere else
 slack_user_id: ""       # your own Slack member id, so your own messages are not taken for a reply
 assistant: ""
+ai: ""                  # which AI runs this folder and its jobs. Change it with: harness model
+ai_model: ""            # blank means the model that app picks itself
 packs: []

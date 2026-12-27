@@ -25,7 +25,7 @@ CODE_FILES = (
     "scripts/run-auto-process.py", "scripts/learn-from-archives.py",
     "scripts/learned_store.py", "scripts/deception_signals.py",
     "scripts/external_obligation_state.py", "scripts/obligation_reconciliation.py",
-    "scripts/reply_owed.py",
+    "scripts/reply_owed.py", "scripts/google_route.py",
     "tests/test_classifier.py", "tests/test_named_regression.py",
 )
 FIXTURE_FILES = (

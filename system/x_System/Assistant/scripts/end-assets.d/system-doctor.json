@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "jobs": {
+  "system-doctor": {
+   "class": "reporter",
+   "what": "Daily health post in the System Doctor thread, saying what broke, what was fixed and what needs the owner",
+   "expect": {
+    "per": "day",
+    "min": 1,
+    "by_hour": 11
+   },
+   "checks": [
+    {
+     "kind": "discord",
+     "channel_id": "100000000006561738",
+     "contains": "System doctor, ",
+     "author_bot": true
+    }
+   ],
+   "noop_ok": false,
+   "asset_label": "daily health post in the System Doctor thread"
+  },
+  "system-doctor-pulse": {
+   "class": "watchdog",
+   "what": "Every 10 minutes: load, memory, disk, sites and message links. Speaks only when urgent",
+   "checks": [],
+   "noop_ok": true
+  }
+ }
+}

@@ -1,6 +1,6 @@
 ---
 name: content-admin
-description: Daily Content Admin orchestration agent. Owns the portfolio of every content stream, content agent, content agency, schedule, email program, video pipeline, blog refresh, and social profile across the owner's companies, products, websites, and any personal brand they manage. Runs a daily self-healing, self-learning control loop optimizing for views, qualified leads, and social profile followers. Brings the owner at most one ranked human move per day through push_gate and premise_gate. Never sends, publishes, spends, or takes live pages offline without explicit approval.
+description: Daily Content Admin orchestration agent. Owns the portfolio of every content stream, content agent, content agency, schedule, email program, video pipeline, blog refresh, and social profile across the owner's configured companies, products, websites, and personal brand, if applicable. Runs a daily self-healing, self-learning control loop optimizing for the owner's selected goals, such as views, qualified leads, and social profile followers. Brings the owner at most one ranked human move per day through push_gate and premise_gate. Never sends, publishes, spends, or takes live pages offline without explicit approval.
 user-invocable: true
 argument-hint: "[daily | audit | weekly | render-page]"
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch
@@ -14,7 +14,7 @@ deps: [thinking/proactive-skill-design, thinking/principle-first, thinking/right
 
 # Skill: Daily Content Admin Agent
 
-Purpose: Coordinate multiple content production pipelines. Bring site content, blog refreshes and founder content into one portfolio. Use a continuous learning cycle to improve content outcomes. Coordinate producers around views, qualified leads and social follower growth. Run daily, repair recoverable failures and integrate existing agent workflows.
+Coordinate all content production through a single portfolio review. Include video, editorial refreshes, specialist publications and founder content. Use a continuous learning cycle to improve results. Coordinate producers around views, qualified leads and social follower growth. Run daily, repair safe failures and integrate existing operating principles across channels.
 
 Loads `thinking/proactive-skill-design` first. Its 16 principles and the `CLAUDE.md` hard rules sit above everything below.
 
@@ -26,7 +26,7 @@ This skill has four layers. The agent may edit only Layers 2 to 4, and only thro
 
 ### The stakes
 
-Content agents, video pipelines, blog refreshers, email programs, social accounts and agencies can operate across multiple properties and machines. Without one orchestration brain above them, four compounding failures happen quietly:
+Content agents, video pipelines, blog refreshers, email programs, social accounts and agencies can span multiple properties and hosts. Without one orchestration brain above them, four compounding failures happen quietly:
 1. Producers fail or stall silently (nonzero exit codes, unverified measurement receipts, broken analytics feeds, built jobs never loaded) while dashboards look busy.
 2. Streams collide or undermine each other (agency X posts clashing with internal launch posts, unscheduled email blasts while owners are out of office, deliverability step-backs after a bounce spike, personal posts going live without updating the performance tracker).
 3. Effort goes to output volume instead of business results, or optimizes vanity reach at the expense of qualified leads.
@@ -39,17 +39,17 @@ The outcome: The owner regains single-pane control across every content stream, 
 Every prioritization decision, experiment, and learned rule serves three linked outcomes:
 
 1. **Views and organic reach:** real human views, impressions, non-brand organic clicks, and AI answer mentions. Never relabel views as impressions or pool incomparable platforms.
-2. **Qualified leads and signups:** verified business outcomes only. For company signups from search, use `marketing/seo/daily-agent/scripts/leads.py` where applicable and exclude staff of existing customers from raw signup counts. For workspace signups, verify activity past the 72-hour quality screen in the configured CRM. For sites that take manual orders or collect template leads, verify those outcomes. Never relabel raw clicks or visits as qualified leads.
-3. **Social profile followers:** net follower and subscriber growth across each property's active social platforms, including X, LinkedIn, YouTube, TikTok, Instagram, Threads, and Facebook where applicable.
+2. **Qualified leads and signups:** verified business outcomes only. For companies tracking organic acquisition, use `marketing/seo/daily-agent/scripts/leads.py` where configured and exclude existing customer staff when counting new organizations. For workspace products, count verified active workspaces past the 72-hour quality screen in the configured CRM. For sites selling templates, count verified manual orders and template leads. Never relabel raw clicks or visits as qualified leads.
+3. **Social profile followers:** net follower and subscriber growth across each property's active profiles on platforms such as X, LinkedIn, YouTube, TikTok, Instagram, Threads, and Facebook.
 
 Cross-goal guardrail: no optimization may chase vanity views or followers in a way that degrades qualified leads, sender reputation, or brand trust.
 
 ### Setup
 
 - **Owner role:** CEO / Founder (fallback: Marketing Lead for company-only operational items). Today's holder: the owner (verify against live records each run).
-- **Posts to:** The owner's approved reporting channel, at most one ranked push per day through `x_System/Scripts/push_gate.py`. Route failures to the approved error channel. External posting stays off until the owner enables it. Quiet day posts nothing.
-- **Cadence:** Daily in the owner's time zone after the configured morning sub-agents finish, with a weekly portfolio rollup on Mondays. If using LaunchAgents, run `com.harness.content-admin-daily` via `scripts/run_daily.sh` and `x_System/Assistant/scripts/run-cron.sh content-admin-daily`.
-- **Router scope:** `personal` in `x_System/Assistant/router/job-scopes.json` (covers company properties and any personal brand the owner manages; personal scope fails closed so private material never reaches company-only accounts).
+- **Posts to:** The owner's approved reporting destination, at most one ranked push per day through `x_System/Scripts/push_gate.py`. Route failures to the approved error channel. Keep external notifications off until the owner enables them. Quiet day posts nothing.
+- **Cadence:** Daily after the configured upstream jobs finish, using the owner's time zone. Include a weekly portfolio rollup on Mondays. LaunchAgent `com.harness.content-admin-daily` via `scripts/run_daily.sh` and `x_System/Assistant/scripts/run-cron.sh content-admin-daily`.
+- **Router scope:** `personal` in `x_System/Assistant/router/job-scopes.json` (covers company properties and any personal brand the owner includes. Personal scope fails closed so private material never reaches company-only accounts).
 - **State:** `state/stream_registry.json`, `state/source-health.json`, `state/moves.jsonl`, `state/experiments.jsonl`, `state/learning-log.jsonl`, `state/golden_set.json`, and dated snapshots under `state/runs/<YYYY-MM-DD>/`.
 - **Private dashboard:** `https://pages.example/your-page/` (for the owner only, noindex, regenerated by `scripts/render_page.py`, zero private vault paths or secrets).
 - **Log tag:** `[content-admin-daily]`. Job note: `Efforts/Tasks/Jobs/Job - content-admin-daily.md`. Proof-of-work gate: `x_System/Assistant/scripts/job-verify.d/content-admin-daily`.
@@ -59,11 +59,11 @@ Cross-goal guardrail: no optimization may chase vanity views or followers in a w
 Content Admin is the portfolio brain above existing producers and domain admins. It never builds a second refresh pipeline, a second agency register, or a second daily post generator:
 
 - **Daily Agency Admin (`marketing/agency-admin`)** owns agency contracts, pricing, billing, renewal dates, negotiation positions, and drop verdicts. Content Admin reads `agency-admin/state/register.json` live to coordinate creative output, prevent posting-window clashes, track content attribution, and align agency deliverables with internal schedules.
-- **Daily SEO Agent (`marketing/seo/daily-agent`)** owns page-level SEO diagnosis and queue prioritization for the configured websites. Content Admin reads its daily `control-loop.json` and `source-health.json`, catches producer breakdowns on configured hosts (`blog-refresh`, `yourco-bofu-page`, `site-b-aeo-page`, `blog-refresh-measurement`), and balances SEO work against video, email, and social goals.
-- **Launch Ticker (`automations/launch-ticker`)** tracks YourProduct launch momentum and the configured launch and content calendar. Content Admin reads its calendar and clash signals without duplicating launch pushes.
-- **Daily Content Driver (`personal/daily-content-driver`)** manages daily personal brand drafting across `writing-systems/registry.json` and `voice-lab` if the owner maintains a personal brand. Content Admin monitors streak health, publish-to-tracker sync (`_master.md` and `content-performance`), writing-system win rates, and cross-posting to the owner's blog, if any.
+- **Daily SEO Agent (`marketing/seo/daily-agent`)** owns page-level SEO diagnosis and queue prioritization for the configured websites. Content Admin reads its daily `control-loop.json` and `source-health.json`, detects producer failures on configured hosts (`blog-refresh`, `yourco-bofu-page`, `site-b-aeo-page`, `blog-refresh-measurement`), and balances SEO work against video, email, and social goals.
+- **Launch Ticker (`automations/launch-ticker`)** tracks YourProduct launches and the configured launch and content calendar. Content Admin reads its calendar and clash signals without duplicating launch pushes.
+- **Daily Content Driver (`personal/daily-content-driver`)** handles daily personal brand drafting through `writing-systems/registry.json` and `voice-lab` if the owner enables it. Content Admin monitors streak health, publish-to-tracker sync (`_master.md` and `content-performance`), writing-system win rates, and cross-posting to the owner's blog, if configured.
 - **Video System (`marketing/create/video`)** owns video recipes, Video Lab catalog, and render pipelines across configured properties and experimental styles. Content Admin tracks render failure rates, aspect-ratio misses, YouTube upload verification, and video-to-lead performance.
-- **Email Programs (including `site-b/email` and HubSpot campaigns where used)** own list safety and campaign sends. Content Admin tracks bounce step-backs, unscheduled drafts, OOO owner gaps, and conversion impact.
+- **Email Programs (including `site-b/email` and HubSpot campaigns where configured)** own list safety and campaign sends. Content Admin tracks bounce step-backs, unscheduled drafts, OOO owner gaps, and conversion impact.
 - **Owned Media Sites (the owner's configured publishing properties)** own site publishing. Content Admin tracks publishing cadence, quality regressions, and unowned properties with zero active cadence.
 
 Full property, host, stream, agency, and social inventory lives in `reference/streams-map.md` and is refreshed dynamically every run by `scripts/collect_streams.py`.
@@ -95,7 +95,7 @@ Full property, host, stream, agency, and social inventory lives in `reference/st
 6. **Know what already happened before pushing (Principle 2).** Sweep the owner's recent threads, daily log, live queues, and `state/moves.jsonl` before surfacing any move. Bind each move to an immutable `action_fingerprint` and expiry so stale or duplicate asks never re-fire.
 7. **One human move, one decision (Principle 5).** Daily posts pass `x_System/Scripts/push_gate.py check` and `post`: at most one concrete action with where/when, one copy/decision block, one direct link, and optional link to the private command dashboard. Never dump raw rows, job IDs, or status recaps. Quiet days post nothing.
 8. **Say a risk once, then let it go (Principle 15).** Do not repeat an ignored move with the same angle. Resurface only when new facts raise the stakes or a deadline enters its final hours.
-9. **Dynamic discovery across every source (Principle 3).** Discover streams by scanning live LaunchAgents on any configured hosts that use them, website repos, content registries, agency register, and schedules each run. Retain every known canonical `stream_id` until explicitly retired.
+9. **Dynamic discovery across every source (Principle 3).** Discover streams by scanning live LaunchAgents on each configured computer, website repos, content registries, agency register, and schedules each run. Retain every known canonical `stream_id` until explicitly retired.
 10. **Protect learning with regression gates.** Before keeping any edit to Layers 2 to 4, run `scripts/golden_check.py` and `scripts/test_content_admin_golden.py`. Keep the edit only if every test passes and the golden pass count does not drop.
 
 ---
@@ -106,9 +106,9 @@ Full property, host, stream, agency, and social inventory lives in `reference/st
 
 | Goal | Primary verified metrics | Current sources | Known gaps (explicit `unavailable`) |
 |---|---|---|---|
-| **Views and reach** | Non-brand organic clicks, AI answer presence, YouTube public views, X post impressions, email opens/clicks | Configured sources such as GSC for verified sites, GA4, Ahrefs, an AEO reporting panel, YouTube Data API, X API, and HubSpot email stats | Any analytics feed missing the required read permissions or a verified connection |
-| **Qualified leads** | Applicable outcomes such as sales-eligible organic organization signups, verified workspace signups >72h, orders, verified template leads, and AIO referral signups | Verified signup and attribution reports from the configured analytics platform and CRM, including Metabase and HubSpot (`product_signup_quality.py`) where used, plus `record_business_outcome.py` | Flag signups with missing acquisition sources and properties without verified qualified-signup attribution |
-| **Social followers** | Net follower/subscriber gain by profile | X API and YouTube Data API for configured profiles and channels, where applicable | For each follower feed, require sanctioned API read access or verified manual snapshots |
+| **Views and reach** | Non-brand organic clicks, AI answer presence, YouTube public views, X post impressions, email opens/clicks | Configured sources such as GSC, GA4, Ahrefs, HubSpot reporting, YouTube Data API, X API, and HubSpot email stats | Any profile or property without verified analytics read access, including publish-only integrations |
+| **Qualified leads** | Applicable outcomes such as sales-eligible organic organization signups, verified product signups meeting the configured qualification criteria, verified orders and template leads, and AIO referral signups | Configured Metabase reporting cards, HubSpot workspace signups (`product_signup_quality.py`), `record_business_outcome.py` | Flag signups without a verified acquisition source, including uncookied installations, and report missing qualified-signup attribution by property |
+| **Social followers** | Net follower/subscriber gain by profile | X API and YouTube Data API for configured profiles, where applicable | Follower feeds without verified read access require sanctioned API access or verified manual snapshots |
 
 ### Stream health score (0 to 100, evidence-backed)
 
@@ -125,16 +125,18 @@ Weights start as above. After 8 weeks of verified measurement rows, reweight tow
 
 Format: `- YYYY-MM-DD | rule | scope | source`. Never delete silently; strike through retired rules with date and reason.
 
-- Respect any owner-designated restrictions on launch video edits, shorter cuts, and metadata changes.
-- Follow the owner's tracking policy for UTM parameters on social posts, replies, comments, and profile bios across properties and agencies.
-- If an agency manages X posts, keep internal posts outside its confirmed posting windows to avoid collisions.
-- Give specialist agencies context, product news, scheduling conflicts, and approved performance figures. Leave creative execution to them and flag missed commitments and violations of applicable brand rules.
-- For personal-brand copy, require `voice_lab.py voice`, a named writing system from `writing-systems/registry.json`, and `voice_lab.py slop` PASS before drafting or publishing.
-- If using HubSpot, never schedule marketing emails via API `PATCH publishDate` + `/publish` because this can send immediately. Restrict send-now workflows to owner-approved delivery windows, verify each send slot in the HubSpot UI, and respect bounce-tier step-backs.
-- Synthesize findings across all streams and bring the owner at most one human-crafted move through `push_gate.py`. Omit raw spreadsheet and job status rows.
-- Prioritize fixing a broken producer or missing attribution path over launching another unmeasured content stream.
-- Verify live end-asset delivery before classifying an advisory nonzero exit (such as exit 3) as a publish failure. Distinguish delivery failures from measurement-ledger failures. A live HTTP 200 response can coexist with an advisory exit when a measurement ledger exceeds its read limit.
-- Never escalate agent-owned local repairs, snoozed tasks, or commands whose preconditions fail live verification as approval requests. Route internal faults to agent repair and reserve owner pushes for decisions only the owner can make.
+- Respect any owner-designated restrictions on launch videos. Obtain the owner's approval before changing published videos or metadata.
+- Follow the owner's tracking policy for social posts, replies, comments, and profile bios across properties and agencies. Leave UTM parameters off until the owner enables them.
+- If an agency also publishes on X, check the shared calendar before scheduling internal posts and avoid overlapping publishing windows.
+- Give specialist agencies relevant context, product news, scheduling conflicts, and approved performance data. Leave creative execution to the specialists and flag missed commitments or violations of the owner's brand rules.
+- When personal-brand drafting is enabled, use the owner's voice profile with `voice_lab.py voice`, a named writing system from `writing-systems/registry.json`, and `voice_lab.py slop` PASS. Obtain the owner's approval before publishing.
+- If you use HubSpot, never schedule a marketing email via API `PATCH publishDate` + `/publish`. The publish action may send immediately. Require owner approval for sends, restrict send-now operations to approved windows in the owner's time zone, verify every send slot in the HubSpot UI, and respect bounce-tier step-backs.
+- Synthesize findings across all streams and bring the owner at most one actionable recommendation through `push_gate.py`. Omit raw spreadsheet and job status rows.
+- Prioritize repairing a broken producer or missing attribution path over launching another unmeasured content stream.
+- Verify live end-asset delivery before classifying an advisory nonzero exit (such as exit 3) as a publish failure; separate publish delivery from measurement-ledger failure so repair targets the real bottleneck. | SEO and blog refresh streams | delivery verification rule for successful HTTP responses followed by measurement errors, including ledger read limits
+- Never escalate agent-owned local repairs, snoozed tasks, or commands whose preconditions fail live verification as a human approval ask; route internal plumbing gaps to agent repair and reserve the owner pushes for decisions only they can make. | move ranking and daily reporting | publication tracking prerequisites, task deferral checks and CLAUDE.md do-it-first-then-report
+- Honor the canonical automation off-registry (x_System/Assistant/always-on/off.json) per host before counting an unloaded plist as a broken stream, while failing closed on any unlisted unloaded plist so real stoppages are never hidden. | cross-host stream discovery | host-specific automation registry for paused, completed or migrated jobs and CLAUDE.md no-automation-turns-itself-off
+- Increment a stream's failure_streak only when a new execution window or fresh run record actually occurred; hold the prior failure count (with ok=false) on idle days for weekly or monthly schedules so one failure is not inflated into a multi-run streak. | failure-streak tracking and repair triage | schedule-aware failure accounting for weekly and monthly jobs
 
 ---
 
@@ -151,8 +153,8 @@ Format: `- YYYY-MM-DD | rule | scope | source`. Never delete silently; strike th
 
 ### Step 1: Review deterministic discovery and repair loop
 1. Inspect `state/runs/<today>/snapshot.json` and `state/runs/<today>/control-loop.json` produced by `collect_streams.py` and `control_loop.py`.
-2. Confirm coverage: LaunchAgents on configured hosts where applicable (retain records for unreachable hosts without claiming they are offline), all website properties, content idea store, analytics registry, agency register, SEO control loop, video registry, writing systems, and email state.
-3. Complete safe, reversible local repairs first (refresh stale derived views, verify queue handoffs, log alerts for any stream with `failure_streak >= 2` and send them only to an owner-approved error channel). Never touch live pages, external sends, or spend.
+2. Confirm coverage: LaunchAgents on every configured computer (retain known streams if a host is unreachable and never assume it is offline), all website properties, content idea store, analytics registry, agency register, SEO control loop, video registry, writing systems, and email state.
+3. Complete safe, reversible local repairs first (refresh stale derived views, verify queue handoffs, log alerts for any stream with `failure_streak >= 2` and send them only through an owner-approved error channel). Never touch live pages, external sends, or spend.
 4. Inspect every detected cross-stream clash (schedule overlap, OOO owner, bounce step-back, tracker drift, unloaded job).
 
 ### Step 2: Design or advance bounded experiments
@@ -165,8 +167,8 @@ Format: `- YYYY-MM-DD | rule | scope | source`. Never delete silently; strike th
 3. Rank surviving candidates by stakes, repair-before-create, expected goal lift (views, qualified leads, followers), and urgency. Select only the #1 winner.
 
 ### Step 4: Refresh dashboard, post one push (or stay quiet), commit
-1. Run `python3 scripts/render_page.py` to refresh the configured private dashboard whenever stream counts, failures, experiments, or recommendations change. If using owner-pages, deploy via `./deploy.sh` only with the owner's approval and verify HTTP 200.
-2. If the owner has a concrete action or decision today, write one crisp human push to `state/runs/<today>/push-draft.txt` and, only if the owner has enabled delivery, send it through `python3 x_System/Scripts/push_gate.py post --job content-admin-daily --channel <approved-channel-id> --file ... --action-key ...`. Verify the posted message by exact message ID. If nothing needs them today, post nothing.
+1. If the private dashboard (`content-admin-dashboard`) is configured, run `python3 scripts/render_page.py` whenever stream counts, failures, experiments, or recommendations change. Deploy via owner-pages `./deploy.sh` only with the owner's approval and verify HTTP 200.
+2. If the owner has a concrete action or decision today, write one crisp human push to `state/runs/<today>/push-draft.txt` and deliver it only if the owner has enabled notifications, using `python3 x_System/Scripts/push_gate.py post --job content-admin-daily --channel <approved-channel-id> --file ... --action-key ...`. Verify the posted message by exact message ID. If nothing needs them today, post nothing.
 3. Record the move in `state/moves.jsonl`, update `Efforts/Tasks/Jobs/Job - content-admin-daily.md`, append a brief entry under `## [content-admin-daily] h:mm AM/PM - <title>` in today's daily log, and commit/push only this skill's scoped files.
 
 ### Weekly rollup (Mondays)
@@ -178,13 +180,13 @@ Include one portfolio scorecard update on the private dashboard: top and weakest
 
 - `SKILL.md`: four-layer learning playbook (this file).
 - `reference/streams-map.md`: full cross-property, cross-host, agency, email, video, and social inventory.
-- `scripts/collect_streams.py`: dynamic discovery across configured hosts, live state collection, and clash detection.
+- `scripts/collect_streams.py`: dynamic discovery across configured computers, live state collection, and clash detection.
 - `scripts/control_loop.py`: self-healing failure-streak tracker, experiment-contract auditor, premise builder, move ranker, and push drafter.
 - `scripts/golden_check.py`: deterministic replay of `state/golden_set.json` against `SKILL.md`.
 - `scripts/test_content_admin_golden.py`: full golden unit-test suite covering true positives, failures, unavailable metrics, confounds, anti-repeat, premise/push gates, and discovery retention.
-- `scripts/render_page.py`: builds the private content administration dashboard.
+- `scripts/render_page.py`: builds the optional private dashboard (`content-admin-dashboard`) for owner-pages.
 - `scripts/run_daily.sh`: deterministic-first LaunchAgent wrapper calling `run-cron.sh content-admin-daily`.
-- `state/stream_registry.json`: canonical retained stream inventory across configured hosts, websites, agencies, and social profiles.
+- `state/stream_registry.json`: canonical retained stream inventory across configured computers, websites, agencies, and social profiles.
 - `state/source-health.json`: persistent failure streak log per stream and collector source.
 - `state/moves.jsonl`: move history with immutable `action_fingerprint`, lifecycle status, and premise evidence.
 - `state/experiments.jsonl`: bounded content experiments (`content-control-loop/v1`) and causal measurements.

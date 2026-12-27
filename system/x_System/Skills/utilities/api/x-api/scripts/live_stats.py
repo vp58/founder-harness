@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Live post stats for drafts: read fresh, record the read time, block stale numbers.
 
-Rule live-stats-in-drafts (added after Owner spotted stale metrics in drafts):
-A morning content
-driver read a launch post once (e.g. 250,000 views, 600 bookmarks,
-40 reposts) and the same figures sat in social drafts and
-a teammate's Slack card for 14 hours. By evening bookmarks had fallen to 585, so
+Rule live-stats-in-drafts: never let stale social metrics linger in drafts.
+For example, a morning content job might read a
+launch post's stats once (e.g., 100,000 views, 600 bookmarks, 40 reposts)
+and those same figures sat in social drafts and a teammate's Slack card
+for 14 hours; by evening, live bookmarks had fallen to 585, so
 "600 people bookmarked it" had become false.
 
 The stake: a number in a post under Owner's name, or in a message to a teammate,
@@ -124,16 +124,53 @@ def stat_figures(text: str, tweet_ids: list[str] | None = None) -> list[tuple[st
     return out
 
 
-# Incident: a blog refresh change log said "40% keyword overlap"; 40 had once been a
-# tracked post's repost count, so the gate tried a live X read, a worker host could not read the X
-# key, and the whole Slack thread change log was blocked. A figure under SMALL_STAT counts as a
-# post stat only when a stat word sits right next to it ("40 reposts", "likes: 500") and it is
-# not a percentage. Large figures (exact matches like 250,000) still count anywhere.
+# Incident: a blog change log contained a percentage (e.g., "44% overlap") that happened to
+# match a tracked post's repost count, so the gate tried a live X read, a second computer
+# could not read the X key, and the whole Slack update was blocked. A figure under SMALL_STAT counts as a
+# post stat only when a stat word sits right next to it ("42 reposts", "likes: 880") and it is
+# not a percentage. Large figures (exact matches like 100,000) still count anywhere.
+# A word like "shared" near a calendar date can match
+# STAT_WORD_RE while the day matches a tracked post's quote_count, causing a spurious X API
+# call (and a block on a transient Keychain timeout) over a calendar date. Skip calendar dates
+# and clock times for figures under SMALL_STAT.
 SMALL_STAT = 1000
 STAT_WORD_RE = re.compile(r'view|impression|bookmark|repost|retweet|like|repl|quote|engagement|share|save', re.I)
+_MONTHS = (
+    r'Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|'
+    r'Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?'
+)
+MONTH_BEFORE_RE = re.compile(r'\b(?:' + _MONTHS + r')\.?\s+$', re.I)
+MONTH_AFTER_RE = re.compile(r'^\s+(?:' + _MONTHS + r')\.?\b', re.I)
+ISO_DATE_BEFORE_RE = re.compile(r'\b\d{4}-\d{1,2}-$')
+SLASH_DATE_BEFORE_RE = re.compile(r'(?<!\d)(?:0?[1-9]|1[0-2])/$')
+SLASH_DATE_AFTER_RE = re.compile(r'^/(?:0?[1-9]|1[0-2])/\d{2,4}\b')
+TIME_BEFORE_RE = re.compile(r'\b\d{1,2}:$')
+TIME_AFTER_RE = re.compile(r'^:\d{2}\b')
+
+
+def _is_date_or_time(text: str, m: re.Match, v: int) -> bool:
+    if ',' in m.group(1):
+        return False
+    before = text[max(0, m.start() - 20):m.start()]
+    after = text[m.end():m.end() + 20]
+    if 1 <= v <= 31:
+        if MONTH_BEFORE_RE.search(before) or MONTH_AFTER_RE.search(after):
+            return True
+        if ISO_DATE_BEFORE_RE.search(before):
+            return True
+        if SLASH_DATE_BEFORE_RE.search(before) and not after.startswith('/'):
+            return True
+        if SLASH_DATE_AFTER_RE.search(after):
+            return True
+    if 0 <= v <= 59 and (TIME_BEFORE_RE.search(before) or TIME_AFTER_RE.search(after)):
+        return True
+    return False
 
 
 def _stat_context(text: str, m: re.Match) -> bool:
+    v = _num(m.group(1))
+    if _is_date_or_time(text, m, v):
+        return False
     after = text[m.end():m.end() + 30]
     if after.lstrip().startswith(('%', 'percent')):
         return False

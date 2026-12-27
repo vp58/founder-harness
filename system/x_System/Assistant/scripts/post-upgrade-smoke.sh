@@ -56,6 +56,35 @@ check "Slack auth" "$VPY" "$VAULT/x_System/Skills/utilities/api/slack-api/script
 check "HubSpot read" "$VPY" "$VAULT/x_System/Skills/utilities/api/hubspot/scripts/hubspot_deals.py" pipelines
 check "Discord script loads" "$VPY" "$VAULT/x_System/Skills/utilities/api/discord-api/scripts/request_approval.py" --help
 check "Keychain no-UI read (google-seo-token)" bash -c "v=\$('$VAULT/x_System/Scripts/get-secret.sh' google-seo-token 2>/dev/null); [ \${#v} -gt 0 ]"
+check "Tailscale reaches Mini" tailscale ping -c 1 192.0.2.183
+
+# Tailscale daemon vs CLI version (daemon restart or unlock needs sudo, report only)
+ts_status_err=$(tailscale status 2>&1 >/dev/null || true)
+if echo "$ts_status_err" | grep -q 'client version'; then
+  ts_cli_v=$(tailscale version 2>/dev/null | head -1)
+  ts_srv_v=$(tailscale status --json 2>/dev/null | "$VPY" -c 'import json,sys; d=json.load(sys.stdin); print((d.get("Version") or "").split("-",1)[0])' 2>/dev/null || true)
+  ts_lbl=""
+  for cand in sh.brew.tailscale homebrew.mxcl.tailscale; do
+    if /bin/launchctl print "system/$cand" >/dev/null 2>&1; then ts_lbl="$cand"; break; fi
+  done
+  ts_cmp=$("$VPY" -c '
+import sys
+def sv(s):
+    p = s.strip().split("-", 1)[0].lstrip("v").split(".")
+    return tuple(int(x) for x in p) if p and all(x.isdigit() for x in p) else ()
+c, s = sv(sys.argv[1]), sv(sys.argv[2])
+print("cli_behind" if c and s and c < s else "daemon_behind" if c and s and s < c else "mismatch")
+' "${ts_cli_v:-}" "${ts_srv_v:-}" 2>/dev/null || echo "mismatch")
+  if [[ "$ts_cmp" == "cli_behind" ]]; then
+    fail "tailscale daemon matches CLI" "CLI (${ts_cli_v}) is behind daemon (${ts_srv_v}), check Homebrew permissions and relink tailscale"
+  elif [[ -n "$ts_lbl" ]]; then
+    fail "tailscale daemon matches CLI" "daemon (${ts_srv_v:-older}) is behind CLI (${ts_cli_v:-newer}), restart system/${ts_lbl} with launchctl bootout and bootstrap"
+  else
+    fail "tailscale daemon matches CLI" "CLI (${ts_cli_v:-?}) does not match daemon (${ts_srv_v:-?}), restart tailscaled with launchctl bootout and bootstrap"
+  fi
+else
+  pass "tailscale daemon matches CLI"
+fi
 
 echo "---"
 [[ $fails -eq 0 ]] && echo "ALL PASS" || echo "$fails FAILED"

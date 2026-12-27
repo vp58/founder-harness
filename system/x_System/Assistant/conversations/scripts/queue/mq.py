@@ -146,8 +146,8 @@ def enqueue(
     present (a duplicate / retry). Either way the message is durably recorded
     exactly once. ack-once invariant lives here.
     """
-    # Never record a row with no message id or no body (during a burst,
-    # a listener can write an empty-id row that triggers a page in #errors as a
+    # Never record a row with no message id or no body (an empty-id row
+    # can trigger a false alert in #errors as a
     # dead letter with no real message behind it). Nothing to dispatch; refuse it.
     if not str(message_id or "").strip() or not str(body or "").strip():
         import sys
@@ -181,11 +181,11 @@ def mark_acked(conn: sqlite3.Connection, message_id: str) -> None:
 # ---------------------------------------------------------------------------
 
 # Top-level #chat posts: every top-level message opens its OWN new
-# thread and session, so they share no ordering lane. Previously they all keyed
+# thread and session, so they share no ordering lane. Do not key them all
 # on the #chat channel id, so ONE spawned top-level row blocked every new
 # top-level post until the 2h reaper ran ("drain-one returns null"). Top-level
 # rows are now exempt from the per-chat_id in-flight lock; thread replies keep it.
-TOP_LEVEL_CHAT_ID = "YOUR_TOP_LEVEL_CHANNEL_ID"
+TOP_LEVEL_CHAT_ID = "100000000004857199"
 
 
 def claim_next(conn: sqlite3.Connection) -> Optional[sqlite3.Row]:
@@ -238,7 +238,7 @@ def claim_specific(conn: sqlite3.Connection, message_id: str) -> Optional[sqlite
     """Atomically claim ONE named row, under the same rule as claim_next.
 
     For a deterministic caller that enqueued a row itself and wants to dispatch
-    that exact row now (for example a UI button that starts a chat,
+    that exact row now,
     without taking some other message that is waiting for the
     listener. The per-thread rule is unchanged: a thread reply is only claimed
     when its thread has no row in flight; a top-level row is always claimable.
@@ -375,8 +375,8 @@ def release_claim(conn: sqlite3.Connection, message_id: str) -> None:
 def requeue(conn: sqlite3.Connection, message_id: str, reason: str = "") -> bool:
     """Return a row whose worker died (listener restart/reboot) to 'received'.
 
-    Added after a reboot killed in-flight workers: the restarted
-    listener had no sanctioned way to re-dispatch 'spawned' rows, so it called
+    If a reboot kills in-flight workers, the restarted
+    listener must re-dispatch 'spawned' rows through the queue. Avoid calling
     mark-errored to free the lane and dispatched by hand. That paged #errors
     with a false "dead-letter: need attention" WARN for four messages that were
     in fact being handled. requeue is the correct transition: the row goes back
@@ -393,6 +393,52 @@ def requeue(conn: sqlite3.Connection, message_id: str, reason: str = "") -> bool
         ((("requeued: " + reason)[:2000]) if reason else None, now, message_id),
     )
     return cur.rowcount > 0
+
+
+# A message whose worker was never started. The listener can die
+# between dispatch.py and the launch. If an older worker was live on that thread,
+# its reply then read as the answer to the newer message, and the row was closed
+# unanswered. Every launch writes a log named <session8>-<local time stamp>.log, so "no
+# log since the dispatch" is the proof that nobody was started for the row.
+LAUNCH_LOG_DIR = Path(os.environ.get("CX_LAUNCH_LOG_DIR")
+                      or VAULT_ROOT / "x_System/Assistant/logs/cx-chat-headless")
+NEVER_LAUNCHED = "no worker was started for this message"
+
+
+def worker_launched(r: Any) -> bool:
+    """A worker was started for this row's conversation at or after its dispatch.
+    Unknown (no session, no dispatch time, unreadable folder) counts as yes, so
+    doubt never starts a second worker."""
+    import datetime as _dt
+    import re as _re
+    from zoneinfo import ZoneInfo
+    if r["state"] != "dispatched" or not (r["session_id"] and r["thread_id"] and r["dispatched_at"]):
+        return True
+    try:
+        names = os.listdir(LAUNCH_LOG_DIR)
+    except OSError:
+        return True
+    pat = _re.compile(_re.escape(r["session_id"][:8]) + r"-(\d{8}-\d{6})\.log$")
+    since = int(r["dispatched_at"])
+    for m in filter(None, map(pat.match, names)):
+        when = _dt.datetime.strptime(m.group(1), "%Y%m%d-%H%M%S").replace(tzinfo=ZoneInfo(_owner_settings.time_zone()))
+        if when.timestamp() >= since:
+            return True
+    return False
+
+
+def requeue_unlaunched(conn: sqlite3.Connection, *, min_age: float = 600,
+                       now: Optional[float] = None) -> list[str]:
+    """Put 'dispatched' rows nobody started a worker for back in the queue, once each."""
+    n = now if now is not None else time.time()
+    moved = []
+    for r in conn.execute("SELECT * FROM messages WHERE state='dispatched' AND updated_at < ?",
+                          (n - min_age,)).fetchall():
+        if NEVER_LAUNCHED in (r["error"] or "") or worker_launched(r):
+            continue
+        if requeue(conn, r["message_id"], NEVER_LAUNCHED):
+            moved.append(r["message_id"])
+    return moved
 
 
 # ---------------------------------------------------------------------------
@@ -490,10 +536,10 @@ def _replied_after(session_id: Optional[str], received_at: Optional[float],
                    base: Optional[Path] = None) -> bool:
     """True when the transcript shows a 'claude' turn after this message's own turn.
 
-    Fix: the listener does not always hold one-in-flight per thread, so
-    a later user message made the LAST turn 'user' and delivered rows were wrongly
-    dead-lettered (many false alerts, every one answered within
-    minutes). Proof here: find the first 'user' turn at or after the message's
+    The listener does not always hold one-in-flight per thread, so
+    a later user message can make the LAST turn 'user'. Do not treat that as
+    proof that an earlier message went unanswered.
+    To verify delivery, find the first 'user' turn at or after the message's
     receive minute, then require a 'claude' turn after it. With no matching user
     turn, require a 'claude' turn strictly after the receive minute.
     """
@@ -507,7 +553,7 @@ def _replied_after(session_id: Optional[str], received_at: Optional[float],
                  if (root / sub / f"{session_id}.md").exists()), None)
     if path is None:
         return False
-    tz = ZoneInfo(_owner_settings.time_zone())  # set to your own timezone
+    tz = ZoneInfo(_owner_settings.time_zone())
     start = _dt.datetime.fromtimestamp(received_at, tz).replace(second=0, microsecond=0)
     pat = _re.compile(r"^### (\d{4}-\d\d-\d\d \d\d:\d\d) E[SD]T, (claude|user)\s*$")
     seen_own_turn = False
@@ -529,8 +575,8 @@ def _replied_after(session_id: Optional[str], received_at: Optional[float],
 def _registry_session(chat_id: Optional[str], base: Optional[Path] = None) -> Optional[str]:
     """Session that owns a Discord thread, from the conversation registry.
 
-    Rows queued without a session_id cannot
-    prove delivery, so answered messages can stay 'spawned' for 6h, inflate the
+    Rows queued without a session_id need another way to
+    prove delivery. Otherwise answered messages can remain 'spawned', inflate the
     in-flight depth and were falsely dead-lettered to #errors.
     """
     if not chat_id:
@@ -597,6 +643,9 @@ def reap_spawned(
     skipped: list[dict[str, Any]] = []
     for r in rows:
         speaker = _transcript_last_speaker(r["session_id"], base=base)
+        if not worker_launched(r):
+            skipped.append({"message_id": r["message_id"], "reason": NEVER_LAUNCHED})
+            continue
         if delivery_proven(r, base=base):
             if apply:
                 mark_done(conn, r["message_id"])
@@ -761,7 +810,7 @@ def metrics(conn: sqlite3.Connection) -> dict[str, Any]:
     out["errored_unacked_count"] = r["c"] if r else 0
 
     # Only messages nobody has picked up. A claimed row with no eye recorded is being
-    # worked on, not ignored. Exclude it to avoid false alerts.
+    # worked on, not ignored.
     r = conn.execute(
         "SELECT MIN(received_at) m FROM messages WHERE acked_at IS NULL "
         "AND state='received'"
@@ -777,7 +826,7 @@ def metrics(conn: sqlite3.Connection) -> dict[str, Any]:
     #
     # The age is anchored at the moment the row BECAME claimable: the later of
     # its received_at and the time its same-thread predecessor went terminal
-    # for that thread. Anchoring on received_at alone means that the
+    # . Anchoring on received_at alone means that the
     # instant the reaper frees a lane, a follow-up that has been correctly
     # serialized for an hour was reported as "undispatched for 4700s" before the
     # drainer had any chance to pick it up, so every lane release paged #errors.
@@ -793,7 +842,7 @@ def metrics(conn: sqlite3.Connection) -> dict[str, Any]:
     # COALESCE the age anchor so a row that reached 'spawned' with a NULL
     # claimed_at (an orphan that skipped the claim timestamp) still ages here
     # instead of being invisible: fall back to dispatched_at, then received_at.
-    # Before this, the 3 oldest orphans (NULL claimed_at, very old) never showed..
+    # Before this, the 3 oldest orphans (NULL claimed_at, ~138h) never showed.
     r = conn.execute(
         "SELECT MIN(COALESCE(claimed_at, dispatched_at, received_at)) AS mn "
         "FROM messages WHERE state IN ('claimed','dispatched','spawned')"

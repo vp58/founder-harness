@@ -63,6 +63,13 @@
   "x_System/Assistant/bootstrap/generated/claude-root.md",
   "x_System/Assistant/bootstrap/generated/codex/part-01.md",
   "x_System/Assistant/bootstrap/generated/codex/part-02.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-03.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-04.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-05.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-06.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-07.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-08.md",
+  "x_System/Assistant/bootstrap/generated/codex/part-09.md",
   "x_System/Assistant/bootstrap/generated/core.md",
   "x_System/Assistant/bootstrap/generated/profile-local-model.md",
   "x_System/Assistant/bootstrap/generated/rules/calls.md",
@@ -70,6 +77,8 @@
   "x_System/Assistant/bootstrap/generated/rules/company.md",
   "x_System/Assistant/bootstrap/generated/rules/deals.md",
   "x_System/Assistant/bootstrap/generated/rules/index.json",
+  "x_System/Assistant/bootstrap/generated/rules/marketing.md",
+  "x_System/Assistant/bootstrap/generated/rules/product.md",
   "x_System/Assistant/bootstrap/generated/rules/reporting.md",
   "x_System/Assistant/bootstrap/generated/rules/tasks.md",
   "x_System/Assistant/bootstrap/generated/rules/tools.md",
@@ -448,7 +457,7 @@
      "comms/product-bd-pulse"
     ]
    },
-   "rules": 11
+   "rules": 9
   },
   "discord-bridge": {
    "about": "Run your agents from Discord threads: approve buttons, workers per thread, voice.",
@@ -511,6 +520,7 @@
     "x_System/Assistant/conversations/scripts/queue/monitor.py",
     "x_System/Assistant/conversations/scripts/queue/mq.py",
     "x_System/Assistant/conversations/scripts/queue/reconciler.py",
+    "x_System/Assistant/conversations/scripts/thread_guard.py",
     "x_System/Assistant/conversations/scripts/worker_spawner.py",
     "x_System/Assistant/cx-chat-listener/CLAUDE.md",
     "x_System/Assistant/cx-chat-listener/hooks/precompact-identity.sh",
@@ -597,13 +607,13 @@
     ],
     "fleet": [
      "appserver",
+     "thread_guard",
      "worker_runner"
     ],
     "operator-style": [
      "utilities/api/discord-api"
     ],
     "system-maintenance": [
-     "cx-chat-listener",
      "utilities/api/discord-api",
      "utilities/api/gmail-api"
     ],
@@ -611,7 +621,7 @@
      "cx-chat-listener"
     ]
    },
-   "rules": 16
+   "rules": 11
   },
   "examples": {
    "about": "Worked examples from the author's own companies (placeholder names): demo cases, company-specific skills and readiness audits. Copy what fits.",
@@ -634,6 +644,7 @@
    "files": [
     "x_System/Assistant/schedules/cfo-daily.yaml",
     "x_System/Skills/automations/cfo-daily/SKILL.md",
+    "x_System/Skills/automations/cfo-daily/scripts/books_cleanup.py",
     "x_System/Skills/automations/cfo-daily/scripts/cfo_pull.py",
     "x_System/Skills/automations/cfo-daily/scripts/cfo_rank.py",
     "x_System/Skills/automations/cfo-daily/scripts/warehouse.py",
@@ -702,6 +713,7 @@
     "x_System/Skills/automations/routine-governor/SKILL.md",
     "x_System/Skills/automations/routine-governor/scripts/check_vault_routines.py",
     "x_System/Skills/automations/routine-governor/scripts/test_routine_governor.py",
+    "x_System/Skills/automations/subscription-router/SKILL.md",
     "x_System/Skills/automations/ultra-repair/SKILL.md",
     "x_System/Skills/automations/ultra-repair/scripts/check.py",
     "x_System/Skills/automations/ultra-repair/scripts/gpu_smoke.py",
@@ -716,6 +728,7 @@
      "cx-chat"
     ],
     "system-maintenance": [
+     "automations/subscription-router",
      "automations/ultra-repair"
     ]
    },
@@ -727,15 +740,18 @@
     "x_System/Assistant/schedules/shadow-judge-daily-report.yaml",
     "x_System/Assistant/triage/rules.md",
     "x_System/Skills/triage/email/auto-process/SKILL.md",
+    "x_System/Skills/triage/email/auto-process/scripts/agent_failover.py",
     "x_System/Skills/triage/email/auto-process/scripts/calendar_context.py",
     "x_System/Skills/triage/email/auto-process/scripts/contact_context.py",
     "x_System/Skills/triage/email/auto-process/scripts/deception_signals.py",
     "x_System/Skills/triage/email/auto-process/scripts/drive_destination.py",
     "x_System/Skills/triage/email/auto-process/scripts/external_obligation_state.py",
     "x_System/Skills/triage/email/auto-process/scripts/file_and_clear.py",
+    "x_System/Skills/triage/email/auto-process/scripts/google_route.py",
     "x_System/Skills/triage/email/auto-process/scripts/learned_store.py",
     "x_System/Skills/triage/email/auto-process/scripts/legal_review.py",
     "x_System/Skills/triage/email/auto-process/scripts/obligation_reconciliation.py",
+    "x_System/Skills/triage/email/auto-process/scripts/relationship_upkeep.py",
     "x_System/Skills/triage/email/auto-process/scripts/shadow_batch_120b.py",
     "x_System/Skills/triage/email/auto-process/scripts/shadow_daily_report.py",
     "x_System/Skills/triage/email/auto-process/scripts/shadow_health.py",
@@ -747,10 +763,14 @@
     "x_System/Skills/triage/email/reference/research-protocol.md"
    ],
    "needs": [
+    "fleet",
     "meetings",
     "system-maintenance"
    ],
    "needs_for": {
+    "fleet": [
+     "triage/email/auto-process"
+    ],
     "meetings": [
      "triage/email"
     ],
@@ -797,6 +817,7 @@
     "x_System/Skills/marketing/create/content-editor/SKILL.md",
     "x_System/Skills/marketing/create/copy/SKILL.md",
     "x_System/Skills/marketing/create/copy/references/copy-canon.md",
+    "x_System/Skills/marketing/create/copy/scripts/performance_copy_replay.py",
     "x_System/Skills/marketing/create/copy/value-equation/SKILL.md",
     "x_System/Skills/marketing/create/copy/value-equation/scripts/copy_only_diff.py",
     "x_System/Skills/marketing/create/diagram/SKILL.md",
@@ -1060,6 +1081,19 @@
    },
    "rules": 4
   },
+  "more-skills-and-schedules": {
+   "about": "New work that has no named pack yet.",
+   "files": [
+    "x_System/Skills/automations/instruction-health/SKILL.md",
+    "x_System/Skills/automations/instruction-health/scripts/instruction_health.py",
+    "x_System/Skills/automations/instruction-health/scripts/test_instruction_health.py",
+    "x_System/Skills/triage/signal/SKILL.md",
+    "x_System/Skills/triage/signal/scripts/sig_brief.py"
+   ],
+   "needs": [],
+   "needs_for": {},
+   "rules": 0
+  },
   "operator-style": {
    "about": "The original author's own habits: writing style, sign-off, email quality gates, hiring replies, call routing. Useful as a worked example; turn on only what you share.",
    "files": [
@@ -1127,7 +1161,7 @@
      "comms/outbound-consistency"
     ]
    },
-   "rules": 55
+   "rules": 73
   },
   "personal": {
    "about": "Travel, health, speaking and personal audio.",
@@ -1222,6 +1256,10 @@
     "x_System/Skills/automations/product-metrics-dashboard/scripts/build_data.py",
     "x_System/Skills/automations/product-metrics-dashboard/scripts/pull_admin.py",
     "x_System/Skills/automations/product-metrics-dashboard/scripts/wait_product.py",
+    "x_System/Skills/automations/project-pulse/SKILL.md",
+    "x_System/Skills/automations/project-pulse/scripts/hubspot_cta_pulse.py",
+    "x_System/Skills/automations/project-pulse/scripts/signal_first_read_check.py",
+    "x_System/Skills/automations/project-pulse/scripts/stage_saved_notes.py",
     "x_System/Skills/comms/email/scripts/launch_batch/dossier.py",
     "x_System/Skills/comms/email/scripts/launch_batch/recent_sends.py",
     "x_System/Skills/comms/email/scripts/launch_batch/stage_batch.py",
@@ -1280,7 +1318,7 @@
      "yourcompany/company-pulse"
     ]
    },
-   "rules": 15
+   "rules": 14
   },
   "skill-lab": {
    "about": "Tools that grade and improve the skills themselves from your agent transcripts.",
@@ -1327,13 +1365,13 @@
     "x_System/Assistant/schedules/skill-supply-chain-scan.yaml",
     "x_System/Assistant/schedules/slack-healthcheck.yaml",
     "x_System/Assistant/schedules/vault-sync.yaml",
-    "x_System/Assistant/schedules/web-session-check.yaml",
     "x_System/Assistant/schedules/weekly-system-health.yaml",
     "x_System/Assistant/schedules/widget-data-writer.yaml",
     "x_System/Assistant/scripts/agent-policy.toml",
     "x_System/Assistant/scripts/agent_quota.py",
     "x_System/Assistant/scripts/alert_throttle.py",
     "x_System/Assistant/scripts/all_hands_daily_push.md",
+    "x_System/Assistant/scripts/all_hands_preflight.py",
     "x_System/Assistant/scripts/auto-prune-sessions.sh",
     "x_System/Assistant/scripts/browser-use-cdp.sh",
     "x_System/Assistant/scripts/calendar-watch.py",
@@ -1352,6 +1390,12 @@
     "x_System/Assistant/scripts/content-mcp.json",
     "x_System/Assistant/scripts/deploy-drift-check.py",
     "x_System/Assistant/scripts/empty-mcp.json",
+    "x_System/Assistant/scripts/end-assets.d/chunk_1.json",
+    "x_System/Assistant/scripts/end-assets.d/chunk_3.json",
+    "x_System/Assistant/scripts/end-assets.d/saved-notes-reminder.json",
+    "x_System/Assistant/scripts/end-assets.d/signal-sync.json",
+    "x_System/Assistant/scripts/end-assets.d/system-doctor.json",
+    "x_System/Assistant/scripts/end-assets.d/work-checker.json",
     "x_System/Assistant/scripts/end-assets.json",
     "x_System/Assistant/scripts/end_asset_check.py",
     "x_System/Assistant/scripts/evidence_result.py",
@@ -1365,6 +1409,7 @@
     "x_System/Assistant/scripts/invoke-agent.sh",
     "x_System/Assistant/scripts/job-completion-contract.md",
     "x_System/Assistant/scripts/job-contracts.json",
+    "x_System/Assistant/scripts/job-gate.d/all-hands-prep",
     "x_System/Assistant/scripts/job-gate.d/product-crm-audit",
     "x_System/Assistant/scripts/job-gate.d/task-helper",
     "x_System/Assistant/scripts/job-verify.d/aeo-volatility-weekly",
@@ -1488,6 +1533,7 @@
     "x_System/Scripts/service-credential-exec.py",
     "x_System/Scripts/skill_supply_chain_scan.py",
     "x_System/Scripts/slack_search_absence_gate.py",
+    "x_System/Scripts/spotlight_exclude.py",
     "x_System/Scripts/test_active_agent_contract.py",
     "x_System/Scripts/test_gate_hooks_inprocess.py",
     "x_System/Scripts/test_ultra_trial_checks.py",
@@ -1504,12 +1550,18 @@
     "x_System/Scripts/video_work_path.py",
     "x_System/Scripts/waiting_claim_guard.py",
     "x_System/Skills/_setup_guides/n8n.md",
+    "x_System/Skills/automations/always-on/SKILL.md",
+    "x_System/Skills/automations/work-checker/SKILL.md",
+    "x_System/Skills/automations/work-checker/config.json",
+    "x_System/Skills/automations/work-checker/scripts/catches.py",
+    "x_System/Skills/automations/work-checker/scripts/evidence.py",
+    "x_System/Skills/automations/work-checker/scripts/judge.py",
+    "x_System/Skills/automations/work-checker/scripts/look.py",
     "x_System/Skills/utilities/api/gmail-api/scripts/gmail_draft_canary.py",
     "x_System/Skills/utilities/api/gmail-api/scripts/mirror_card_draft.py",
     "x_System/Skills/utilities/browser-access/SKILL.md",
     "x_System/Skills/utilities/browser-access/scripts/agent_browser_server.sh",
     "x_System/Skills/utilities/browser-access/scripts/browser_route.py",
-    "x_System/Skills/utilities/browser-access/scripts/check_web_sessions.py",
     "x_System/Skills/utilities/browser-access/scripts/chrome_devtools_mcp_config.json",
     "x_System/Skills/utilities/browser-access/scripts/chrome_devtools_mcp_isolated.sh",
     "x_System/Skills/utilities/browser-access/scripts/com.harness.agent-browser.plist",
@@ -1534,6 +1586,7 @@
      "run-content-performance"
     ],
     "discord-bridge": [
+     "automations/work-checker",
      "check-yourco-video-distribution-checkin"
     ],
     "fleet": [
@@ -1545,6 +1598,7 @@
      "mcp-stdio-server"
     ],
     "team-chat": [
+     "automations/work-checker",
      "run-slack-healthcheck",
      "waiting_claim_guard"
     ],
@@ -1556,7 +1610,7 @@
      "test_live_page_gate"
     ]
    },
-   "rules": 1
+   "rules": 2
   },
   "team-chat": {
    "about": "Slack, Microsoft Teams and WhatsApp: read, triage, and draft replies for your approval.",
@@ -1576,7 +1630,6 @@
     "x_System/Skills/utilities/api/slack-api/reference/bot-setup.md",
     "x_System/Skills/utilities/api/slack-api/reference/triage-flow.md",
     "x_System/Skills/utilities/api/slack-api/scripts/healthcheck.py",
-    "x_System/Skills/utilities/api/slack-api/scripts/post_to_auto_approved_channel.py",
     "x_System/Skills/utilities/api/slack-api/scripts/post_with_gate.py",
     "x_System/Skills/utilities/api/slack-api/scripts/slack_bot_post.py",
     "x_System/Skills/utilities/api/slack-api/scripts/slack_link_access.py",
@@ -1620,7 +1673,7 @@
      "utilities/api/whatsapp-api"
     ]
    },
-   "rules": 8
+   "rules": 7
   },
   "video": {
    "about": "Make, check and publish videos.",
@@ -1637,8 +1690,6 @@
     "x_System/Skills/marketing/channels/youtube/api/scripts/yt_publish.py",
     "x_System/Skills/marketing/channels/youtube/api/scripts/yt_stuck_watch.py",
     "x_System/Skills/marketing/channels/youtube/api/scripts/yt_thumbnail_ops.py",
-    "x_System/Skills/marketing/channels/youtube/automation/product-everywhere-daily/scripts/de_common.py",
-    "x_System/Skills/marketing/channels/youtube/automation/product-everywhere-daily/scripts/de_daily.py",
     "x_System/Skills/marketing/channels/youtube/automation/yourco-daily/SKILL.md",
     "x_System/Skills/marketing/channels/youtube/automation/yourco-daily/modules/derive/ffmpeg-reframe-v1/derive_formats.py",
     "x_System/Skills/marketing/channels/youtube/automation/yourco-daily/modules/derive/remotion-native-v2/derive_formats.py",
@@ -1663,11 +1714,15 @@
     "x_System/Skills/marketing/channels/youtube/publish/scripts/video_seo.py",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/SKILL.md",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/arms.json",
+    "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/icp-accountant.json",
+    "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/icp-dentist.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/juggle.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/laptop.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/phone.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/point.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/present.json",
+    "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/stack.json",
+    "x_System/Skills/marketing/channels/youtube/thumbnails/product/examples/tablet.json",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/scripts/astra_layouts.py",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/scripts/compose_thumbnail.py",
     "x_System/Skills/marketing/channels/youtube/thumbnails/product/scripts/wide_formats.py",
@@ -1679,6 +1734,7 @@
     "x_System/Skills/marketing/create/video/_contracts/biz-explainer-weekly.md",
     "x_System/Skills/marketing/create/video/_contracts/brand-guide-spec.md",
     "x_System/Skills/marketing/create/video/_contracts/engine-contract.md",
+    "x_System/Skills/marketing/create/video/_contracts/feature-surface-golden.json",
     "x_System/Skills/marketing/create/video/_contracts/paid-generation-preflight.md",
     "x_System/Skills/marketing/create/video/_contracts/platform-rules.json",
     "x_System/Skills/marketing/create/video/_contracts/product-character-anchoring.md",
@@ -1689,6 +1745,7 @@
     "x_System/Skills/marketing/create/video/_contracts/scripts/audio_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/audio_source_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/brand_system_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/cgi_compare.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/choreography_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/critique_stills.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/design_qa.py",
@@ -1696,15 +1753,23 @@
     "x_System/Skills/marketing/create/video/_contracts/scripts/discord_copy_encode.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/drive_replace_in_place.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/feature_opener_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_revision_cues.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_surface_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_value_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_video_make.sh",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_video_queue.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/feature_video_upload.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/final_delivery_gate.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/flicker_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/legibility_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/limb_motion_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/list_veo_models.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/loop_kinematics_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/make_video_lab_thumb.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/motion_qa_gate.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/number_consistency_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/onscreen_url_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/other_app.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/paid_generation_preflight.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/platform_fit_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/platform_master_args.py",
@@ -1720,6 +1785,7 @@
     "x_System/Skills/marketing/create/video/_contracts/scripts/still_space_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/story_split.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/test_audio_source_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/test_feature_surface.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/text_clip_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/tool_icon_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/topic_gate.py",
@@ -1732,6 +1798,7 @@
     "x_System/Skills/marketing/create/video/_contracts/scripts/video_model.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/video_system.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/vo_opener_qa.py",
+    "x_System/Skills/marketing/create/video/_contracts/scripts/x_compress_qa.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/yourco_feature_judge.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/yourco_feature_sources.py",
     "x_System/Skills/marketing/create/video/_contracts/scripts/yourco_feature_video_sweep.py",
@@ -1755,6 +1822,7 @@
     "x_System/Skills/marketing/create/video/experimental/website-to-video/SKILL.md",
     "x_System/Skills/marketing/create/video/formats/cinematic-live-action-ad/SKILL.md",
     "x_System/Skills/marketing/create/video/formats/cinematic-live-action-ad/scripts/ad_queue.py",
+    "x_System/Skills/marketing/create/video/formats/cinematic-live-action-ad/scripts/camera_moves.py",
     "x_System/Skills/marketing/create/video/formats/cinematic-live-action-ad/scripts/caption_lint.py",
     "x_System/Skills/marketing/create/video/formats/cinematic-live-action-ad/scripts/film_qa.py",
     "x_System/Skills/marketing/create/video/formats/editing-router/SKILL.md",
@@ -1779,6 +1847,7 @@
     "x_System/Skills/marketing/create/video/production/hyperframes/motion-agent/reference/compositions/test-02-brief-to-build.html",
     "x_System/Skills/marketing/create/video/production/hyperframes/motion-agent/reference/compositions/test-03-hero-metric.html",
     "x_System/Skills/marketing/create/video/production/remotion/product-pipeline/SKILL.md",
+    "x_System/Skills/marketing/create/video/reference/3d-realism-pass.md",
     "x_System/Skills/marketing/create/video/reference/explainer-script-formula.md",
     "x_System/Skills/marketing/create/video/reference/format-slate.md",
     "x_System/Skills/marketing/create/video/reference/launch-production.md",
@@ -1815,7 +1884,8 @@
      "automations/education-video-weekly",
      "marketing/create/video",
      "marketing/create/video/_contracts",
-     "marketing/create/video/experimental/higgsfield"
+     "marketing/create/video/experimental/higgsfield",
+     "marketing/create/video/formats/cinematic-live-action-ad"
     ],
     "websites-and-seo": [
      "marketing/channels/youtube/api"
@@ -1839,7 +1909,6 @@
     "x_System/Assistant/schedules/seo-monthly-report.yaml",
     "x_System/Assistant/schedules/site-b-blog-post-research.yaml",
     "x_System/Assistant/schedules/site-b-verify-new-signups.yaml",
-    "x_System/Assistant/schedules/site-b-weekly-email.yaml",
     "x_System/Scripts/live-page-gate-hook.sh",
     "x_System/Scripts/live_page_autoload.py",
     "x_System/Scripts/live_page_gate.py",
@@ -1853,6 +1922,7 @@
     "x_System/Skills/marketing/seo/competitors/SKILL.md",
     "x_System/Skills/marketing/seo/content-ideas/SKILL.md",
     "x_System/Skills/marketing/seo/daily-agent/SKILL.md",
+    "x_System/Skills/marketing/seo/daily-agent/scripts/ai_visibility.py",
     "x_System/Skills/marketing/seo/daily-agent/scripts/collect.py",
     "x_System/Skills/marketing/seo/daily-agent/scripts/control_loop.py",
     "x_System/Skills/marketing/seo/daily-agent/scripts/leads.py",
@@ -1891,6 +1961,8 @@
     "x_System/Skills/marketing/websites/site-b/email/scripts/control_loop.py",
     "x_System/Skills/marketing/websites/site-b/email/scripts/postmaster.py",
     "x_System/Skills/marketing/websites/site-b/email/scripts/verify_and_stamp_new_signups.py",
+    "x_System/Skills/marketing/websites/site-b/page-performance/SKILL.md",
+    "x_System/Skills/marketing/websites/site-b/reference/alternatives-cron.md",
     "x_System/Skills/marketing/websites/site-b/reference/content-evidence-contract.md",
     "x_System/Skills/marketing/websites/site-b/reference/editorial.md",
     "x_System/Skills/marketing/websites/site-b/scripts/live_rendered_qa.py",
@@ -1932,6 +2004,7 @@
     "x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/generate_hero_bofu.py",
     "x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/set_bofu_featured_media.py",
     "x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/slack_announce_watcher.py",
+    "x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/test_slack_announce_watcher.py",
     "x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/upsert_master_bofu_row.py",
     "x_System/Skills/marketing/websites/yourcompany/demand-page-refresh/SKILL.md",
     "x_System/Skills/marketing/websites/yourcompany/demand-page-refresh/reference/editorial-refresh.md",
@@ -2023,6 +2096,7 @@
     ],
     "system-maintenance": [
      "marketing/websites/owner-blog",
+     "marketing/websites/site-b",
      "marketing/websites/site-b/blog-post-publish",
      "marketing/websites/site-b/blog-refresh",
      "marketing/websites/yourcompany",
@@ -2033,32 +2107,46 @@
      "utilities/api/cloudflare-api"
     ],
     "team-chat": [
-     "marketing/websites/site-b/blog-refresh",
-     "marketing/websites/yourcompany",
-     "marketing/websites/yourcompany/blog-refresh",
-     "marketing/websites/yourcompany/bofu-page",
-     "marketing/websites/yourcompany/demand-page",
-     "marketing/websites/yourcompany/demand-page-refresh"
+     "marketing/websites/yourcompany"
     ]
    },
    "rules": 0
   }
  },
  "core_calls_into": {
+  "discord-bridge": 2,
   "system-maintenance": 2,
-  "discord-bridge": 1
+  "inbox-autopilot": 1
  },
  "core_needs_for": {
   "marketing": [
+   "claude-root",
+   "core",
+   "marketing",
+   "part-07",
    "rules"
   ],
   "operator-style": [
+   "claude-root",
+   "comms",
+   "core",
+   "part-06",
    "rules"
   ],
   "system-maintenance": [
+   "",
+   "claude-root",
+   "claude-root-compact",
+   "core",
+   "part-05",
+   "reporting",
    "rules"
   ],
   "team-chat": [
+   "claude-root",
+   "core",
+   "part-05",
+   "reporting",
    "rules"
   ]
  },
@@ -2221,6 +2309,16 @@
    ".claude/hooks/userpromptsubmit-rule-modules.py",
    "x_System/Scripts/hook-python"
   ],
+  "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 20": [
+   ".claude/hooks/rule_modules.py",
+   ".claude/hooks/userpromptsubmit-rule-modules.py",
+   "x_System/Scripts/hook-python"
+  ],
+  "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 21": [
+   ".claude/hooks/rule_modules.py",
+   ".claude/hooks/userpromptsubmit-rule-modules.py",
+   "x_System/Scripts/hook-python"
+  ],
   "r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/live-page-gate-hook.sh || exit 2": [
    "x_System/Scripts/live-page-gate-hook.sh"
   ],
@@ -2271,5 +2369,30 @@
    "x_System/Scripts/secret_scan.py"
   ]
  },
- "unplaced_rules": []
+ "unplaced_rules": [
+  "app-repo-boundary",
+  "no-mcp-slack-send",
+  "company-positioning-product-secondary",
+  "avoid-unrequested-steps",
+  "product-messaging-restrictions",
+  "never-commit-the-owners-time",
+  "track-delegated-requests-to-completion",
+  "verify-open-tasks-before-ranking",
+  "stage-every-outbound-draft-with-send-now",
+  "send-now-schedule-reject",
+  "verify-every-approved-send",
+  "make-approval-staging-reliable",
+  "one-reply-one-card-per-send",
+  "advance-work-with-recurring-updates",
+  "require-unambiguous-send-approval",
+  "first-contact-outreach-safeguards",
+  "verify-placement-across-whole-article",
+  "separate-draft-creation-from-send-approval",
+  "human-check-form-handoff",
+  "prepare-an-acceptable-revision",
+  "human-review-queue",
+  "marketing-copy-performance-first",
+  "submit-code-for-review-never-merge",
+  "speaking-application-approval-and-verification"
+ ]
 }

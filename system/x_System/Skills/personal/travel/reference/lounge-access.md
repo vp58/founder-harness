@@ -1,11 +1,11 @@
 # Travel Skill: Lounge Access
 # Reference file for x_System/Skills/personal/travel/SKILL.md
-# Optional reference: Amex Platinum lounge benefits and airport lookup tables (use only if you hold an Amex Platinum card)
+# Amex Platinum lounge benefits and airport lookup tables
 
-## Amex Platinum lounge benefits
+## If the traveler holds an Amex Platinum card, verify current lounge benefits for their specific card and itinerary
 
-- **Centurion Lounges** (Amex-owned): cardholder access (guest eligibility depends on current card terms)
-- **Escape Lounges**: complimentary access
+- **Centurion Lounges** (Amex-owned): verify cardholder access, guest eligibility and any fees.
+- **Escape Lounges**: verify whether access is complimentary for this card and location.
 - **Plaza Premium Lounges**: complimentary access
 - **Delta Sky Clubs**: access only when flying Delta (same-day Delta boarding pass required)
 - **Priority Pass**: enrollment included with Platinum; access to 1,400+ lounges worldwide. No guest access (as of 2025 policy changes, verify current terms).

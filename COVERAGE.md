@@ -2,9 +2,9 @@
 
 Written by the exporter on every build, counted from the files in `system/`.
 
-**In:** 297 skills, 217 operating rules, 79 schedules, 73 hooks, 1551 files in all.
+**In:** 304 skills, 227 operating rules, 77 schedules, 79 hooks, 1600 files in all.
 
-**Still to come:** 24 files have not passed the privacy check yet. Each update adds the ones that do.
+**Still to come:** 34 files have not passed the privacy check yet. Each update adds the ones that do.
 
 ## In
 
@@ -16,13 +16,13 @@ Written by the exporter on every build, counted from the files in `system/`.
 | Skills: _index.md | 1 |  |
 | Skills: _setup_guides | 11 |  |
 | Skills: _template.md | 1 |  |
-| Skills: automations | 43 | 17 |
+| Skills: automations | 59 | 22 |
 | Skills: comms | 77 | 27 |
 | Skills: content | 17 | 8 |
 | Skills: eli5 | 2 | 1 |
 | Skills: integrate | 1 | 1 |
 | Skills: log | 3 | 2 |
-| Skills: marketing | 475 | 127 |
+| Skills: marketing | 496 | 128 |
 | Skills: personal | 40 | 19 |
 | Skills: product-linear | 1 | 1 |
 | Skills: second-brain | 4 | 2 |
@@ -36,25 +36,25 @@ Written by the exporter on every build, counted from the files in `system/`.
 | Skills: social | 2 | 1 |
 | Skills: task-management | 12 | 2 |
 | Skills: thinking | 6 | 5 |
-| Skills: triage | 36 | 9 |
+| Skills: triage | 41 | 10 |
 | Skills: twitter-image-gen-v2.py | 1 |  |
-| Skills: utilities | 207 | 55 |
+| Skills: utilities | 205 | 55 |
 | Skills: vault-ace | 10 | 5 |
 | Skills: yourcompany | 9 | 7 |
 | System: Assistant | 8 |  |
 | System: Assistant/agents | 13 |  |
-| System: Assistant/bootstrap | 38 |  |
+| System: Assistant/bootstrap | 39 |  |
 | System: Assistant/codex-discord-bridge | 28 |  |
 | System: Assistant/codex-voice-orchestrator | 13 |  |
 | System: Assistant/content | 2 |  |
-| System: Assistant/conversations | 13 |  |
+| System: Assistant/conversations | 14 |  |
 | System: Assistant/cx-chat-listener | 3 |  |
 | System: Assistant/daily | 1 |  |
 | System: Assistant/discord-gateway | 20 |  |
 | System: Assistant/logs | 1 |  |
 | System: Assistant/router | 15 |  |
-| System: Assistant/schedules | 79 |  |
-| System: Assistant/scripts | 119 |  |
+| System: Assistant/schedules | 77 |  |
+| System: Assistant/scripts | 127 |  |
 | System: Assistant/state | 1 |  |
 | System: Assistant/triage | 1 |  |
 | System: Attachments | 1 |  |

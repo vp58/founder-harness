@@ -47,13 +47,13 @@ Create three events per flight:
 See `reference/calendar-events.md` for event templates, multi-account attendee setup, timezone handling, API code samples, and duplicate detection.
 
 ### 3. Lounge access lookup
-After determining the departure airport and terminal, look up lounges the traveler can access through their cards, memberships, airline status or ticket. Check eligibility for the flight and rank eligible options by the traveler's preferences and convenience. Include them in the Check-in event description.
+After determining the departure airport and terminal, look up lounges accessible through the traveler's cards, memberships, airline status or ticket. Rank eligible options by the traveler's preferences and convenience. Include them in the Check-in event description.
 
 See `reference/lounge-access.md` for the full Centurion/Escape location tables, lookup process, and calendar formatting.
 
 ## Triage Integration
 
-**IMPORTANT:** This skill must be invoked during triage for ANY booking confirmation. Do not just archive the email. Always run the full processing chain: extract details, create all 3 calendar events (Travel to, Check-in, Work calendar duplicate), log to Airtable, run live status pull, and, when someone is traveling with the owner, draft their note and stage it as an Approve card (`request_approval.py --no-wait --send-operation gmail_send`). Do every step, but never send that note: it goes out only when the owner taps Approve on the exact draft. The work is complete once the card is staged.
+**IMPORTANT:** This skill must be invoked during triage for ANY booking confirmation. Do not just archive the email. Always run the full processing chain: extract details, create all 3 calendar events (Travel to, Check-in, Work calendar duplicate), log to Airtable, run live status pull, and, when someone is traveling with the owner, draft their note and stage it as a send card (`request_approval.py --no-wait --send-operation gmail_send`). Do every step, but never send that note: it goes out only when the owner taps Send Now on the exact draft. The work is complete once the card is staged.
 
 Any travel-related email triggers this skill during triage. The response depends on the email type:
 
@@ -93,7 +93,7 @@ This section runs every morning as part of the morning pulse, with the calendar.
    - Check if all 3 required calendar events exist (Travel to Airport, Check-in, Work calendar duplicate)
    - If any events are missing, create them using the Flight Confirmation Processing flow
    - Check if Airtable flight log entry exists; create if missing
-   - Check if Personal Travel Spreadsheet entry exists; create if missing
+   - Check if Travel Spreadsheet entry exists; create if missing
 
 3. **Create pre-flight preparation events.** For flights in the next 7 days that don't already have prep events:
    - **Pack for [Destination]**: personal calendar, evening before departure (7 PM to 8 PM local), description includes weather forecast at destination and trip duration
@@ -112,7 +112,7 @@ Track every country the owner has visited. Updated automatically when new flight
 ### Storage
 
 - **Primary:** Reference file at `x_System/Skills/personal/travel/reference/countries-visited.md`
-- **Secondary:** Google Sheets tab "Countries Visited" in the Personal Travel Spreadsheet (sheet ID: `GOOGLE_FILE_ID`)
+- **Secondary:** Google Sheets tab "Countries Visited" in the Travel Spreadsheet (sheet ID: `GOOGLE_FILE_ID`)
 
 ### Reference File Format
 
@@ -121,9 +121,9 @@ Track every country the owner has visited. Updated automatically when new flight
 
 | Country | First Visit | Last Visit | Visit Count | Cities |
 |---------|------------|------------|-------------|--------|
-| Country A | 2022 | 2025 | 3 | City 1, City 2 |
-| Country B | 2023 | 2026 | 5 | City 3, City 4 |
-| Country C | 2025 | 2026 | 1 | City 5 |
+| [Country] | [First visit year] | [Last visit year] | [Visit count] | [Cities visited] |
+
+
 ...
 ```
 
@@ -139,8 +139,8 @@ When processing a new flight booking:
 ### Backfill
 
 Historical data should be backfilled from:
-- Airtable Flights table (`<FLIGHTS_TABLE_ID>`)
-- Personal Travel Spreadsheet trip tabs (by year)
+- Airtable Flights table (`AIRTABLE_FLIGHTS_TABLE_ID`)
+- Travel Spreadsheet trip tabs for available years
 - Calendar entries with travel events
 - Vault journal entries mentioning travel
 
@@ -151,18 +151,18 @@ Run backfill as a one-time task, then rely on auto-update for new trips.
 When adding or modifying trips, always cross-reference against known important dates and flag conflicts or overlaps. This includes birthdays, anniversaries, holidays, and any other personal milestones stored in memory. If a trip overlaps an important date, note it in the output so the user can decide whether to adjust.
 
 Known important dates:
-- [Month Day]: The owner's birthday (and other personal milestones from memory)
+- Check the owner's birthday against the private calendar.
 
-## Personal Travel Spreadsheet Sync (Mandatory)
+## Travel Spreadsheet Sync (Mandatory)
 
-For any travel-related update, never stop at note or calendar updates. You must also update the Personal Travel spreadsheet:
+For any travel-related update, never stop at note or calendar updates. You must also update the Travel spreadsheet:
 
 - Spreadsheet: https://docs.google.com/spreadsheets/d/GOOGLE_FILE_ID/edit
 - Sheet/tab: `Trips` (and year tabs when relevant)
-- Sheet ID (for API sort operations): `<TRIPS_SHEET_ID>`
+- Sheet ID (for API sort operations): `TRIPS_SHEET_ID`
 
 ### Who field
-The "Who" field tracks only the travelers designated for the personal travel spreadsheet. Use the sheet's configured values for each traveler or `Both` if two designated travelers are traveling together. Never include other people's names in this field.
+The "Who" field only tracks the designated travelers. Use the configured traveler labels or the configured group label. Never include other people's names (colleagues, friends, etc.) in this field.
 
 ### Sort order
 The Trips sheet must always be sorted by Start Date ascending. After every append or update, run a `sortRange` batchUpdate on the sheet (startRowIndex: 1 to skip the header) sorting by column A ascending. Never leave new rows appended out of order.
@@ -186,28 +186,28 @@ Completion gate:
 
 Every confirmed flight booking must be logged to the **Personal Tracking Database** in Airtable.
 
-- Base: `<AIRTABLE_BASE_ID>`
-- Table: `<FLIGHTS_TABLE_ID>` (Flights)
-- People table: `<PEOPLE_TABLE_ID>`
+- Base: `AIRTABLE_BASE_ID`
+- Table: `AIRTABLE_FLIGHTS_TABLE_ID` (Flights)
+- People table: `AIRTABLE_PEOPLE_TABLE_ID`
 
 ### Field IDs
 
 | Field | ID | Type |
 |-------|----|------|
-| Date | `<FLD_DATE>` | date |
-| From (Airport) | `<FLD_FROM_AIRPORT>` | linked record -> Airports |
-| To (Airport) | `<FLD_TO_AIRPORT>` | linked record -> Airports |
-| Airline | `<FLD_AIRLINE>` | linked record -> Airlines |
-| Notes | `<FLD_NOTES>` | text |
-| Frequent Flyer Program | `<FLD_REWARDS_PROGRAM>` | linked record -> Rewards Programs |
-| People Traveling With | `<FLD_PEOPLE>` | linked record -> People |
-| Boarding Pass | `<FLD_BOARDING_PASS>` | URL |
+| Date | `DATE_FIELD_ID` | date |
+| From (Airport) | `FROM_AIRPORT_FIELD_ID` | linked record -> Airports |
+| To (Airport) | `TO_AIRPORT_FIELD_ID` | linked record -> Airports |
+| Airline | `AIRLINE_FIELD_ID` | linked record -> Airlines |
+| Notes | `NOTES_FIELD_ID` | text |
+| Frequent Flyer Program | `REWARDS_PROGRAM_FIELD_ID` | linked record -> Rewards Programs |
+| People Traveling With | `TRAVELERS_FIELD_ID` | linked record -> People |
+| Boarding Pass | `BOARDING_PASS_FIELD_ID` | URL |
 
 ### Known Record IDs
 
-**People:** the owner `<REC_OWNER>`, a designated travel partner, if any `<REC_PARTNER>`
-**Airlines:** Example Airline `<REC_AIRLINE>`
-**Key Airports:** AAA `<REC_AIRPORT_1>`, BBB `<REC_AIRPORT_2>`, CCC `<REC_AIRPORT_3>`
+**People:** map each designated traveler to their configured record ID.
+**Airlines:** [Airline] `AIRLINE_RECORD_ID`
+**Key Airports:** Map each configured IATA code to its `AIRPORT_RECORD_ID`.
 
 If an airport is missing from the Airports table, create it first with: `ident`, `name`, `iso_country`, `municipality`, `iata_code`, `scheduled_service`.
 
@@ -217,10 +217,10 @@ Airtable MCP linked fields require a **flat array of string record IDs**, NOT ob
 
 ```json
 // CORRECT
-"People Traveling With": ["recExampleOwner01", "recExampleGuest02"]
+"People Traveling With": ["OWNER_RECORD_ID", "TRAVELER_RECORD_ID"]
 
 // WRONG (silent failure, no error but field not set)
-"People Traveling With": [{"id": "recExampleOwner01"}]
+"People Traveling With": [{"id": "OWNER_RECORD_ID"}]
 ```
 
 ### Logging Steps
@@ -229,14 +229,14 @@ On every new booking:
 1. Look up airport record IDs (Airports table, filter by `iata_code`)
 2. Look up airline record ID (Airlines table)
 3. Create flight record with date, from, to, airline, notes (seat + conf # + price)
-4. Link travelers via "People Traveling With". Include the owner, any designated travel partner and other travelers only if they are traveling.
+4. Link travelers via "People Traveling With": include the record for each confirmed traveler.
 5. Use flat string array format (see above)
 
 ### DMV & Vehicle Tracker
 
 Track vehicle registration, title transfers, plate surrender, and DMV tasks:
 - **DMV & Vehicle Registration Tracker** (Google Sheets): https://docs.google.com/spreadsheets/d/GOOGLE_FILE_ID/edit
-- Example items tracked: registration renewals, title transfers, and plate surrender steps
+- Track open vehicle matters, required documents and outstanding registration actions.
 
 When a new DMV action is completed (title signed, plates surrendered, vehicle registered), update the relevant row status in this sheet.
 
@@ -250,7 +250,7 @@ For any car rental or Turo price question, follow `reference/car-rental-prices.m
 |-------------|-----------|----------|
 | Flight not found | Live status source returns empty results | Use booking email data as-is, skip live status |
 | Airtable write failure | MCP tool returns error | Log flight details in daily note as fallback, retry later |
-| Airtable base full | `TOO_MANY_RECORDS_IN_BASE` (e.g., when unused airport rows exhaust the plan's record cap) | Do not retry or upgrade the plan. Log in the daily note. Room needs the owner's OK to delete airports no flight uses |
+| Airtable base full | `TOO_MANY_RECORDS_IN_BASE` | Do not retry or upgrade the plan. Log in the daily note. Room needs the owner's OK to delete airports no flight uses |
 | Calendar event creation failure | API returns error | Retry once. If still failing, present manual event details to user |
 | Token expired | 401 on Calendar/Gmail API | Run auth script, retry |
 

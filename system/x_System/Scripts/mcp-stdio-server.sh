@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vault Python: use the vault venv when present, else Homebrew python3.
+# Prefer the vault virtual environment when available, otherwise use Homebrew Python.
 TS_PY="__HOME__/.local/share/harness/venv/bin/python3"; [ -x "$TS_PY" ] || TS_PY=/opt/homebrew/bin/python3
 set -euo pipefail
 
@@ -23,7 +23,7 @@ case "$SERVER" in
     exec "$TS_PY" "$VAULT_ROOT/x_System/Scripts/mcp-runtime/runtime.py" launch discord
     ;;
   flights)
-    # Local flight search MCP server. No key, no login, search only.
+    # Local flight search requires no key or login and supports search only.
     exec "$TS_PY" "$VAULT_ROOT/x_System/Skills/personal/flight-booking/scripts/flights_mcp.py"
     ;;
   gamma)
@@ -31,10 +31,14 @@ case "$SERVER" in
     exec "$TS_PY" "$VAULT_ROOT/x_System/Scripts/gamma_mcp_bridge.py"
     ;;
   higgsfield|higgsfield-api)
-    # Local Higgsfield bridge: one shared sign-in in Keychain,
-    # proxies the official Higgsfield MCP using the account's credits. higgsfield-api is a
+    # The local Higgsfield bridge resolves credentials through Keychain and
+    # proxies the official Higgsfield MCP. higgsfield-api is a
     # legacy alias. Local HTTP: higgsfield_bridge.py serve-http. Shell: higgsfield_bridge.py call.
     exec "$TS_PY" "$VAULT_ROOT/x_System/Scripts/higgsfield_bridge.py" serve-stdio
+    ;;
+  robinhood)
+    # The Robinhood bridge provides read-only access. Purchases are disabled.
+    exec "$TS_PY" "$VAULT_ROOT/x_System/Scripts/robinhood_bridge.py" serve-stdio
     ;;
   metabase)
     export METABASE_API_KEY="$(need_secret metabase-api-key)"
@@ -45,7 +49,7 @@ case "$SERVER" in
     exec "$TS_PY" "$VAULT_ROOT/x_System/Scripts/mcp-runtime/runtime.py" launch nano-banana
     ;;
   *)
-    echo "Usage: $0 {airtable|apollo|discord|flights|gamma|higgsfield|metabase|nano-banana}" >&2
+    echo "Usage: $0 {airtable|apollo|discord|flights|gamma|higgsfield|metabase|nano-banana|robinhood}" >&2
     exit 64
     ;;
 esac

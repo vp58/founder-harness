@@ -34,7 +34,7 @@ TASKS_ROOT = VAULT / "Efforts/Tasks"
 SS = "GOOGLE_FILE_ID"
 TAB = "Tracker"
 PROJECT_PREFIX = "YourProduct Marketing Projects"
-GWS_ENV = {"GOOGLE_WORKSPACE_CLI_CONFIG_DIR": "__HOME__/.config/gws-work"}
+GWS_ACCT = str(VAULT / "x_System/Scripts/gws-acct")
 STATE_FILE = Path.home() / "Library/Application Support/harness/product-marketing-tracker-sync-state.json"
 LOG_FILE = Path.home() / "Library/Logs/harness/product-marketing-tracker-sync.log"
 THREAD_LINK = "https://link.example/removed"
@@ -53,18 +53,16 @@ def log(msg):
 
 
 def gws(args, body=None):
-    cmd = ["__HARNESS_HOME__/x_System/Scripts/gws"] + args
+    cmd = [GWS_ACCT, "work"] + args
     if body is not None:
         cmd += ["--json", json.dumps(body)]
     cmd += ["--format", "json"]
-    env = dict(os.environ)
-    env.update(GWS_ENV)
-    out = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     raw = out.stdout
     i = raw.find("{")
     data = json.loads(raw[i:]) if i >= 0 else {}
     if out.returncode != 0 or "error" in data:
-        raise RuntimeError(f"gws failed: {args[:4]} rc={out.returncode} {json.dumps(data)[:300]}")
+        raise RuntimeError(f"gws failed: {args[:4]} rc={out.returncode} {(json.dumps(data) if data else out.stderr.strip())[:300]}")
     return data
 
 
@@ -112,10 +110,10 @@ def parse_frontmatter(path):
         return {}
 
 
-# YourProduct-only scope: the board holds YourProduct and YourProduct-adjacent
-# projects only. No pure company-level marketing work, and none of the owner's
-# personal projects unless YourProduct-specific. Non-YourProduct rows live on the
-# Route non-product marketing to the configured separate tab.
+# This sync includes YourProduct and YourProduct-adjacent
+# projects only. Exclude unrelated YourCompany or site-b marketing work and
+# personal projects unless YourProduct-specific.
+
 NON_PRODUCT_ENTITIES = {"yourcompany", "yourco", "site-b", "personal"}
 
 

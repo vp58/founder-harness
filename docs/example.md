@@ -1,16 +1,17 @@
-# Three full, unedited Claude runs
+# Change the model and keep the work
 
 Back to [the homepage](../README.md).
 
-Nell and Harbor Pine are made up. The answers are not. Each one is what Founder Harness 0.4.0 wrote on December 25, 2026, running on Claude Sonnet, with no email or calendar connected.
+Nell and Harbor Pine are made up. The answers are not. Each one is what Founder Harness wrote on December 26, 2026, in a fresh folder with no email or calendar connected.
 
-- [10 unfinished tasks, sorted and drafted](#1-ten-unfinished-tasks-sorted-and-drafted) (97 seconds)
-- [A brand-new chat that remembers the first one](#2-a-brand-new-chat-that-remembers-the-first-one) (38 seconds)
-- [A 4-week marketing plan and outreach drafts](#3-a-4-week-marketing-plan-and-outreach-drafts) (60 seconds)
+There were two folders. In the first, Codex sorted the list and Claude Code took over. In the second, it was the other way round. While the list was being sorted, the harness could not find the other AI. Links to files on my computer are shown as plain words, long dashes became commas, and nothing else was changed.
 
-## 1. Ten unfinished tasks, sorted and drafted
+- [Folder one](#folder-one)
+- [Folder two, the other way round](#folder-two-the-other-way-round)
 
-**She typed:**
+## What she asked
+
+**First, the list:**
 
 > I'm Nell. I run Harbor Pine, a 28 person furniture maker. Here's everything on my plate. Sort it: what only I can do, what my team can take, what can wait. Write every message I need and save it all so nothing gets lost.
 >
@@ -25,274 +26,186 @@ Nell and Harbor Pine are made up. The answers are not. Each one is what Founder 
 > - my sister's birthday Thursday
 > - 2027 price list, not started
 
-**It answered, word for word:**
-
-Merry Christmas, Nell. Your list is sorted and saved as 11 tasks with drafts, plus a one-page summary. **Nothing has been sent.** No email is connected, so you'd copy and send these yourself.
-
-**Watch Fennimore.** The price is due Wednesday, December 30, and the CNC outage could affect the delivery date. Send Quillan's note (message 2) today if you can.
-
-#### The sort
-
-| Only you | Your team | Can wait until after December 30 |
-|---|---|---|
-| Fennimore price | Quillan: cost sheet and delivery date | Finisher post (but don't let it slide again) |
-| Purchase limit for Rafferty | Osgood: CNC machine | Podcast reply |
-| Finisher pay | Linnea: bank numbers (due January 8) | 2027 price list |
-| Sister's birthday, Thursday, December 31 | Someone to be named: website, warranty follow-up | |
-
-Don't let the two warranty replies wait, even though someone else can handle what follows. 2027 starts next Friday, so decide whether current prices hold until the new list is ready, and how long your Fennimore price is good for.
-
-#### Messages, in sending order
-
-**1. Fennimore Hotels** · *Your request for 140 chairs*
-> Hello,
->
-> Thank you for asking us to price 140 chairs. You'll have our price by Wednesday, December 30.
->
-> Nell
-> Harbor Pine
-
-**2. Quillan** · *Fennimore: 140 chairs, needed Monday*
-> Hi Quillan,
->
-> Fennimore Hotels wants a price for 140 chairs by Wednesday, December 30, and it's our biggest order of the year. Could you send me these by Monday, December 28?
->
-> 1. The cost sheet
-> 2. The earliest date we could deliver all 140, allowing for the CNC machine being down
-> 3. Anything that could push up the cost or push back the date
->
-> Thank you,
-> Nell
-
-**3. Wrenfield** · *Your table leg*
-> Hello,
->
-> I'm sorry you haven't had an answer about your table leg. We want to put this right.
->
-> If the leg is loose or damaged, please stop using the table until we've checked it. Could you send us a few photos of the leg and the joint, your order number if you have it, and a good time to reach you?
->
-> Nell
-> Harbor Pine
-
-**4. Abelard** · *Your drawer*
-> Hello,
->
-> I'm sorry you haven't had an answer about your drawer. We want to put this right.
->
-> Could you send us a few photos or a short video showing the problem, your order number if you have it, and a good time to reach you?
->
-> Nell
-> Harbor Pine
-
-**5. Osgood** · *CNC machine: yours to run*
-> Hi Osgood,
->
-> Thank you for flagging the CNC machine. Three failures this month is too many, so please take the lead on it:
->
-> 1. Get a service visit booked
-> 2. Write down each failure: date, what happened, hours lost
-> 3. Tell me by Monday, December 28 which orders are slipping
->
-> Send me any repair or replacement quote before we agree to it.
->
-> Nell
-
-**6. Rafferty** · *Purchases under $1,000 are yours*
-The $1,000 limit is my suggestion, so change it if you like. I've read your note as Rafferty being the one who has to get your approval.
-> Hi Rafferty,
->
-> From now on you don't need my OK for purchases up to $1,000. Please send me anything above that, and anything that commits us to a repeating cost. For the rest, a short list once a month of what you bought is enough.
->
-> Thank you,
-> Nell
-
-**7. Linnea** · *Bank numbers due January 8*
-> Hi Linnea,
->
-> The bank wants last quarter's numbers by Friday, January 8. I take that to mean October to December. Could you get them to me by Wednesday, January 6, so I can look them over? If that's too tight with the year-end close, or you think they mean July to September, please tell me by Tuesday, December 29 and I'll check with the bank.
->
-> Thank you,
-> Nell
-
-**8. Whoever edits the website** · *Old showroom address on our website*
-> Hi,
->
-> Our website still shows the old showroom address. Could you replace it with the current one everywhere it appears, including the contact page and page footers, by Thursday, December 31? Please send me a link when it's done.
->
-> Thank you,
-> Nell
-
-**9. Job post** · *Furniture finisher, Harbor Pine*
-I haven't seen your half-written one, so this is new. It leaves out pay, which some states require you to list.
-> Harbor Pine is a 28 person furniture maker, and we're hiring a second finisher.
->
-> The work: sanding and preparing pieces, applying stain and topcoats, matching colors, checking each piece before it leaves, and keeping the finishing area clean and safe.
->
-> You should have hands-on finishing experience, a good eye for color and surface, and patience for detail.
->
-> To apply, reply to this post with a few lines about your experience and some photos of your work.
-
-**10. Podcast host** · *Your podcast invitation* (pick one)
-> **Yes:** Hi, I'm sorry for the slow reply. Thank you for inviting me on, I'd like to do it. Could you send me a few times in January and a note on what you'd like to talk about? Nell
-
-> **No:** Hi, I'm sorry for the slow reply. Thank you for inviting me on. I can't take it on right now, but I appreciate you thinking of me. Nell
-
-**11. Your sister**, text on Thursday, December 31
-> Happy birthday! I love you and I'm thinking of you today. Let's find a time to celebrate, my treat.
-
-**12. Quillan, after December 30** · *2027 price list*
-> Hi Quillan,
->
-> I'd like to start the 2027 price list. Could you pull the current price and cost for each product by Friday, January 8? I'll set the new prices from that.
->
-> Thank you,
-> Nell
-
-#### Still to come
-- **Fennimore price message:** I'll write it once you have Quillan's numbers and have picked a price.
-- **What I couldn't check:** I haven't seen the original complaints or emails, or your website.
-
-**Are these right as written? (yes / edit / no)** You can answer by number, such as "yes to all, edit 6". Also, **who should handle warranty follow-up and the website?**
-
----
-
-## 2. A brand-new chat that remembers the first one
-
-Same folder, new chat. She doesn't mention the hotel order.
-
-**She typed:**
+**Then, after the switch to the other AI:**
 
 > Osgood says the CNC won't be fixed until January 20. What does that change, and what do I say to whom?
 
-**It answered, word for word:**
+She did not mention the hotel order. The second AI found it in the tasks the first one had saved.
 
-I've saved the new drafts in your two task notes, nothing sent, and I'm writing up your answer now.
+## Folder one
 
-**What changes:** if the CNC machine is out until Wednesday, January 20, that's 26 days from today. The Fennimore delivery date is now the big risk. You can still give them a price on Wednesday, December 30, but don't promise a delivery date until Quillan confirms one. Other orders may slip too. I found no order list or delivery dates in your notes, so I can't say which.
+### The first AI sorts the list
 
-**Who to tell now:** Osgood and Quillan. I've assumed you haven't sent my earlier messages to them.
+*Run by Codex.*
 
-**1. To Osgood** (replaces the earlier draft)
-Subject: CNC machine: down until January 20
+Nell, **protect the Fennimore order first.** Get Quillan working on pricing and Osgood escalating the machine failure in parallel. Answer both warranty complaints immediately.
 
-```
-Hi Osgood,
+#### Only you
 
-I understand the CNC machine won't be fixed until Wednesday, January 20. Please take the lead on it, and send me these by Monday, December 28:
-
-1. Which orders will slip, and by how much
-2. Why it takes until January 20, and whether anything can bring that forward
-3. Whether January 20 is confirmed, and when we can run production again
-4. Any way to get the CNC work done in the meantime, including an outside shop
-
-Please also keep a record of each failure: date, what happened, hours lost. Send me any repair, replacement or outside shop quote before we agree to it.
-
-Nell
-```
-
-**2. To Quillan** (replaces the earlier draft)
-Subject: Fennimore: 140 chairs, needed Monday
-
-```
-Hi Quillan,
-
-Fennimore Hotels wants a price for 140 chairs by Wednesday, December 30, and it's our biggest order of the year. Osgood says the CNC machine won't be fixed until Wednesday, January 20. Could you send me these by Monday, December 28?
-
-1. The cost sheet
-2. The earliest date we could deliver all 140, assuming no CNC until January 20
-3. What an outside shop would cost for the CNC work, and whether it would change that date
-4. Anything else that could push up the cost or push back the date
-
-Thank you,
-Nell
-```
-
-**Who not to tell yet**
-- **Fennimore:** don't mention the machine until you know whether it affects their date. The earlier holding note, which only promises the price by December 30, still works if you want to send it.
-- **Other customers:** wait for Osgood's list, then tell the ones whose orders actually slip.
-
-**Check first:** if Fennimore's request names a delivery date, compare it with Quillan's answer before you quote. I haven't seen the request, since no email is connected.
-
-Are these two right as written? (yes / edit / no) After a yes, they're for you to send; I can't send from here.
-
----
-
-## 3. A 4-week marketing plan and outreach drafts
-
-This one needs the marketing and content packs turned on. It searched the web and found a real podcast and a real designer. Their names and details are replaced here with [brackets]. Everything else is word for word.
-
-**She typed:**
-
-> I'm Nell. I run Harbor Pine, a 28 person furniture maker near Portland, Maine. Hotels are our best customers and almost no hotel designer knows our name. Make me known to them in January without hiring anyone. Give me the plan on one page, then write the first LinkedIn post, the first podcast pitch and the first email to a hotel designer. What's true: we build solid ash chairs, we repair anything we made for life, and our last hotel job was 60 chairs for a 22 room inn, delivered a week early.
-
-**It answered:**
-
-Research and drafting are finished; here are the plan and the three drafts.
-
-### Harbor Pine: January 2027 plan
-
-**Goal by January 31:** 30 hotel designers have heard from you, 5 have replied, and 2 have asked to see a chair. These targets are my proposal. One month can start recognition, but it won't make you widely known.
-
-**What you say everywhere:** *Solid ash chairs. We repair anything we make, for life.*
-**Proof:** 60 chairs for a 22-room inn, delivered a week early.
-
-| Week of | Do this |
+| Decision | When |
 |---|---|
-| Jan 4 | List 30 designers who do inns and small hotels, New England first. Post on LinkedIn. Send the podcast pitch. Photograph the chair and one repair. |
-| Jan 11 | Email 10 designers, each opening on their own work. Post about a repair. |
-| Jan 18 | Email 10 more. Take a chair to anyone who says yes. Post on how the chair is built. |
-| Jan 25 | Email the last 10. Follow up once with the first 10. Post the inn job, with photos if the inn agrees. Count replies. |
+| Approve the 140-chair quote and commercial terms | Wednesday, Dec 30 |
+| Call your sister for her birthday | Thursday, Dec 31 |
+| Approve the bank figures for release | Before Jan 8 |
+| Decide purchasing authority, hiring terms and new prices | Once the team prepares recommendations |
 
-**Your time:** about 3 hours a week. I can build the list and draft every post and email; you approve and send.
+#### Hand to your team
 
-**Skip in January:** ads, trade show booths and a rebrand.
+| Who | What |
+|---|---|
+| Osgood | Escalate the third CNC failure and establish production capacity |
+| Quillan | Prepare Fennimore pricing, then the 2027 price comparison |
+| Warranty contact | Resolve Wrenfield and Abelard separately |
+| Website editor | Verify and correct the showroom address |
+| Linnea | Prepare the bank package for review by Jan 6 |
+| Hiring contact | Finish the second finisher posting |
+| Rafferty | Batch routine purchase requests while retaining the existing $200 approval threshold |
 
-**Before the first email:** decide what "repair for life" covers, including who pays shipping. A designer is likely to ask.
+#### What can wait
 
----
+- **Podcast:** Reply after Wednesday without committing to an appearance.
+- **2027 price list:** Start after Fennimore, unless January quotes need prices sooner.
+- **Purchasing policy redesign:** Review recurring purchases before changing authority.
 
-#### 1. LinkedIn post (your profile)
+#### Everything saved
 
-> Our last hotel job was 60 chairs for a 22-room inn. They arrived a week early.
+- Your prioritized plan and all 18 drafts
+- Master task list, 11 tracked items
+- Inbox notification
+
+Every task has a next action and suggested follow-up date. Nothing was sent, published or assigned externally.
+
+The actual Fennimore price remains open because the cost sheet wasn't available. I couldn't verify external correspondence offline or run automated task ranking, validation, reminders or backup sync. I saved and checked the files manually.
+
+### The second AI takes over
+
+*Run by Claude Code.*
+
+**The Fennimore price is still due Wednesday, December 30, but don't give them a delivery date yet.** Plan on having no CNC until at least January 20, 2027, 25 days from now.
+
+**What changes**
+- **Fennimore cost:** any machining needed before January 20 has to be outsourced or done another way, which could change the price and margin.
+- **Fennimore timing:** treat January 20 as unconfirmed. I found nothing showing the supplier has put it in writing.
+- **Other work:** my search of your task notes didn't show which jobs need the CNC. Osgood has to tell you, and any affected customer should hear from you once you know.
+
+**What to say, in this order**
+
+**1. Osgood, today**
+> Osgood, I understand the CNC won't be fixed until January 20. Is that the supplier's written date, and is it for the repair or for the machine being back in production? By Monday, December 28, please send me the case number, every job that needs the CNC before then or soon after, and your backup options, including outside machining with cost and lead time. I also need your view on when we could make 140 chairs for Fennimore. Please don't commit to any spend or delivery date before we've talked.
+
+**2. Quillan, today**
+> Quillan, the CNC won't be fixed until January 20. For the Fennimore price, please show the cost both with in-house machining after that date and with outside machining, if Osgood finds a supplier. I still need the recommended price by Tuesday, December 29: cost sheet, unit price, total for 140, margin, and what's included in freight and finishing. Please don't assume a ship date.
+
+**3. The CNC supplier, sent by Osgood**
+> We understand our new CNC won't be fixed until January 20. This is its third failure this month. Please confirm that date in writing, tell us what is holding it up and whether it can be brought forward, and say what you can offer in the meantime, such as a loan machine. Please also confirm warranty coverage and flag any charge before work begins.
+
+**4. Fennimore Hotels, as a reply to their inquiry**
+
+This leaves out the breakdown, which they don't need yet.
+> Thank you for considering Harbor Pine for the 140 chairs. I've noted that you'd like pricing by Wednesday, December 30. Is there a firm installation date we should work back from?
+
+If their installation date can't be met without the CNC, decide on outsourcing before you quote any timing.
+
+I added the new date and drafts to the CNC task, a note to the Fennimore quote task, and a short entry in `Inbox/Notifications.md`. Its time is marked as not checked. I couldn't run `task-liveness.py record`. Nothing was sent.
+
+## Folder two, the other way round
+
+### The first AI sorts her list
+
+*Run by Claude Code.*
+
+Everything is saved, and here is the sorted list.
+
+Nell, start with **Fennimore**: their price is due **Wednesday, December 30**, so ask Quillan for the numbers today or Monday. I wrote 12 messages and saved a task for each of your 11 items. Nothing has been sent.
+
+**Only you**
+
+| What | When | Your part |
+|---|---|---|
+| Fennimore, 140 chairs | Wed Dec 30 | Set the price. Don't promise delivery until you know where the CNC machine stands. |
+| Wrenfield and Abelard | Today | Send the apologies. A loose table leg could hurt someone, so Wrenfield's asks them to stop using the table if it's unsteady. |
+| Rafferty's approvals | This week | Pick a limit. I suggest $1,000 with a Friday list. |
+| Sister's birthday | Thu Dec 31 | Send the text, or call. |
+
+**Your team can take** (you send the request)
+
+| Who | What |
+|---|---|
+| Quillan | Fennimore costs and delivery date, later the costs for the price list |
+| Osgood | CNC service visit, warranty check and breakdown history |
+| Linnea | Bank numbers, to you by Jan 6 for the Jan 8 deadline |
+| Whoever runs the website | Find every place showing the old address |
+| Whoever does repairs | The two warranty fixes, once you've apologized |
+
+**Can wait**
+- **Podcast host:** next week.
+- **Finisher job post:** week of January 4.
+- **2027 price list:** after the Fennimore quote. January 1 is Friday, so decide whether current prices hold until the new list is ready.
+
+**Check these before sending**
+- **Fennimore:** the reply confirms you'll meet Wednesday.
+- **Podcast:** the reply says yes.
+- **Bank:** I took "last quarter" to mean October to December; check their request.
+- **Job post:** I haven't seen your October draft, so the duties are my assumption, and it has no pay or hours.
+- **Dates for your team:** the Monday and January 6 deadlines are my suggestions.
+
+**Two names I need:** who handles repairs, and who looks after the website?
+
+Files:
+- All 12 messages
+- Sorted list
+- Task notes are in `Efforts/Tasks/Active/`.
+
+I added the notification to `Inbox/Notifications.md`, without a clock time. Because I couldn't run commands, the task ranking and task index scripts haven't run. The files are saved in this folder only, with no backup elsewhere that I know of. No email or calendar is connected, so copy each message from the drafts file.
+
+### The second AI takes over from there
+
+*Run by Codex.*
+
+Nell, **keep the December 30 Fennimore quote deadline, but don't promise delivery yet.** January 20 is the earliest expected repair date. There will still be testing, a production backlog and finishing time to account for.
+
+#### What changes
+
+| Item | What to do |
+|---|---|
+| Fennimore, 140 chairs | Compare waiting for the CNC with outsourcing the cutting. Protect your margin before quoting. |
+| CNC repair | Osgood needs a workaround and a permanent fix. This is the third breakdown this month. |
+| Existing orders | Identify threatened delivery dates immediately. Contact affected customers before they have to chase you. |
+| Wrenfield and Abelard | Still apologize now. Check whether either repair needs the CNC before promising a turnaround. |
+| 2027 price list | Keep it behind Fennimore. Separate temporary outsourcing costs from normal production costs. |
+
+#### What to say, and to whom
+
+**1. Osgood, now**
+
+> Thanks for the update. Is January 20 a service visit or when the supplier expects us to be cutting tested parts again? After three breakdowns this month, please check the cause, lasting fix, warranty coverage and any earlier opening.
 >
-> We're Harbor Pine, a furniture maker near Portland, Maine. We build solid ash chairs, and we repair anything we make, for life.
+> Please flag any promised dates at risk right away, including repairs. By Monday, December 28, could you share with Quillan and me which parts for the 140 chairs need the CNC, what we can do now, and whether another machine or outside shop could meet our specs? Include lead times, the backlog after restart and any known costs. Bring any repair or outside work to me before committing money.
+
+**2. Quillan, at the same time**
+
+> Fennimore Hotels needs a price for 140 chairs by Wednesday, December 30. Osgood expects the CNC to be down until January 20.
 >
-> A hotel chair gets dragged, leaned back on and bumped by luggage. We'd rather fix it than see it thrown out.
->
-> If you design hotels: what fails first on the chairs you specify?
+> Could you work with Osgood and send me the cost sheet by Monday, December 28? Compare waiting for a tested restart with any feasible alternative, including outside cutting. For each, show cost per chair, total cost for 140, freight, earliest realistic delivery and what’s still uncertain. Please flag any gaps right away.
 
-#### 2. Podcast pitch
+**3. Fennimore Hotels, if you don't already know their delivery requirements**
 
-**To:** [the host], host of [a hotel design podcast], by LinkedIn message, from you. The show's description invites this.
+> Thank you for considering Harbor Pine for your 140 chairs. We’re working on your December 30 quote and checking production timing. When do you need the chairs on site? Would delivery in batches work for you, or do you need all 140 together?
 
-> Hey [host], your show's invitation to share what we're building caught me, as did your recent episode with [a recent guest] on how builders shape the guest experience. Furniture makers see another piece of that: what happens to a chair after opening day.
->
-> I run Harbor Pine in Maine. We build solid ash chairs and repair anything we make, for life. I'd like to talk with you about designing hotel furniture to be repaired instead of replaced. Would that suit the show?
+I wouldn't volunteer the machinery problem to Fennimore at this stage.
 
-A booking may not air until after January.
+**4. Existing customers, only where Osgood confirms a risk**
 
-#### 3. Designer email
+> I wanted to give you an early heads-up that a production equipment problem may affect your delivery. We're checking alternative arrangements and working out the earliest reliable date. I'm sorry for the uncertainty. I'll be back in touch as soon as we have that confirmed.
 
-**From:** your work email
-**To:** [a design director, with the address from the studio's contact page]
-**Subject:** Ash chairs we repair for life, made near Portland
+#### Your decision on Tuesday, December 29
 
-> Hi [name],
->
-> I saw that [your studio]'s hotel work includes [a hotel on the Portland waterfront]. We're close by: Harbor Pine builds solid ash chairs near Portland.
->
-> We repair anything we make, for life. Our last hotel job was 60 chairs for a 22-room inn, delivered a week early.
->
-> May I bring a chair to your studio in January, so you can sit in it and look at the joints?
->
-> Nell
+- If outsourcing preserves an acceptable margin and meets their needs, quote on that basis.
+- If Fennimore can wait, price the normal production route with realistic delivery terms.
+- If neither route is sufficiently clear, ask for more time before Wednesday's deadline.
 
----
+Don't authorize outside work until you have the costs.
 
-**Are these right as written? (yes / edit / no, for each.)** Nothing has been sent or saved to a mail app.
+I've updated the three unsent drafts, both task notes and your notification. Nothing was sent or committed.
 
-- **Not checked:** I had no access to your mail or LinkedIn, so I don't know whether you've already been in touch with [the host] or [the designer].
-- **Added by me:** the line about luggage and dragging, the question ending the post, the podcast topic and the offer to bring a chair. Cut anything you wouldn't say.
-- **Left out:** your headcount and the inn's name.
-
-To make later drafts sound more like you, paste me two or three emails you've written, and I can also interview you to fill in your blank profile.
+I couldn't verify the original correspondence, cost sheet or production schedule offline. Monday's internal deadline is my recommendation. I also couldn't run the task-ranking or index-rebuilding scripts.

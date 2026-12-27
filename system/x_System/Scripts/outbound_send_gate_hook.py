@@ -19,8 +19,8 @@ from pathlib import Path
 SCRIPT_DIRECTORY = Path(__file__).resolve().parent
 DETECTOR = SCRIPT_DIRECTORY / "hook_command_detect.py"
 GATED_SENDERS = {"post_with_gate.py", "update_with_gate.py", "send_with_gate.py",
-                 "wa_send_gated.py"}
-# WhatsApp. If wacli is configured, agents may run it only to
+                 "wa_send_gated.py", "sig_send_gated.py"}
+# WhatsApp (wacli, if used). Agents may run wacli only to
 # read: with --read-only / WACLI_READONLY=1, the read verbs below, or a quiet
 # sync with no webhook. Every write to WhatsApp (send, edit, delete, react,
 # mark-read, mute, groups, presence, profile, logout) goes only through the
@@ -118,9 +118,22 @@ def _wacli_violation(command: str) -> str:
     return "wacli without --read-only (agents only read WhatsApp)"
 
 
+def _signal_violation(command: str) -> str:
+    """Agents never run signal-cli themselves: even its reads send receipts and it can
+    message, unlink or re-register the account. sig.py reads, sig_pair.py links, the daemon sends."""
+    if "signal-cli" not in command.lower():
+        return ""
+    invoked = _first_token_is(command, {"signal-cli"})
+    embedded = re.search(r"""['"]signal-cli['"]|['"][^'"]*/signal-cli['"]""", command)
+    if not invoked and not embedded:
+        return ""
+    single = not re.search(r"[;&|\n`]|\$\(", command)
+    return "" if single and re.search(r"\s(--version|--help|-h)\s*$", command) else "signal-cli run directly"
+
+
 def _unscanned_share(command: str) -> str:
     """Files for outside parties go only through share_gate.py, which scans them
-    for exposed keys first (prevents API credentials from leaking externally)."""
+    for exposed secrets before any external transfer."""
     if not re.search(r"permissions|\.(?:py|js|mjs|cjs|ts|sh)\b|dropbox\.com/request|Data Samples", command):
         return ""  # cheap prefilter for ordinary commands
     spec = importlib.util.spec_from_file_location(
@@ -141,6 +154,11 @@ def main(argv: list[str]) -> int:
                 f"WhatsApp writes go only through the approval daemon ({wa}). Stage the exact draft "
                 "with request_approval.py --send-operation whatsapp_send; Owner taps Approve. "
                 "Reads use wa.py or wacli --read-only --json."
+            )
+        if _signal_violation(command):
+            return _deny(
+                "agents never run signal-cli directly. Reads use signal-api/scripts/sig.py, linking uses sig_pair.py, "
+                "and a message is staged with request_approval.py --send-operation signal_send; Owner taps Approve."
             )
         gated = _is_gated_invocation(command)
         if not gated:

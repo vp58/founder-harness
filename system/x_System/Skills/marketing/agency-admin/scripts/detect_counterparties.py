@@ -61,7 +61,7 @@ from pathlib import Path
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
 HERE = Path(__file__).resolve().parent
 STATE = HERE.parent / "state"
-# Private evidence (email subjects, WhatsApp lines): kept on this host, never in git.
+# Cache private evidence locally, exclude it from git, and account for evidence sent to the configured model.
 CACHE = Path.home() / ".cache/harness/agency-admin"
 LEDGER = CACHE / "counterparties.json"
 REGISTER = STATE / "register.json"
@@ -87,8 +87,8 @@ FREEMAIL = {"gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.
 ROOM = re.compile(r"(resource\.calendar\.google|group\.calendar\.google|group\.v\.calendar)", re.I)
 
 BLIND_SPOTS = [
-    "LinkedIn messages: no agent reads LinkedIn and it offers no inbox access; only its notification emails are read",
-    "Direct messages on X, Instagram, Facebook, Telegram, Signal and other people's Discord servers: not connected",
+    "LinkedIn conversations may be missing when only notification emails are available",
+    "Direct messages on platforms without configured integrations",
     "Restricted messaging channels: exclude any channel used for authentication codes",
     "Phone calls with no calendar invite and no recording",
     "Calls held only on the agency's own recorder with no invite on either calendar and no recap email",

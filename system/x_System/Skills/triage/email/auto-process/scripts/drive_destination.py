@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """Structure-aware Google Drive destination resolver for auto-filed documents.
 
-WHAT THIS FIXES (duplicate destinations for recurring documents)
+PREVENTING NEAR-DUPLICATE FOLDERS
 ----------------------------------------------------------------------
-A naive filing routine can create a separate, flat folder tree:
+`file_and_clear.py` used to file EVERY document to a flat, self-invented tree:
 
     My Drive / Documents / <Category> / <Entity>
 
-For example, a user might already maintain this folder structure:
+Owner's Drive already expresses a real filing system, curated over years:
 
-    Records / Annual Reports / 2026
-    Records / Real Estate / Current Properties / 12 Example Rd, Sampletown
-    Records / Projects, / Suppliers, / Equipment, ...
+    Finance / Tax / 2026
+    Finance / Real Estate / Active Properties / 123 Oak St, Springfield
+    Finance / Investing, / Banking, / Insurance, ...
 
-A separate filing tree can bypass the folders people actually use, and
-near-duplicate folders can accumulate. For example, `Documents/Property/12-14 Example Rd,
-Sampletown VIC 0000` could sit beside the existing `Records/Real
-Estate/Current Properties/12 Example Rd, Sampletown`, and the next verdict
-for the same property might propose `12-14 Example Rd, Sampletown`,
-creating a third folder differing only by a postcode suffix.
-A successful upload alone does not establish correct filing.
+So every auto-filed document landed in a PARALLEL tree that no human uses, and
+Avoid creating a near-duplicate folder when an existing folder already matches
+the same entity. Differences in address formatting can obscure a match,
+and the judge's next verdict
+for the same property proposed the entity string `123-125 Oak St, Springfield`,
+which would have minted a THIRD folder differing only by a postcode suffix.
+"Filed to Drive" was true; "filed correctly" was not.
 
 THE DESIGN (universal, not per-sender, not per-document-type)
 --------------------------------------------------------------
@@ -32,12 +32,12 @@ read it and match against it, instead of hardcoding destinations:
                        re-decision and no drift. Self-extending, never hardcoded.
   Stage 1  CANDIDATES. Deterministic generation of REAL, EXISTING folder paths
                        from a cached index of every folder in Drive:
-                         - entity matches (normalized: "12-14 Example Road,
-                           Sampletown VIC 0000" == "12-14 Example Rd, Sampletown")
+                         - entity matches (normalized: "123-125 Oak Street,
+                           Springfield IL 62704" == "123-125 Oak St, Springfield")
                          - category matches by name + a small synonym set
                            (Property~Real Estate, Investment~Investing, Tax~Taxes)
                          - year/FY refinement when a matched folder is organised
-                           by year (Annual Reports/2026)
+                           by year (Tax/2026)
                        Ranked so a human-curated folder always outranks one the
                        automation created, and a deeper, more specific folder
                        outranks a generic parent.
@@ -73,8 +73,12 @@ import json
 import os
 import re
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import google_route  # noqa: E402
 
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
 STATE_DIR = VAULT / "x_System/Assistant/triage"
@@ -123,7 +127,7 @@ CATEGORY_SYNONYMS: dict[str, tuple[str, ...]] = {
 
 # Street-type and address noise normalization, so the same physical property
 # written three different ways resolves to ONE folder. Universal address shapes,
-# independent of any user's property list.
+# not a list of Owner's properties.
 _ADDRESS_SYNONYMS = {
     "rd": "road", "st": "street", "ave": "avenue", "av": "avenue",
     "ct": "court", "dr": "drive", "ln": "lane", "hwy": "highway",
@@ -131,7 +135,7 @@ _ADDRESS_SYNONYMS = {
     "apt": "unit", "apartment": "unit", "ste": "unit", "suite": "unit",
 }
 # AU/US state tokens and bare postcodes are dropped: they are optional suffixes a
-# human includes inconsistently ("Sampletown" vs "Sampletown VIC 0000").
+# human includes inconsistently ("Springfield" vs "Springfield IL 62704").
 _STATE_TOKENS = {
     "vic", "nsw", "qld", "wa", "sa", "tas", "act", "nt",
     "ca", "ny", "tx", "fl", "wa", "il", "ma", "co", "az", "nv",
@@ -156,7 +160,7 @@ def normalize(name: str) -> str:
         if tok in _STATE_TOKENS:
             continue
         if re.fullmatch(r"\d{4,5}", tok) and len(out) > 0:
-            # A trailing bare postcode ("0000", "00000"). A leading 4-digit token
+            # A trailing bare postcode ("3000", "62704"). A leading 4-digit token
             # is kept: it could be a year folder or a street number.
             continue
         out.append(_ADDRESS_SYNONYMS.get(tok, tok))
@@ -175,7 +179,7 @@ def name_similarity(a: str, b: str) -> float:
     """0..1 similarity between two folder/entity names.
 
     Numeric tokens are treated as IDENTIFYING: two addresses that disagree on
-    every number ("12 Example Rd" vs "37 Example Rd") can never score as a
+    every number ("123 Oak St" vs "45 Oak St") can never score as a
     match, which is what stops one property's documents landing in another's.
     """
     ta, tb = tokens(a), tokens(b)
@@ -186,7 +190,7 @@ def name_similarity(a: str, b: str) -> float:
     na, nb = numeric_tokens(a), numeric_tokens(b)
     if na and nb and not (na & nb):
         # Both name numbers, and none agree: different entity. Allow a partial
-        # overlap ("12" in "12-14" normalizes to tokens {12,14}) to pass.
+        # overlap ("123" in "123-125" normalizes to tokens {123,125}) to pass.
         return 0.0
     overlap = len(ta & tb)
     return overlap / max(len(ta), len(tb))
@@ -212,9 +216,9 @@ def is_au_context(path_or_hint: str) -> bool:
 def financial_year(doc_date: str, jurisdiction_hint: str = "") -> str:
     """The year-folder label a document dated `doc_date` belongs in.
 
-    AU financial years run 1 July to 30 June. This resolver assumes AU folders are
-    named for the year the FY BEGINS. For example, a July 2026 document maps to
-    `2026`. An AU document uses Jul-Dec -> that calendar year,
+    AU financial years run 1 Jul to 30 Jun. AU-marked tax year folders are
+    named for the year the FY BEGINS (e.g. a 2 Jul 2026 document files to
+    `Tax/2026`), so an AU document uses Jul-Dec -> that calendar year,
     Jan-Jun -> the previous year, giving exactly one folder per AU financial year.
     Everything else uses the plain calendar year.
     """
@@ -239,14 +243,7 @@ def category_aliases(category: str) -> tuple[str, ...]:
 # Drive folder index (cached).
 # ---------------------------------------------------------------------------
 def _drive(config: Path, args: list[str]) -> dict:
-    env = os.environ.copy()
-    env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = str(config)
-    proc = subprocess.run(
-        ["__HARNESS_HOME__/x_System/Scripts/gws", "drive", *args], capture_output=True, text=True, env=env, timeout=120
-    )
-    if proc.returncode != 0:
-        raise RuntimeError((proc.stderr or proc.stdout or "").strip()[:300])
-    return json.loads(proc.stdout) if proc.stdout.strip() else {}
+    return google_route.run(config, "drive", args, timeout=120)
 
 
 def index_path(account: str) -> Path:
@@ -274,7 +271,7 @@ def _fetch_folders(config: Path) -> list[dict]:
 
 
 def _build_paths(folders: list[dict]) -> list[dict]:
-    """Attach a human path ("Records/Annual Reports/2026") to each folder."""
+    """Attach a human path ("Finance/Tax/2026") to each folder."""
     by_id = {f["id"]: f for f in folders if f.get("id")}
 
     def path_of(fid: str, depth: int = 0) -> str:
@@ -463,9 +460,9 @@ def rank_candidates(index: list[dict], category: str, entity: str,
         scored.append({**f, "score": round(score, 2), "why": ",".join(why)})
 
     # CANONICAL-ROOT COLLAPSE. A category word repeats all the way down a tree
-    # (`Reports`, `Reports/2021`, `Reports/2021/2021 Reports
-    # Draft`), and the depth bonus can make those deep leaves outrank the
-    # category root itself, potentially directing a new document to an unrelated old
+    # (`Tax`, `Tax/2021`, `Tax/2021/2021 Tax
+    # Return - Archive`), and the depth bonus made those deep leaves outrank the
+    # category root itself, so a new statement aimed at an old return
     # folder. When a folder matched ONLY on category and one of its ancestors also
     # matched on category, the ancestor is the canonical destination: drop the
     # descendant. Entity matches are exempt, since a per-entity folder deep in a
@@ -483,9 +480,9 @@ def rank_candidates(index: list[dict], category: str, entity: str,
     scored.sort(key=lambda x: (-x["score"], x["path"]))
 
     # YEAR REFINEMENT: when a winning folder is organised into year buckets, aim at
-    # the right year rather than the parent (Reports -> Reports/2026).
+    # the right year rather than the parent (Tax -> Tax/2026).
     # The financial-year convention is read from the CANDIDATE'S OWN PATH, so an
-    # `Example AU Tax` tree gets AU FY buckets and a `Example US Tax` tree gets calendar
+    # `AU Tax` tree gets Jul-Jun FY buckets and a standard `Tax` tree gets calendar
     # years, with no per-document jurisdiction guessing.
     refined: list[dict] = []
     for cand in scored[:limit]:
@@ -631,13 +628,13 @@ def resolve(
     result["candidates"] = [c["path"] for c in cands]
 
     if cands:
-        # EXCLUDE RETIRED TREES WHEN LIVE CANDIDATES EXIST. The
-        # legacy `Documents/` tree and archived trees serve as history. If the
-        # tiebreak is offered a legacy path such as
-        # `Documents/Property/12-14 Example Rd, Sampletown VIC 0000` alongside the
-        # active `.../Current Properties/12 Example Rd, Sampletown`, it may pick the
-        # legacy one because its name matches the entity string EXACTLY, which is
-        # precisely the drift this rule prevents. Score demotion alone is insufficient,
+        # RETIRED TREES ARE NEVER A CHOICE. The
+        # legacy `Documents/` tree and archived trees exist only as history. On the
+        # first live run the tiebreak was offered the legacy
+        # `Documents/Property/123-125 Oak St, Springfield IL 62704` alongside the
+        # real `.../Active Properties/123 Oak St, Springfield`, and picked the
+        # legacy one because its name matched the entity string EXACTLY, which is
+        # precisely the drift we are removing. Score demotion was not enough,
         # because an exact-name match can out-earn the penalty. So they are removed
         # from the candidate set outright whenever any live candidate survives, and
         # only reappear when there is genuinely nothing else.

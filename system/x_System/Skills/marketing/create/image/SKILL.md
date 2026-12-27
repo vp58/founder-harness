@@ -9,13 +9,13 @@ last_updated: 2026-12-20
 exportable: true
 ---
 
-> **Credentials note:** Credentials are stored in macOS Keychain (service `harness-secret`). Read them via `x_System/Scripts/get-secret.sh <name>` rather than reading plaintext files directly. See [[Secrets Management]] for the canonical pattern.
+> **Credentials:** Store credentials in an approved secret manager. Read them via `x_System/Scripts/get-secret.sh <name>` rather than reading plaintext files directly. Follow the documented secret-management procedure.
 
 # Skill: Image Generation
 
 ## Illustrations Come From the Image Generator, Never Hand-Constructed
 
-Always generate illustrations with the image generator rather than hand-constructing them. Any illustration, character, mascot, scene, prop or decorative picture on any site, page, deck or artifact is generated through this skill (`scripts/image_provider.py`). Never build one by hand as an inline SVG drawing, CSS shapes, canvas code or a Pillow drawing, unless the owner asks for a hand-built one. This covers small art too (a banknote in a confetti effect, a badge, a background scene). Not covered: logos and brand marks from the brand kit, UI icons and chevrons, charts and diagrams drawn from data, and real text. Motion and interaction stay in code: animate, fade or swap generated images, and generate one image per pose when a character changes pose.
+Use the image generator for illustrations. Any illustration, character, mascot, scene, prop or decorative picture on any site, page, deck or artifact is generated through this skill (`scripts/image_provider.py`). Never build one by hand as an inline SVG drawing, CSS shapes, canvas code or a Pillow drawing, unless the owner asks for a hand-built one. This covers small art too (a banknote in a confetti effect, a badge, a background scene). Not covered: logos and brand marks from the brand kit, UI icons and chevrons, charts and diagrams drawn from data, and real text. Motion and interaction stay in code: animate, fade or swap generated images, and generate one image per pose when a character changes pose. This rule applies to both the main illustration and decorative props on error pages.
 
 ## Chat Avatars: Real Images, YourProduct Circle-Fitted
 
@@ -23,31 +23,31 @@ Every person in a text, chat, Slack or Teams mockup gets a real headshot (reuse 
 
 ## Changes to a Finished Image: Rebuild or Regenerate, Never Paste Over
 
-Never paste edits onto a finished image, it introduces seams and stray lines; generate new versions instead. When an existing brand image needs a change (a new icon, a new element, a layout tweak), rebuild it from its source file, or regenerate the whole picture through this skill with the finished image passed as the `--image` style reference. Never paste a tile, panel or patch on top of the flattened image: it leaves seams, stray outlines and covered props. Check every result at full size for seams and lines before showing it.
+Generate alternative versions when a revision introduces visible seams or stray lines. When an existing brand image needs a change (a new icon, a new element, a layout tweak), rebuild it from its source file, or regenerate the whole picture through this skill with the finished image passed as the `--image` style reference. Never paste a tile, panel or patch on top of the flattened image: it leaves seams, stray outlines and covered props. Check every result at full size for seams and lines before showing it.
 
 ## Variations and Art Styles: 50 on One Sheet, One Credit
 
 **Each variation is a different idea, never one idea in several use cases, photos or wordings**. When a design is already in play, each variation tests one conversion lever (proof, offer, who chooses, length, focal point, urgency, the ask) and changes whatever components that test needs, while the core concept stays recognisable. Same parts with new bullets is too little; nothing left of the concept is too much. Parts an agent or critic added, such as a YourProduct face row, are never fixed.
 
-Whenever the owner asks for variations, options or "different art styles", generate ONE image file holding 50 variations as a numbered grid (10 by 5 at 3840x1920), so the request costs one image credit. Never generate a separate image per variation. Add the cell numbers with code after generation (the model garbles numbers), inspect the sheet, and list cells with bad letters. Narrow exception: a single final asset they have already chosen (for example the finished site seal) may be generated as one image on its own.
+Whenever the owner asks for variations, options or "different art styles", generate ONE image file holding 50 variations as a numbered grid (10 by 5 at 3840x1920), so the request costs one image credit. Never generate a separate image per variation. The goal is to compare all 50 options within a single generation. Add the cell numbers with code after generation (the model garbles numbers), inspect the sheet, and list cells with bad letters. Narrow exception: a single final asset they have already chosen (for example the finished site seal) may be generated as one image on its own. Even a request for five styles of one image should produce a single comparison sheet.
 
 ## All Image Generation Routes Through This Skill (P0)
 
 Every image the vault produces is generated through this skill and its script `marketing/create/image/scripts/image_provider.py`, either as the CLI (`--prompt --output --size --quality --profile --image`) or in process via `generate_bytes` / `generate_image`. A direct image API call anywhere else in the vault (an OpenAI or Azure `images.generate` or `images.edit`, a Gemini, Stability, Replicate or Ideogram call, a hardcoded endpoint or key read for image generation) is a DEFECT, in skill prose as much as in code, and gets rerouted here.
 
-Why: model selection, the daisy chain and fallbacks, credentials, the global rate pacing that prevents rate-limit fallback billing, the native-size discipline and the no-post-production rule all live here. A bypass silently loses all of it.
+Why: model selection, the daisy chain and fallbacks, credentials, global rate pacing that prevents unexpected usage charges, the native-size discipline and the no-post-production rule all live here. A bypass silently loses all of it.
 
 The narrow, named exceptions are services with their own brand pipeline that already fall back to this provider: the YourCompany illustration service (`yourco-illustrations` MCP and `yourcompany/scripts/generate_hero_b1.py`). Anything else that believes it needs a bypass raises it here first.
 
-**YourCompany creative concepts stay inside the YourCompany brand system.** Every YourCompany concept round (end cards, thumbnails, covers, any "show me N styles") varies only layout, composition, type scale and subject inside `Efforts/YourCompany/Marketing/Brand/YourCompany Brand System - yourco-brand.md`: white background, official logo from internal.company.example, approved brand fonts, primary text color, and brand CTA color, black-and-white subjects with at most two flat brand-color shapes, no gradients, glows, dark or colored full backgrounds, 3D, synthwave or other off-system styles. Prefer the YourCompany image generator (`yourco-illustrations`, or `generate_hero_b1.py` functions when the MCP is down) for art, and set real copy as text, never model-drawn.
+**YourCompany creative concepts stay inside the YourCompany brand system.** Every YourCompany concept round (end cards, thumbnails, covers, any "show me N styles") varies only layout, composition, type scale and subject inside `Efforts/YourCompany/Marketing/Brand/YourCompany Brand System - yourco-brand.md`: white background, official logo from the approved brand library, Cabin headlines and Inter body, Peppercorn text, Brand Blue CTA, black-and-white subjects with at most two flat brand-color shapes, no gradients, glows, dark or colored full backgrounds, 3D, synthwave or other off-system styles. Prefer the YourCompany image generator (`yourco-illustrations`, or `generate_hero_b1.py` functions when the MCP is down) for art, and set real copy as text, never model-drawn. Reject end card concepts that introduce off-brand effects such as neon, glows or 3D.
 
 **The image generator MCP owns the look and feel.** the owner controls style, palette and shapes inside the image generator MCP (`yourco-illustrations`). It is never an agent's job to change what comes out of it. Do not append brand, palette or shape clauses to the prompt to steer its look, do not add style overrides, do not reroute around the MCP to get a different look, and do not recolor, composite, crop or otherwise edit its output. If the look is wrong, report it to the owner so they fix it in the MCP. The only change allowed after the MCP is format and size to the destination spec, and that pass stays exactly as it is unless the owner asks.
 
 **Customer and partner brand in the scene.** When an image is about a real customer or partner (customer story heroes, case study art, testimonial visuals), their logo, name and city live on a real surface inside the generated scene (a yard sign, an office window, a vehicle door), in the scene's perspective and light, generated with the real logo file as a reference image and a clause that spells every word letter by letter. This is not the logo composite exception below: nothing is pasted on afterwards. The logo must match the source file exactly at full-size inspection or the image is regenerated. Props are true to the industry detail (a rental sign says FOR RENT), and no decorative brand shapes go into the scene. Method and worked script: `marketing/websites/yourproduct-web/customer-story/SKILL.md` Step 7.
 
-## Always Show Generated Images Inline to the owner (P0)
+## Show Generated Images Inline Unless the Owner Prefers Another Format
 
-Whenever an image is generated in response to an owner request (examples, drafts, in-progress options, or finished assets), the generated image files MUST be posted/attached inline to the requesting Discord thread so they can actually see them, every single time. Never merely describe, link, or save them silently. This is a standing rule whenever images or visual examples are requested.
+Whenever an image is generated in response to an owner request (examples, drafts, in-progress options, or finished assets), the generated image files MUST be posted/attached inline to the requesting Discord thread so they can actually see them, every single time. Never merely describe, link, or save them silently. This standing rule applies to examples and drafts as well as final images.
 
 Mechanism: attach the actual files on the Discord send, e.g.
 `python3 x_System/Scripts/notify.py --channel-id <thread_id> --files "/abs/path1.png,/abs/path2.png" --message "<caption>"` (--files is comma-separated).
@@ -65,7 +65,7 @@ Use only the configured provider order. No automatic paid failover, account swit
 
 Each agent receives the prompt, output path, and target dimensions. Each agent runs the daisy chain independently. This applies regardless of which parent skill is calling the image skill (pitch-deck, two-pager, social media, standalone image requests).
 
-**Rate limit handling**: if your Azure `gpt-image-2` deployment is on the S0 tier, calls per minute are capped (roughly 5 image calls per minute sustainably). `image_provider.py` enforces rate pacing itself, so callers do not have to:
+**Rate limit handling**: Azure deployments have tier-specific request limits. Configure pacing using the sustainable request rate for your deployment. `image_provider.py` now enforces that itself, so callers do not have to:
 
 - **Global pacing.** Every Azure request START passes through an `flock`'d timestamp file (`rate_limit.state_dir`), spacing starts by `min_interval_sec` (10s) across ALL processes, threads and subagents on the host. Parallel render scripts can no longer stampede one deployment. This is the root-cause fix; retries alone only spread the same storm out.
 - **Retry before fallback.** A 429, a 5xx or a timeout retries on the SAME provider up to `max_attempts` (4) with exponential backoff, honouring the `Retry-After` value Azure returns. Exhausted retries do not authorize paid failover.
@@ -75,7 +75,7 @@ Each agent receives the prompt, output path, and target dimensions. Each agent r
 
 Tune all of it in the `rate_limit` block of `image_config.json`. Do not add retry or sleep logic to a caller.
 
-Unpaced concurrent batches can trigger provider 429 rate limits and silently spill over to fallback consumption billing; always rely on `image_provider.py` pacing rather than running unpaced parallel calls.
+Unpaced parallel rendering can trigger throttling and unexpected consumption charges if paid fallback is enabled. Verify pacing under concurrent load by comparing successful primary-provider requests and fallback counts.
 
 ### Parent Skill Integration
 
@@ -97,7 +97,7 @@ When parent skills (e.g. pitch-deck, two-pager, social media) need to regenerate
 
 ### Why this rule exists
 
-A prior version of this skill allowed crop-and-resize from a non-16:9 landscape preset into a 16:9 deck target. That silent crop removed content from the top and bottom of every deck slide, which silently conflicted with full-bleed theme grammars (for example the YourCompany title and closing bookend layout, which requires the brand-colored field to extend edge-to-edge). The defect surfaced as unexplained top white margins on rendered slides and was only caught during visual audit. Banning post-production manipulation removes the entire class of problem.
+Cropping a non-16:9 landscape preset to fit a 16:9 deck can remove essential content. Losing content at the top and bottom of slides can break full-bleed layouts (for example the YourCompany title and closing bookend layout, which requires the brand-colored field to extend edge-to-edge). Check rendered slides for unexpected white margins during visual review. Banning post-production manipulation removes the entire class of problem.
 
 ## This Skill Is The Only Image Generator In The Vault (P0)
 
@@ -115,7 +115,7 @@ x_System/Skills/marketing/create/image/config/image_config.json
 
 That one file owns provider order, per-profile model or deployment names, the Azure api-version, the fallback chain, and the credential NAMES (values live only in Keychain). `scripts/image_provider.py` reads it and contains zero model literals. Changing provider or model anywhere in the vault is a one-line edit in that JSON and nothing else.
 
-Changing `provider_order` in config (for example, to `["openai", "azure"]`) switches the active provider across all calling scripts without code changes.
+To test configuration isolation, change `provider_order` in an authorized test configuration and verify that the provider log follows the change without modifying caller code.
 
 ### How to swap provider or model
 
@@ -130,8 +130,8 @@ Changing `provider_order` in config (for example, to `["openai", "azure"]`) swit
 | `standard` (default) | every image: heroes, inline art, comics, avatars, carousels, decks, characters | azure only |
 | `flare` | opt-in GPT Image 2.5 Flare, sharper everyday generation | openai only, by config |
 | `sunburst` | opt-in GPT Image 2.5 Sunburst, edit and inpaint precision | openai only, by config |
-| `thumbnail` | YouTube thumbnails | azure only |
-| `legacy_hi_fidelity` | legacy asset families pinned to an older model for style continuity when your primary provider does not host it | openai only, by config |
+| `thumbnail` | YouTube thumbnails for configured properties | azure only |
+| `legacy_hi_fidelity` | legacy blog assets pinned to an older model for style continuity when unavailable from the primary provider | openai only, by config |
 | `vision` (read, not generate) | QA judges that read an image | openai |
 
 Escape hatches: `IMAGE_PROVIDER=<name>` forces a single provider for a run; `IMAGE_PROFILE=<name>` overrides the default profile; `IMAGE_CONFIG=<path>` points at an alternate config for a test.
@@ -166,32 +166,32 @@ Read through `x_System/Scripts/get-secret.sh` only. Never hardcode, never write 
 
 | Secret name (`harness-secret`) | Purpose |
 |---|---|
-| `azure-openai-key` | Azure resource key |
-| `azure-openai-endpoint` | `https://<resource>.openai.azure.com/` |
-| `openai-api-key` | OpenAI direct, explicit use only |
-| `gemini-api-key` | Gemini API, consumption billed, not Ultra |
+| `<azure-key-name>` | Azure resource key |
+| `<azure-endpoint-name>` | `https://<resource>.openai.azure.com/` |
+| `<openai-key-name>` | OpenAI direct, explicit use only |
+| `<gemini-key-name>` | Gemini API, consumption billed, separate from Ultra |
 
-## GPT Image 2.5 Flare and Sunburst
+## GPT Image 2.5 Flare and Sunburst (2026-09-08)
 
-OpenAI's 2.5 image models are `gpt-image-2.5-flare` (fast, high-quality everyday generation) and `gpt-image-2.5-sunburst` (built for editing precision). Both are generation plus edit models with inpainting, on `v1/images/generations` and `v1/images/edits` only. Docs: https://developers.openai.com/api/docs/models/gpt-image-2.5-flare and https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst
+OpenAI announced two new image models on 2026-09-08: `gpt-image-2.5-flare` (fast, high-quality everyday generation) and `gpt-image-2.5-sunburst` (built for editing precision). Both are generation plus edit models with inpainting, on `v1/images/generations` and `v1/images/edits` only. Docs: https://developers.openai.com/api/docs/models/gpt-image-2.5-flare and https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst
 
-Provider support considerations (verify against your own deployments):
+Provider availability and cost checks:
 
-- **Both models are live on our OpenAI direct key.** The `/v1/models` listing does not show them yet, so do not treat that listing as the availability test; a real call resolves the model.
-- **Azure does not host them.** The configured Azure OpenAI resource still has only one deployment, `gpt-image-2`, so any 2.5 call bills the direct OpenAI account instead of the primary Azure account.
-- **Because of that, `standard` stays on `gpt-image-2` and Azure stays primary.** No default changed. Cost discipline, not a quality judgement.
+- **Verify access before selecting either model.** The `/v1/models` listing may be incomplete. Use an authorized test call to confirm availability.
+- **Check Azure deployment availability.** If the requested model is unavailable, switching to a direct API can incur separate charges.
+- **Keep `standard` on the approved primary deployment.** Review costs before changing the default.
 - Two opt-in profiles now exist: `flare` and `sunburst`, both OpenAI-only by config. Use them deliberately when the extra detail, style adherence or edit precision is worth paying for: `IMAGE_PROFILE=sunburst`, or `profile_name="sunburst"` in `generate_image()`.
 - **New quality values.** 2.5 accepts `low, medium, high, xhigh, max, auto`. `xhigh` and `max` do NOT exist on `gpt-image-2` and will error there. Quality is a straight passthrough in `image_provider.py`, so only use them on a 2.5 profile.
 - Sizes are unchanged from gpt-image-2: multiples of 16, aspect between 1:3 and 3:1, max edge 3840. The Native Dimensions Reference below still holds.
 - Pricing matches gpt-image-2 per token ($5/1M text in, $8/1M image in, $30/1M image out, cached inputs 75 percent off). OpenAI notes the gpt-image-2 token calculator does not estimate 2.5 consumption accurately.
 
-**Promoting 2.5 to `standard` (if Azure is your primary provider).** Before switching `standard` to a `gpt-image-2.5-*` model, confirm your configured Azure region offers that deployment; once deployed, set `profiles.standard.model.azure` and `.openai` to the chosen 2.5 model, and nothing else changes. Without an Azure deployment, switching `standard` to 2.5 will silently route all vault image generation off Azure onto direct OpenAI billing.
+**Default model promotion.** Before promoting 2.5 to `standard`, confirm that an approved `gpt-image-2.5-*` deployment is available in the configured Azure region. When one appears, add the deployment, set `profiles.standard.model.azure` and `.openai` to the chosen 2.5 model, and nothing else changes. Confirm that changing the default preserves the authorized billing route and cannot silently trigger additional charges.
 
-**Sunburst is the candidate for reference-conditioned character work.** The YourProduct mascot path uses the edit endpoint, which is precisely what Sunburst is tuned for. Do not switch `generate_character.py` blindly: it is a paid path and the locked character style reference must still hold. Trial it on a single character render, compare against the current gpt-image-2 output, then decide.
+**Evaluate edit-focused models for reference-conditioned character work.** Use the edit endpoint when testing mascot consistency. Do not switch `generate_character.py` blindly: confirm the cost and preserve the approved style reference. Trial it on a single character render, compare against the current gpt-image-2 output, then decide.
 
-### Default configured state
+### Example provider configuration
 
-Azure OpenAI is primary so generation uses the primary Azure account first. Deployment `gpt-image-2` runs on your configured Azure OpenAI resource, resource group, subscription, and region. No automatic paid fallback. These are facts about the config file's current contents, not rules baked into code.
+Azure OpenAI can serve as the primary provider when approved for the intended workload. Configure the `gpt-image-2` deployment using the appropriate resource, resource group, subscription and region. No automatic paid fallback. Provider selection and deployment details belong in configuration.
 
 ### Azure specifics
 
@@ -204,9 +204,9 @@ Azure OpenAI is primary so generation uses the primary Azure account first. Depl
 
 ### Callers (all intent-only, none names a provider or model)
 
-`yourcompany/scripts/generate_hero_b1.py` (the hero path for blog-refresh, demand-page and BOFU), `yourcompany/blog-refresh/scripts/regenerate_compiled_inline.py`, the demand-page `create_*_page.py` image functions, `yourcompany/youtube-thumbnail/scripts/gen_thumb.py`, `pitch-deck/scripts/render_engine.py` (the whole deck pipeline), `image/character/scripts/generate_character.py`, `comic-pages/scripts/generate_comic_page.py`, `comic-pages/scripts/generate_character_ref.py`, `automations/daily-nudge/generate_images.py`, `websites/product-demos/scripts/gen_avatars.py`, `x_System/Scripts/generate_carousel.py`, `x_System/Skills/twitter-image-gen-v2.py` and `-v3.py`.
+`yourcompany/scripts/generate_hero_b1.py` (the hero path for blog-refresh, demand-page and BOFU), `yourcompany/blog-refresh/scripts/regenerate_compiled_inline.py`, the demand-page `create_*_page.py` image functions, `yourcompany/youtube-thumbnail/scripts/gen_thumb.py`, `channels/youtube/thumbnails/site-b/scripts/gen_thumb.py`, `pitch-deck/scripts/render_engine.py` (the whole deck pipeline), `image/character/scripts/generate_character.py`, `comic-pages/scripts/generate_comic_page.py`, `comic-pages/scripts/generate_character_ref.py`, `automations/daily-nudge/generate_images.py`, `websites/product-demos/scripts/gen_avatars.py`, `x_System/Scripts/generate_carousel.py`, `x_System/Scripts/gen_owner-blog_octopus.py`, `x_System/Skills/twitter-image-gen-v2.py` and `-v3.py`.
 
-`proposal/scripts/check_image_provenance.py` reads its allowed-generator list from the same config, so the provenance gate follows a model swap automatically.
+`yourcompany/proposal/scripts/check_image_provenance.py` reads its allowed-generator list from the same config, so the provenance gate follows a model swap automatically.
 
 ### Provider audit log
 
@@ -214,9 +214,9 @@ Azure OpenAI is primary so generation uses the primary Azure account first. Depl
 
 ### Machine parity
 
-The configured credentials must be present in Keychain on any machine running this skill (for headless or cron jobs on macOS, store them in `/Library/Keychains/System.keychain` if needed). Run `image_provider.py --check` on a machine to see which providers it can actually reach. For scheduled jobs, also test `image_provider.py --check` under a minimal cron environment (`env -i` with `HOME` and `PATH` only).
+Every execution host needs access to the configured credentials through its approved secret store. Run `image_provider.py --check` on a machine to see which providers it can actually reach. Test scheduled execution through the actual cron code path under `env -i` with only HOME and PATH, then verify the logged provider, model and dimensions.
 
-## Subscription option (Google AI Ultra)
+## Subscription review if you use Google AI Ultra
 
 For an authorized trial, record the observed result with `python3 x_System/Assistant/router/route.py ultra` using the usage log instructions in `automations/subscription-router/SKILL.md`. This is not a live allowance check.
 
@@ -224,12 +224,12 @@ Preserve the brief and budget without sending material to a new destination or p
 
 1. Use the configured primary. For a proposed public, brand-neutral trial, a confirmed outage before submission, or exhausted capacity, run `python3 scripts/image_provider.py --subscription-review --profile standard --size 2048x1152` from this skill. Pass the actual profile and dimensions. The generator also returns the review checklist after all attempts report 429. This local screen reads no credentials and sends nothing. A review is **not** a generated asset or live quota reading.
 2. Hold on permission or safety failures, reference edits, pinned providers, real UI, locked characters, private context and protected assets. Reconcile uncertain or pending jobs before any new attempt. Never retry a refusal elsewhere.
-3. For review, verify that the selected profile includes the required capacity and excludes consumption-based billing. Confirm included capacity and no extra usage. Check native dimensions, provenance support and rights. Prepare a local handoff with the approved public brief, size and acceptance criteria. No direct submission or manual bypass: until an included adapter is verified in this generator, report the handoff as blocked. No credentials, purchases or uploads.
+3. For review, confirm that the authorized Google AI Ultra subscription profile is distinct from Workspace and the consumption-billed Gemini API. Confirm included capacity and no extra usage. Check native dimensions, provenance support and rights. Prepare a local handoff with the approved public brief, size and acceptance criteria. No direct submission or manual bypass: until an included adapter is verified in this generator, report the handoff as blocked. No credentials, purchases or uploads.
 4. Keep downstream visual, native-size and provenance gates. Record a review separately from actual completed generations; measure time and allowance per accepted result. On quality failure revise the prompt under the original profile, never silently switch.
 
 ## API Key Loading (delegated)
 
-Credential loading is this skill's job and nobody else's. `image_provider.py` resolves every key through `x_System/Scripts/get-secret.sh` using the account names listed in `image_config.json`, env override first. Callers must not read a key, must not set one, and must not fall back to a plaintext file.
+Credential loading is this skill's job and nobody else's. `image_provider.py` resolves every key through `x_System/Scripts/get-secret.sh` using the account names listed in `image_config.json`, env override first. Callers must not read a key, must not set one, and must not fall back to a plaintext file (plaintext credential fallbacks are prohibited).
 
 If no configured provider can be reached, generation returns a hard failure to the parent skill. Parent skills must not substitute manual or non-image renderers for publish-intent visual work.
 
@@ -407,11 +407,11 @@ For example: a LinkedIn post uses 4:5 portrait (1080x1350). If the same content 
 
 - **Vault asset rule:** Inside `__HARNESS_HOME__`, never save generated/downloaded image files outside `x_System/Attachments/`. Do not create image outputs under `Efforts/Work/Create/**/images`, `Efforts/Work/Images`, Inbox, Atlas, Calendar, skills, or assistant folders.
 - **Web project images:** Generate directly to the target website repository's required `public/images/` directory only when that repository is outside this vault and the site needs the asset there.
-- **Standalone images (everything else):** Generate to `/tmp/` for rendering, then upload the final asset to Google Drive (personal account: you@personal.example) under `Efforts/Work/Images/`. If a retained local vault copy is needed, store it under `x_System/Attachments/{project-or-date}/`. Set Drive sharing to "anyone with link can view" and return the Drive share link.
+- **Standalone images (everything else):** Generate to `/tmp/` for rendering, then upload the final asset to the approved Google Drive account under `Efforts/Work/Images/`. If a retained local vault copy is needed, store it under `x_System/Attachments/{project-or-date}/`. Restrict Drive access to authorized recipients and return the Drive share link.
 
 **Hard rule: The task is not complete until the Drive link is returned to the user.** Do not stop at `/tmp/`. Do not ask whether to upload. Do not present the local path as the deliverable. Generate, upload, share, return link. Every time.
 
-**Discord review channel posting: review channel only.** After uploading to Drive, post the Drive link to the owner's channel via the Discord API skill (`x_System/Skills/utilities/api/discord-api/SKILL.md`). Always include `<@000000000000000000>` (@recipient) mention. Include a short description of the image. This is the only channel approved for automatic image posting. If review channel fails, do NOT search for or post to any other channel. Report the failure to the owner and share Drive links in the conversation instead.
+**Discord review channel posting: review channel only.** After uploading to Drive, post the Drive link to the owner's channel via the Discord API skill (`x_System/Skills/utilities/api/discord-api/SKILL.md`). Always mention the designated reviewer. Include a short description of the image. This is the only channel approved for automatic image posting. If review channel fails, do NOT search for or post to any other channel. Report the failure to the owner and share Drive links in the conversation instead.
 
 ## No Year in Image Naming
 
@@ -433,7 +433,7 @@ Same principle as the no-hard-price and no-dated-verification rules: state the d
 - [ ] Subject and text (if any) checked for quality and accuracy before delivery
 - [ ] **Background integrity check run programmatically**. For white or cream background assets, all corners and edges must be >= 250 RGB. For dark or colored editorial backgrounds, verify the background is intentional, clean, and artifact-free with no accidental edge contamination, white seams, or cutout halos. Never skip.
 - [ ] **Subject clipping check run programmatically** (no edge strip > 2% subject pixels). Never skip.
-- [ ] **Physical-realism VISION gate passed (mandatory visual inspection, not just prompt-side).** After the image is generated, actually LOOK at the rendered pixels with a vision pass (Read the image file / vision-model inspect) and reject any physically-impossible or unrealistic positioning of elements before the image is accepted. Failure classes that must be caught and rejected (non-exhaustive): a screen or UI on the BACK / outer lid of a laptop or on the wrong side of any device, a logo/UI/graphic on a surface that would not physically have one, warped or extra or missing hands/fingers/limbs, mirrored or backwards text or logos, floating or impossibly-placed objects, text/UI where it physically could not appear, duplicated or merged objects, and broken reflections/shadows that read as errors. If it fails, regenerate with a stricter prompt or fall through the model chain; never patch pixels.
+- [ ] **Physical-realism VISION gate passed (mandatory visual inspection, not just prompt-side).** After the image is generated, actually LOOK at the rendered pixels with a vision pass (Read the image file / vision-model inspect) and reject any physically-impossible or unrealistic positioning of elements before the image is accepted. Failure classes that must be caught and rejected (non-exhaustive): a screen or UI on the BACK / outer lid of a laptop or on the wrong side of any device (for example, a screen on a closed laptop lid), a logo/UI/graphic on a surface that would not physically have one, warped or extra or missing hands/fingers/limbs, mirrored or backwards text or logos, floating or impossibly-placed objects, text/UI where it physically could not appear, duplicated or merged objects, and broken reflections/shadows that read as errors. If it fails, regenerate with a stricter prompt or fall through the model chain; never patch pixels.
 - [ ] **Graphics-on-physical-objects check passed**: any printed graphic, grid, diagram, text, logo, or marking on a physical prop (clipboard, notepad, sheet of paper, notebook, whiteboard, card, folder, book, sign, box, shipping label, packaging, poster board) appears ONLY on the correct front writing/printing surface, parallel to the camera, and faces the viewer. Graphics on the back of a clipboard, the reverse side of a sheet held away from the camera, the outside of a closed folder, the back of a sign, or the bottom of packaging fails QA. This rule generalizes the device-UI rule to all physical props.
 - [ ] If any QA check fails: regenerate with a stricter prompt under the approved profile. Do not clean backgrounds, threshold pixels, mask, flood fill, or edit generated pixels to force a pass. Do not crop or resize to hide a defect.
 - [ ] Final asset stored in the correct external project path, uploaded to Drive, or retained locally only under `x_System/Attachments/`
@@ -444,9 +444,9 @@ Same principle as the no-hard-price and no-dated-verification rules: state the d
 
 **Hard rule: Background integrity, subject clipping, the physical-realism VISION gate, and graphics-on-physical-objects QA checks are mandatory on every image. The physical-realism gate is a real visual inspection of the rendered image (look at the pixels), not merely a prompt instruction, and it runs on EVERY generated image regardless of the calling skill. They must be run after loading the raw bytes, without any crop, resize, or pixel manipulation in between. If the calling sub-skill defines its own QA checks, those run IN ADDITION to these base checks, not instead of them. Never deliver an image that has not passed all required checks. On any failure, regenerate; never post-process to force a pass.**
 
-## Brand-Character Reference-Conditioning (if you have a brand mascot)
+## Brand-Character Reference-Conditioning for a YourProduct Mascot
 
-**EVERY YOURPRODUCT IMAGE STARTS FROM A FILLED SCENE DIRECTION.** Before rendering YourProduct, fill the scene direction in `marketing/create/image/product/SKILL.md`: their thought, emotion, face, gaze, attention, sitting or standing, posture, body language, each paw, their height against the people and objects in the room, each person's attention on them, how the interaction works, and what holds up every prop. Render with `product/scripts/product_scene.py generate`, which refuses an incomplete direction and runs a two-sample scene judge (physics included) after the anatomy gate. A free-text `--scene` straight into `generate_character.py` is no longer the YourProduct path.
+**EVERY YOURPRODUCT IMAGE STARTS FROM A FILLED SCENE DIRECTION.** Before rendering YourProduct, fill the scene direction in `marketing/create/image/product/SKILL.md`: their thought, emotion, face, gaze, attention, sitting or standing, posture, body language, each paw, their height against the people and objects in the room, each person's attention on them, how the interaction works, and what holds up every prop. Render with `dash/scripts/product_scene.py generate`, which refuses an incomplete direction and runs a two-sample scene judge (physics included) after the anatomy gate. A free-text `--scene` straight into `generate_character.py` is no longer the YourProduct path.
 
 When generating an image of a recurring BRAND CHARACTER or mascot, do NOT generate from a text prompt alone (it drifts off-model). Feed the real brand-guide example image(s) into gpt-image-2 as SOURCE via the OpenAI image EDIT endpoint so the output is the exact same character.
 
@@ -454,45 +454,45 @@ YourProduct (the brand mascot): brand example refs live at `x_System/Attachments
 
 **YourProduct images carry no overlay.** YourProduct social images (banners, headers, covers, posts, stories, video call backgrounds) ship as clean art with no text panel, tagline box, logo, logo pill or URL on top, unless the owner asks for one on that asset. Detail: `marketing/create/image/product/SKILL.md` "No overlays on YourProduct images".
 
-**Default brand art style (optional):** if you define a default style for YourProduct character images, place your style reference at `x_System/Attachments/product-brand-refs/product-default-style.png`. `generate_character.py` feeds it as a second reference automatically. Detail: `marketing/create/image/character/SKILL.md` "DEFAULT ART STYLE" and `Efforts/YourProduct/Brand/YourProduct - Default Art Style.md`.
+**Default YourProduct art style.** If YourProduct has an approved character style, use the owner's canonical brand style reference for every character image. `generate_character.py` feeds it as a second reference automatically. Detail: `marketing/create/image/character/SKILL.md` "DEFAULT ART STYLE" and `Efforts/YourProduct/Brand/YourProduct - Default Art Style.md`.
 
-**YOURPRODUCT BLUE HEX LOCK.** "YourProduct blue", "core YourProduct blue", "yourproduct blue" or "brand blue" in any YourProduct character, mascot, teaser or social graphic (coat, background, field, text) means the hex written in the owner's character guide, with its named companion colours. Setting to fill in: the mascot's main colour. Before delivery, sample a background pixel of every exported size and confirm it reads that hex in the PNG master. Website and UI colours in `Efforts/YourProduct/Brand/YourProduct - Color System.md` are separate and unchanged.
+**YOURPRODUCT BLUE HEX LOCK.** "YourProduct blue", "core YourProduct blue", "yourproduct blue" or "brand blue" in any YourProduct character, mascot, teaser or social graphic (coat, background, field, text) means the Character Bible V2 azure `#429DFF` (https://pages.example/your-page/), with deep blue `#0069DB` and ink `#01111E` as its companions. Never use the older mascot-spec `#1F8FFF` for these. Before delivery, sample a background pixel of every exported size and confirm it reads `#429DFF` in the PNG master. Website and UI colours in `Efforts/YourProduct/Brand/YourProduct - Color System.md` are separate and unchanged.
 
-**HOUSE ART STYLE LOCK (P0).** Every YourProduct render in every context (thumbnails, headshots, comics, video UI frames, social, deck art, ads) uses the locked bold-ink editorial house style. Acceptance test: bold contour ink lines of even weight, flat limited palette (brand blue, cream ground, one accent), no gradients, no drop shadow, no sheen, no 3D, no photoreal, no generic cartoon softness. Always image-to-image with a house-style reference attached: `x_System/Attachments/product-brand-refs/product-default-style.png`, or the upright heroic variant `x_System/Attachments/product-slack-thumbnails/ref/style-b05-heroic.png` (live https://pages.example/your-page/style--b05-body-chest-out-heroic-t.webp), plus the identity reference `product-v2-fullbody-ref.png`. Prompt recipe: describe the visual style traits directly in words rather than referencing any living artist; include a body shape clause written from your own reference sheet, or renders drift to a generic character; state brand blue by hex; explicitly ban drop shadows, gradients and sheen. QA: any drift to generic cartoon, 3D, soft shading or gradients is a defect, regenerate. IP steer: no bow tie, no red cape on the blue body, no shield or diamond chest emblems, no red-and-blue hero schemes, no marking or ear shape the reference does not show. Detail: `marketing/create/image/character/SKILL.md` "HOUSE ART STYLE LOCK" and `Efforts/YourProduct/Brand/YourProduct - Default Art Style.md`.
+**BRUSH-INKED STYLE LOCK (P0).** Use the approved illustration style consistently. Every YourProduct render in every context (thumbnails, headshots, comics, video UI frames, social, deck art, ads) uses the approved brush-inked style. Acceptance test: bold contour ink lines of even weight, flat limited palette (brand blue, cream ground, one accent), no gradients, no drop shadow, no sheen, no 3D, no photoreal, no generic cartoon softness. Always use image-to-image generation with an approved style reference or its upright heroic variant from the brand library, plus the identity reference `product-v2-fullbody-ref.png`. Prompt recipe: describe the approved visual characteristics and respect provider moderation decisions; include an explicit dog silhouette clause (long low body about three times longer than tall, short stubby legs) or renders drift to a generic round puppy; state brand blue by hex; explicitly ban drop shadows, gradients and sheen. QA: any drift to generic cartoon, 3D, soft shading or gradients is a defect, regenerate. IP steer: no bow tie, no red cape on the blue body, no shield or diamond chest emblems, no red-and-blue hero schemes, no tan patches, no upright pointed ears, soft chest tone only. Detail: `marketing/create/image/character/SKILL.md` "BRUSH-INKED STYLE LOCK" and `Efforts/YourProduct/Brand/YourProduct - Default Art Style.md`.
 
-**YOURPRODUCT IS AN ANTHROPOMORPHIC BIPEDAL CHARACTER.** Every YourProduct image, in every style and context, shows YourProduct standing or moving upright on two legs with a human-like posture, two arms with paws used as hands, never on all fours, never as a quadruped, sitting or lying animal pose. This also binds EXPLORATORY work: new mascot direction options, style lineups, colour studies and alternative concept sheets are candidate YourProduct characters, so every figure on them is bipedal and anthropomorphic. Never write "real animals on four legs" or "natural animal anatomy, no human poses" into a YourProduct prompt. Put an explicit BODY PLAN clause in every prompt ("stands upright on two legs like a person, two arms with paw-hands, never on all fours, never a quadruped") and pass an upright reference (such as an approved upright character sheet for the target proportions). QA: any figure on four legs is a defect, regenerate.
+**YOURPRODUCT IS AN ANTHROPOMORPHIC BIPEDAL CHARACTER.** Every YourProduct image, in every style and context, shows YourProduct standing or moving upright on two legs with a human-like posture, two arms with paws used as hands, never on all fours, never as a quadruped, sitting-dog or lying-dog pose. This also binds EXPLORATORY work: new YourProduct direction options, breed lineups, colour studies and "not the current YourProduct" concept sheets are candidate YourProduct characters, so every figure on them is bipedal and anthropomorphic. Never write "real dogs on four legs" or "natural canine anatomy, no human poses" into a YourProduct prompt. Put an explicit BODY PLAN clause in every prompt ("stands upright on two legs like a person, two arms with paw-hands, never on all fours, never a quadruped") and pass an upright reference (use an approved proportion sheet when exploring younger-looking characters). QA: any figure on four legs is a defect, regenerate. Check the body plan on a sample before generating a full direction sheet.
 
-**NEVER MIX OLD AND NEW ART STYLES IN ONE ASSET OR PAGE VERSION.** When a new YourProduct character or style is being trialled (for example, when trialling a stylised 3D animated look alongside a flat 2D house style), every asset in that version is rendered entirely in the new style: the character AND the scene, props, effects and background. Never composite the new character into an old-style scene, never add outlines to make a new-style figure fit an old comic plate, and never leave old-style illustrations (props, mascots, decorative art) on a page version that shows the new character. Use old assets only as layout or composition references and say so in the prompt. Real text, brand logos, UI screenshots and photos are composited as clean overlays, not drawn by the model, and are not 'old style'. Before delivering a page version, audit every image on it for leftover old-style art and regenerate or list each one.
+**NEVER MIX OLD AND NEW ART STYLES IN ONE ASSET OR PAGE VERSION.** When a new YourProduct character or style is being trialled for a new version, every asset in that version is rendered entirely in the new style: the character AND the scene, props, effects and background. Never composite the new character into an old-style scene, never add outlines to make a new-style figure fit an old comic plate, and never leave old-style illustrations (props, mascots, decorative art) on a page version that shows the new character. Use old assets only as layout or composition references and say so in the prompt. Real text, brand logos, UI screenshots and photos are composited as clean overlays, not drawn by the model, and are not 'old style'. Before delivering a page version, audit every image on it for leftover old-style art and regenerate or list each one. For example, regenerate the entire scene when moving from flat comics to 3D illustration.
 
-**MATCH THE REFERENCE STYLE'S EYES, AND VARY EYES ACROSS A SET.** Eyes are the strongest style signal. When a request says "in this style", study the reference's eye design specifically (shape, size relative to head, lid coverage, lash line, iris and white ratio, number of catchlights, brow treatment) and write it into the prompt in words. Feed a face close-up crop from the reference as its own image-to-image input, and tell the model to ignore the eyes in any character or concept-sheet reference, because those references pin their own eye design onto every output. Never put a fixed eye phrase such as "big glossy expressive eyes" in a shared base prompt for a multi-character set: give each character its own iris colour, eye shape and lid/brow expression.
+**MATCH THE REFERENCE STYLE'S EYES, AND VARY EYES ACROSS A SET.** Eyes are the strongest style signal. When a request says "in this style", study the reference's eye design specifically (shape, size relative to head, lid coverage, lash line, iris and white ratio, number of catchlights, brow treatment) and write it into the prompt in words. Feed a face close-up crop from the reference as its own image-to-image input, and tell the model to ignore the eyes in any character or concept-sheet reference, because those references pin their own eye design onto every output. Never put a fixed eye phrase such as "big glossy expressive eyes" in a shared base prompt for a multi-character set: give each character its own iris colour, eye shape and lid/brow expression. For example, a character sheet with round, glossy eyes can override a style reference with almond-shaped, half-lidded eyes and a single catchlight. Correct this with face-crop references and individual eye briefs. **Ears too.** The same pinning happens with ears: a character-sheet reference plus a breed word like "dog" or "floppy ears" gives every figure the same long drop ear at the same height. For any multi-character set, write a per-character ear brief covering shape (rounded, pointed, folded, rose, bat, button, long drop, feathered), size (tiny to oversized), set position (high, low, wide) and carriage (flat to the head, swept back, sticking out, one up one down), and do not feed a sheet whose ears you do not want copied when generating the set. Keep ear variations within the approved silhouette, such as floppy ears hanging close to the head. If the brief excludes spots, avoid spotted coats, clothing and reference images. For two-tone coat studies, vary the placement of markings while respecting the approved palette. For a recurring emblem, specify its placement, material, lighting and excluded treatments. Keep the approved colour fixed while testing permitted variations in size and shape. Test alternate symbols only when approved. Feed a crop of the approved emblem as its own reference and check that every character shows it clearly.
 
-**3D AND CINEMATIC RENDERS KEEP MASCOT IDENTITY, NEVER A PET.** When a YourProduct render is allowed to leave the house style lock for a 3D or cinematic look (only on explicit request, as with the CEO scenes), YourProduct is still a PERSON-LIKE MASCOT CHARACTER, not a pet: stylised toy-like plush surface with no realistic fur strands or real-animal anatomy, the canonical simplified head, oversized round eyes, the reference's own ears and paws, always UPRIGHT on two legs (never on all fours, never a sitting or lying animal pose, never paws on a table edge), DRESSED in a scene-appropriate outfit, paws used as hands, height of a short adult (about shoulder height), and humans treat them as a peer (talk, work, high-five, share at eye level), never pet, feed, carry or look down at them. The accepted 3D CEO scenes (`x_System/Attachments/product-3d-refs/ceo-scenes/`) are the reference for the look; pass one of them as a second image-to-image anchor ("copy how YourProduct is built and rendered, ignore the costume and setting") alongside the canonical b05 proportion reference.
+**3D AND CINEMATIC RENDERS KEEP MASCOT IDENTITY, NEVER A PUPPY.** When a YourProduct render is allowed to depart from the default illustration style for a 3D or cinematic look (only on explicit request), YourProduct is still a PERSON-LIKE MASCOT CHARACTER, not a pet: stylised toy-like plush surface with no realistic fur strands or real-dog anatomy, the canonical simplified head, oversized round eyes, canonical floppy ears and paws, always UPRIGHT on two legs (never on all fours, never a sitting-dog or lying-dog pose, never paws on a table edge), DRESSED in a scene-appropriate outfit, paws used as hands, height of a short adult (about shoulder height), and humans treat them as a peer (talk, work, high-five, share at eye level), never pet, feed, carry or look down at them. Use an approved 3D scene as the reference for the look and pass it as a second image-to-image anchor ("copy how YourProduct is built and rendered, ignore the costume and setting") alongside the canonical b05 proportion reference. Check for pet-like framing before approving a cinematic scene. Puppy-read comes from pet framing (scale, nudity, posture, interaction), not just fur texture; fix all four.
 
-**FOUNDER-RIFF ELEMENTS ARE FOUNDER-SPECIFIC.** When YourProduct is riffing on a named founder or archetype, every prop, creature, vehicle and background element in the frame must be something that founder is actually known for. Never carry a motif over from another founder's set because it worked there: props, vehicles, or running jokes tied to one public figure belong only to that figure's set, and another founder's set should draw exclusively from that second figure's own signature references, hobbies, and visual tropes. Keep biographical and family details accurate to the specific person rather than recycling exaggerated tropes. Before writing a founder-riff prompt set, list that founder's elements from research and build only from that list; if a shared clause (like a pet or robot descriptor) exists in a previous script, delete it rather than reuse it.
+**FOUNDER-RIFF ELEMENTS ARE FOUNDER-SPECIFIC.** When YourProduct is riffing on a named founder or archetype, every prop, creature, vehicle and background element in the frame must be something that founder is actually known for. Never carry a motif over from another founder's set because it worked there. Verify the relevance of props such as server racks, clothing and office furniture. Avoid private family details. Before writing a founder-riff prompt set, list that founder's elements from research and build only from that list; if a shared clause (like a puppy or robot descriptor) exists in a previous script, delete it rather than reuse it. Review shared prompt clauses for accidental carryover before rendering a batch.
 
-**EMOTIONAL YOURPRODUCT, FULL SCENES, AUDIENCE SETTINGS.** Three standing preferences for every YourProduct image. (1) Any sad, pleading, lovesick or otherwise emotional YourProduct gets AGGRESSIVELY CUTE PLEADING EYES: eyes noticeably bigger than the front reference, huge, glossy and watery, two or three large white shine highlights each, tears pooling on the lower lid, brows tilted up in a pleading arch, a small trembling lip. Exaggerated but on model. Feed `x_System/Attachments/product-character-bible/B07-sad-downcast.png` as an extra image-to-image reference and spell the eye recipe out in the prompt. (2) YourProduct images are FULL ILLUSTRATED SCENES edge to edge, never YourProduct on a white, cream or plain background. The only exception is a transparent asset that was explicitly requested (which also carries no Easter egg stamps). Say so in the prompt; a plain-ground render is a defect, regenerate. (3) MATCH THE SETTING TO THE AUDIENCE'S INDUSTRY. Images made for a campaign, email or prospect use settings from that audience's world, for example property management scenes (rental house with a yard sign, leasing office, apartment hallway, maintenance requests, move-out truck) for property management prospects. Reject generic scenes and regenerate them with industry-specific settings.
+**EMOTIONAL EXPRESSIONS, FULL SCENES, AUDIENCE SETTINGS.** Three standing preferences for every YourProduct image. (1) Any sad, pleading, lovesick or otherwise emotional YourProduct gets AGGRESSIVELY CUTE PUPPY EYES: eyes noticeably bigger than the front reference, huge, glossy and watery, two or three large white shine highlights each, tears pooling on the lower lid, brows tilted up in a pleading arch, a small trembling lip. Exaggerated but on model. Feed `x_System/Attachments/product-character-bible/B07-sad-downcast.png` as an extra image-to-image reference and spell the eye recipe out in the prompt. (2) YourProduct images are FULL ILLUSTRATED SCENES edge to edge, never YourProduct on a white, cream or plain background. The only exception is a transparent asset that was explicitly requested (which also carries no Easter egg stamps). Say so in the prompt; a plain-ground render is a defect, regenerate. (3) MATCH THE SETTING TO THE AUDIENCE'S INDUSTRY. Images made for a campaign, email or prospect use settings from that audience's world, for example property management scenes (rental house with a yard sign, leasing office, apartment hallway, maintenance requests, move-out truck) for a property management audience. Check the setting, expression and background against the campaign brief before generating the full set.
 
 **SCENE QA BEFORE AN IMAGE COMMIT.** The image commit gate (`image-qa-gate-hook.sh`) needs a fresh PASS report. Full illustrated scenes use `python3 x_System/Scripts/image-qa-wrapper.py --qa-only --scene <img> [<img> ...]`, which checks art reaches every edge, the frame is not blank, and the long side is at least 1024 px. Cutouts on white keep the plain `--qa-only <img>` check. Scene mode fails a white-background cutout, so neither mode can pass the other kind.
 
-
+**OPTIONAL YOURPRODUCT IMAGE GALLERY.** Gallery updates and link sharing are off until the owner enables them. If approved, add each batch of YourProduct character images to the configured owner-pages gallery in the delivery turn and share the live link with the approved audience. Example page: `__HOME__/Websites/owner-pages/src/pages/example-page/index.astro` (example URL `https://pages.example/your-page/`). Mechanics: convert every frame to webp in `public/product-character-imgs/` (`<prefix>--NN.webp` full at 1536 max side, `<prefix>--NN-t.webp` thumb at 420 square or 640 landscape), add a new `<section>` at the top of `<main>` with a title, count, one-paragraph note and a `.grid` of `.card` figures, add the TOC entry, bump the header image count, commit in that repo (images are committed there, never in the vault repo), then deploy only with the owner's approval using `./deploy.sh` and curl the page plus a sample of the new image URLs for HTTP 200. Include rejected or superseded versions only if the owner approves sharing them, and label them clearly.
 
 Add "no sweater or knitwear" to every YourProduct prompt. A request for N variations means N genuinely different concepts (outfit or prop, setting, pose, expression, lighting), never small tweaks of one idea.
 
-
+**FOLLOW THE CHARACTER GUIDE.** Use the owner's approved character guide to determine which props, foods, and drinks are appropriate for YourProduct. Avoid references or storyboard frames that conflict with the guide, because models may copy those details. Apply new character rules to existing assets only with the owner's approval.
 
 **YOURPRODUCT EASTER EGGS ARE INTEGRATED, NEVER FLOATING.** The egg is part of the picture: a paw print or mascot silhouette formed by a flower, cloud, shadow, tattoo, fabric pattern, coffee stain, sign or similar scene element. Never a floating standalone mark, never a stamp on a plain background. Plan the scene so there is somewhere to hide it. QA counts anatomical paws only; `character_qa.py` excludes paw-print egg motifs from the paw count, so never strip an egg to pass the paw check.
 
-**OFFICIAL BIBLES AND GUIDES ARE CLEAN FINAL ARTIFACTS.** Any page marked official (a character bible, brand guide, style guide or its spec JSON) shows only the canonical final assets and rules. No retired, superseded, old or rejected assets, no version-switcher navs, no approval dates or "replaced by" notes, no excluded-styles lists, no version history. The audit trail lives in the vault (or a separate working archive), never on the official page.
+**OFFICIAL BIBLES AND GUIDES ARE CLEAN FINAL ARTIFACTS.** Any page marked official (a character bible, brand guide, style guide or its spec JSON) shows only the canonical final assets and rules. No retired, superseded, old or rejected assets, no version-switcher navs, no approval dates or "replaced by" notes, no excluded-styles lists, no version history. The audit trail lives on the progression gallery and in the vault, never on the official page. Check for retired asset cards and version navigation before publication.
 
-
+**OPTIONAL IMAGES-FIRST GALLERY LAYOUT.** If the owner chooses this layout for YourProduct character pages on owner-pages, each page imports `src/components/ImagesFirst.astro` and places `<ImagesFirst />` just before `</body>`. It collapses every long text block into a closed "Show notes" fold, clamps long captions to two lines, and keeps titles, dates and short captions visible. When adding a batch, keep the note short and let the component fold it; never add text that renders open above the images. Include the component from the first publish on new pages using this layout.
 
 **Use the character sub-skill for this.** `marketing/create/image/character/SKILL.md` wraps the method above into `generate_character.py` (reference-conditioned generate + auto-regenerate) plus a mandatory anatomy/consistency QA gate, `character_qa.py`. Headline P0 QA check: a character image must NEVER have more than four paws (`paw_count > 4` is a hard fail that auto-regenerates). The gate also catches extra/missing limbs, extra eyes, malformed face, duplicated/merged parts, and off-model drift. Run it on every generated character image before accepting.
 
 ## Related
 
 - Ideogram API skill: `x_System/Skills/utilities/api/ideogram-api/SKILL.md`
-- Gemini API key: the key store, under the name `gemini-api-key`
-- OpenAI API key (FALLBACK provider): Keychain `openai-api-key` via get-secret.sh
+- Gemini API key: retrieve through the configured secret manager.
+- OpenAI API key (FALLBACK provider): retrieve through the configured secret manager.
 ### Provider audit log (regression guard)
 
 Every generation records which provider actually served it:
@@ -502,8 +502,8 @@ x_System/Assistant/logs/image-provider.log
 ts \t host \t provider \t model \t caller \t detail
 ```
 
-A line with `provider=openai` means that generation used the direct OpenAI
-account instead of the primary Azure account. Check for silent fallback with:
+A line with `provider=openai` means that generation used the OpenAI
+fallback provider. Check for silent fallback with:
 
 ```
 grep -c openai __HARNESS_HOME__/x_System/Assistant/logs/image-provider.log
@@ -514,17 +514,16 @@ REST-style callers that cannot use the openai SDK use
 `image_provider.azure_rest_generate(prompt, size, quality)` for the Azure-first leg.
 
 Additional Azure-first call sites: `generate_hero_b1.py`
-(if a YourCompany illustration service is configured, it is primary and Azure is the fallback ahead of direct
-OpenAI), the five demand-page `create_*_page.py` image funcs,
+(the illustration service stays primary, with Azure ahead of
+OpenAI in the fallback order), the `create_*_page.py` image functions,
 `regenerate_compiled_inline.py` (logging), `twitter-image-gen-v2/v3`.
 
-NOT on Azure: `x_System/Scripts/gen_owner-blog_octopus.py` pins
-`gpt-image-1.5`, which our Azure resource does not host (only `gpt-image-2` is
-deployed). It is a legacy one-off with no cron and still bills OpenAI if run.
+Check legacy scripts that pin a specific model, such as
+`gpt-image-1.5`, against the models available on the configured provider before they are
+deployed. Include manually triggered scripts in provider and cost audits.
 
-- Azure OpenAI (PRIMARY provider): Keychain `azure-openai-key` + `azure-openai-endpoint`; see Provider Routing above
-- MCP server: `nano-banana` (configured in `.mcp.json`)
-
+- Azure OpenAI (PRIMARY provider): retrieve the key and endpoint through the configured secret manager. See Provider Routing above.
+- Web images: the relevant web project's `public/images/` directory, if configured
 - Parent: `marketing/SKILL.md`
 
 [[Work]]
@@ -534,7 +533,7 @@ deployed). It is a legacy one-off with no cron and still bills OpenAI if run.
 Before uploading any image to WordPress, Drive, or any external service, verify:
 
 1. The file exists and is non-zero size.
-2. Dimensions match the expected output (e.g. 1920x1080 for YourCompany blog headers, 1080x1350 for LinkedIn, 1200x675 for landing page hero).
+2. Dimensions match the expected output (e.g. 1920x1080 for YourCompany blog headers, 1080x1350 for LinkedIn, 1200x675 for a landing-page hero).
 3. Aspect ratio was not distorted by resizing.
 
 Use Python to check programmatically:
@@ -559,8 +558,8 @@ Rules:
 
 ## Open issues
 
-- **Photo share cards have their own QA mode.** For 1200x630 photo cards run `python3 x_System/Scripts/image-qa-wrapper.py --qa-only --share-card <img> ...` before committing. It writes the report the commit gate reads. `--scene` fails these cards because the text side of the photo is plain on purpose. The share-card mode looks for a real border (a flat band ending in a straight seam).
-- **Image QA commit gate does not fit character scenes.** `x_System/Scripts/image-qa-gate-hook.sh` blocks a `git commit` whose command mentions `.png`, `.jpg`, `.jpeg` or `images/`, and any WordPress media upload, unless `/tmp/image-qa-report.json` says `overall: PASS` and is under 30 minutes old. The only script that writes that report, `x_System/Scripts/image-qa-wrapper.py`, is broken for this skill: it calls `/tmp/generate_image.py`, which does not exist (and would be a direct image call outside `image_provider.py`), it forces near-white pixels to pure white (a pixel edit, banned by the no-edit rule), and its only checks are white-background purity and edge clipping, so every full-scene YourProduct image fails by design. The real gate for character images is `character/scripts/character_qa.py`, run inside `generate_character.py`, and it never writes the report the hook reads. Fix needed: have `character_qa.py` (and other measurement-only QA) write the hook's report from its real verdict, and retire the wrapper. Until then, never hand-write a PASS report. Note the hook also does not match `.webp` commits.
+- **Photo share cards have their own QA mode.** For 1200x630 photo cards run `python3 x_System/Scripts/image-qa-wrapper.py --qa-only --share-card <img> ...` before committing. It writes the report the commit gate reads. `--scene` fails these cards because the text side of the photo is plain on purpose. The share-card mode looks for a real border (a flat band ending in a straight seam). Validate with clean cards and copies with deliberately added borders.
+- **Match the image QA gate to the asset type.** Require a genuine `overall: PASS` report under 30 minutes old before committing images or uploading media. Keep validation separate from generation. Check that the QA wrapper uses supported dependencies, preserves the original pixels and applies background checks appropriate to the asset type. Run `character/scripts/character_qa.py` inside `generate_character.py` for character images. Have each measurement-only validator write the hook's report from its actual verdict. Never hand-write a PASS report. Verify that the gate covers every supported image format and publishing destination.
 
 ## Taste checkpoint
 

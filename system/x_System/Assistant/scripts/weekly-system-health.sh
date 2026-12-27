@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# weekly-system-health.sh: weekly local security sweep, safe updates and post-upgrade smoke test.
+# weekly-system-health.sh: weekly security sweep, safe updates and post-upgrade smoke test.
 # Runs under run-cron.sh (LaunchAgent com.harness.weekly-system-health).
-# 1. Read-only security checks of this computer, nothing else: every computer runs this for itself. host-parity-check.py compares them.
-# 2. With the owner's approval, update Homebrew formulas (not tmux while a tmux server runs, not casks),
+# 1. Read-only security checks on this computer (and an optional read-only posture check of a second computer over SSH, if configured).
+# 2. Safe updates: Homebrew formulas (not tmux while a tmux server runs, not casks),
 #    npm globals, pipx, Claude Code, Codex (with bridge re-pin and test).
 # 3. post-upgrade-smoke.sh.
 # Posts the report to the security sweep Discord thread; any failure also goes to #errors.
@@ -13,7 +13,7 @@ VAULT=__HARNESS_HOME__
 SCRIPTS="$VAULT/x_System/Assistant/scripts"
 VPY="$HOME/.local/share/harness/bin/python3"
 SEND="$VAULT/x_System/Scripts/notify.py"
-REPORT_CHANNEL=100000000000758458   # security sweep thread
+REPORT_CHANNEL=100000000000758458   # "Cloudflare Tunnel Upgrade" / security sweep thread in #chat
 ERRORS_CHANNEL=100000000007366903
 STATE="$HOME/Library/Application Support/Harness/weekly-system-health"
 mkdir -p "$STATE"
@@ -63,18 +63,19 @@ secret_hits=$(cd "$VAULT" && git ls-files -z | xargs -0 grep -lIE "(sk-ant-[A-Za
 dot_hits=$(grep -lE "(sk-ant-|sk-proj-|xox[bp]-|ghp_|github_pat_|AKIA[0-9A-Z]{16})" "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.npmrc" "$HOME/.codex/config.toml" 2>/dev/null)
 [[ -n "$dot_hits" ]] && findings+=("Possible plaintext secrets in shell or tool config: $(echo "$dot_hits" | tr '\n' ' ')")
 
-# Browser hardening guard: bundled Playwright Chromium can lag Chrome security fixes,
+# Browser hardening guard: bundled Playwright Chromium lags Chrome security fixes,
 # and sandbox-off flags let a hostile page escape. Vault scripts must use channel chrome, sandbox on.
 pw_old=$(ls -d "$HOME/Library/Caches/ms-playwright"/chromium* 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' ')
 [[ -n "$pw_old" ]] && failures+=("Bundled Playwright Chromium reappeared: ${pw_old}(delete it and find the script that ran playwright install)")
 sb_hits=$(grep -rlE -e "--no-sandbox|chromiumSandbox: *false|chromium_sandbox *= *False" "$VAULT/x_System" "$VAULT/Efforts" \
   --include="*.py" --include="*.js" --include="*.cjs" --include="*.mjs" --include="*.ts" --include="*.json" --include="*.sh" 2>/dev/null \
-  | grep -vE "/node_modules/|/x_System/Skills/gstack/|weekly-system-health\.sh$" | head -10)
+  | grep -vE "/node_modules/|/x_System/Skills/gstack/|/x_System/Assistant/logs/|weekly-system-health\.sh$" | head -10)
 [[ -n "$sb_hits" ]] && failures+=("Sandbox-off browser flag in vault scripts: $(echo "$sb_hits" | sed "s|$VAULT/||" | tr '\n' ' ')")
 
 # ---------- 2. Safe updates ----------
 codex_before=$(codex --version 2>/dev/null)
 if (( DO_UPDATES )); then
+  umask 022  # run-cron.sh sets 077; installing tools under 077 restricts permissions and can break system tools
   brew update >/dev/null 2>&1
   outdated=$(brew outdated --formula --quiet 2>/dev/null)
   skip_tmux=""
@@ -83,7 +84,7 @@ if (( DO_UPDATES )); then
   fi
   to_up=$(echo "$outdated" | grep -vx "${skip_tmux:-__none__}" | tr '\n' ' ')
   if [[ -n "${to_up// /}" ]]; then
-    if out=$(brew upgrade --formula $to_up 2>&1); then updated+=("Homebrew: $(echo $to_up | wc -w | tr -d ' ') formulas")
+    if out=$(HOMEBREW_NO_INSTALL_CLEANUP=1 brew upgrade --formula $to_up 2>&1); then updated+=("Homebrew: $(echo $to_up | wc -w | tr -d ' ') formulas")
     else failures+=("brew upgrade: $(echo "$out" | grep -iE "error" | head -2 | tr '\n' ' ' | cut -c1-200)"); fi
   fi
   casks=$(brew outdated --cask --greedy --quiet 2>/dev/null | tr '\n' ' ')
@@ -103,10 +104,10 @@ if (( DO_UPDATES )); then
   "$VPY" -m pip install -q --upgrade pip >/dev/null 2>&1
 fi
 codex_after=$(codex --version 2>/dev/null)
-# Hold Codex at the reviewed version when the new one changed its protocol
-# On one run this job moved Codex to a new version, the
-# re-pin correctly refused (a ServerRequest method was removed), and the Discord
-# bridge stayed down, alerting #errors every hour. The pin is a
+# Hold Codex at the reviewed version when a new release changes its protocol.
+# Without holding the version, an incompatible upgrade causes the re-pin check
+# to refuse (for example, when a ServerRequest method is removed) and the Discord
+# bridge stayed down for 3 days, alerting #errors every hour. The pin is a
 # security control and stays strict: instead of leaving the bridge broken, put
 # back the reviewed version and ask for the code review the re-pin asks for.
 if [[ "$codex_before" != "$codex_after" ]]; then
@@ -132,11 +133,14 @@ smoke_args=()
 smoke=$(bash "$SCRIPTS/post-upgrade-smoke.sh" ${smoke_args[@]+"${smoke_args[@]}"} 2>&1)
 smoke_rc=$?
 smoke_fails=$(echo "$smoke" | grep "^FAIL")
+ts_smoke_line=$(echo "$smoke" | grep "^FAIL  tailscale daemon matches" | head -1)
+[[ -n "$ts_smoke_line" ]] && needs+=("Tailscale version mismatch: ${ts_smoke_line#FAIL  tailscale daemon matches CLI: }")
 [[ -n "$smoke_fails" ]] && failures+=("Smoke test: $(echo "$smoke_fails" | sed 's/^FAIL  //' | tr '\n' ';' | cut -c1-600)")
 npass=$(echo "$smoke" | grep -c "^PASS")
 (( npass == 0 )) && failures+=("Smoke test did not run: $(echo "$smoke" | tail -2 | tr '\n' ' ' | cut -c1-200)")
 
 # ---------- Report ----------
+umask 077
 {
   if (( ${#failures[@]} )); then echo "**Weekly system health: ${#failures[@]} problem(s) need a look.**"
   else echo "**Weekly system health: all good.** ${npass} smoke checks passed."; fi

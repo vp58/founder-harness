@@ -3,10 +3,10 @@
 #
 # Size-based rotation for x_System/Assistant/logs. No sudo, no newsyslog.
 #
-# WHY: Without log rotation, logs and individual error files can grow until
-# the disk fills up. Hitting "No space left on device" can interrupt
-# vault-sync in the middle of a git commit and leave an index.lock file
-# behind. Rotation is the fix;
+# WHY: unrotated logs can grow to gigabytes and fill the disk.
+# Hitting "No space left on device" can kill vault-sync in the
+# middle of a git commit and leave a stale index.lock behind.
+# Rotation is the fix;
 # deletion is not, because these logs are the only forensic record of what the
 # agentic jobs actually did.
 #
@@ -64,8 +64,8 @@ while IFS= read -r f; do
 done < <(find "$LOG_DIR" -maxdepth 1 -type f -name '*.log.1' 2>/dev/null)
 
 # --- Worker scratch logs ----------------------------------------------------
-# cx-chat-headless holds every headless worker's log and scratch output, which
-# can grow large quickly if left unrotated and bloat the logs directory.
+# cx-chat-headless holds every headless worker's log and scratch output,
+# which grows rapidly if left unrotated.
 # Compress (never delete) worker files over
 # 1 MB untouched for 14 days. Recent files stay plain so live workers can read them.
 HEADLESS_DIR="$LOG_DIR/cx-chat-headless"
@@ -76,10 +76,35 @@ if [ -d "$HEADLESS_DIR" ]; then
   done < <(find "$HEADLESS_DIR" -type f -size +1M -mtime +14 ! -name '*.gz' -print0 2>/dev/null)
 fi
 
+# --- Playwright MCP local output logs ---------------------------------------
+# Standing Firefox Playwright MCP servers (am_browser_servers.sh + agent-browser)
+# write console-*.log and page-*.yml into local output dirs. --output-max-size
+# only evicts within one server process's lifetime, so slot recycles orphan hex
+# session dirs (~1.6 GB/day). Prune ephemeral console/page files untouched for
+# >12 hours and empty subdirs; never delete PNG/JPEG screenshots.
+PW_OUT_DIRS="${PW_OUT_DIRS:-$HOME/.local/state/harness/am-browser-servers/output:$HOME/.local/state/harness/agent-browser/screens}"
+IFS=':' read -r -a _pw_dirs <<< "$PW_OUT_DIRS"
+for _pw_dir in "${_pw_dirs[@]}"; do
+  [ -d "$_pw_dir" ] || continue
+  am_pruned=0
+  while IFS= read -r -d '' f; do
+    size=$(stat -f %z "$f" 2>/dev/null || echo 0)
+    if rm -f "$f" 2>/dev/null; then
+      am_pruned=$((am_pruned + 1))
+      freed=$((freed + size))
+    fi
+  done < <(find "$_pw_dir" -type f \( -name 'console-*.log' -o -name 'page-*.yml' \) -mmin +720 -print0 2>/dev/null)
+  find "$_pw_dir" -mindepth 1 -maxdepth 1 -type d -empty -delete 2>/dev/null || true
+  if [ "$am_pruned" -gt 0 ]; then
+    rotated=$((rotated + am_pruned))
+    echo "[$(ts)] pruned $am_pruned stale Playwright output log/yml file(s) from $_pw_dir" >> "$SELF_LOG"
+  fi
+done
+
 # --- Low-disk iCloud eviction ---------------------------------------------
-# If you use iCloud Drive, synced folders can download large files locally
-# and fill the disk ("No space left on device"), breaking scheduled jobs
-# and failsafes. Eviction is
+# If you use iCloud Drive, downloaded local copies of large synced files
+# can fill the disk ("No space left on device") and break scheduled jobs.
+# Eviction is
 # NOT deletion: `brctl evict` drops only the local copy of a file that iCloud
 # already holds, and it re-downloads on next access. Only runs below the floor,
 # only on files under the attachments tree untouched for EVICT_MIN_AGE_DAYS.

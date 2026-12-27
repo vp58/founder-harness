@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Brand system check for YourCompany feature videos (yourco-feat-*).
 
-Added after a closing CTA card drifted from the YourCompany brand system
-(every video element must follow the brand guide). The rejected card used a coloured 3D
-object, icon badges and up to five colours. The brand system guide asks for a
+Every element, including the closing "Ask us about a free AI consultation" card, must follow the brand system of
+YourCompany. Earlier drafts broke this by using a coloured 3D
+object, icon badges and up to five colours. The brand guide asks for a
 black-and-white subject on white with one or two flat shapes in at most two brand colours, and Manrope for headlines.
 
-Whole video: every colour in the source is a design-tokens.js token; only Manrope and Inter; every headline (text of
+Whole video: every colour in the source is a design-tokens.js token; only Manrope and Inter; another company's app keeps
+its own colours and fonts, only inside its own window (other_app.py); every headline (text of
 60 px or more outside an app window) is Manrope.
 End card (last frame): white field, every strongly coloured pixel is a flat brand colour, at most two brand colours,
 a black-and-white picture is really there, the logo is there at 75 px or wider, and no website is typed.
@@ -61,12 +62,13 @@ def end_card_pixels(path):
     return out
 
 
-JS = """() => {
+JS = """(looks) => {
   const bad = [], seen = new Set(), vis = e => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (+c.opacity < .05 || c.visibility === 'hidden' || c.display === 'none') return false; } return true; };
   const w = document.createTreeWalker(document.getElementById('root') || document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const s = n.textContent.trim(), e = n.parentElement; if (!s || !e || e.closest('script,style,svg')) continue;
     const c = getComputedStyle(e), f = c.fontFamily.split(',')[0].replace(/["']/g, ''), z = parseFloat(c.fontSize), k = f + z + s; if (seen.has(k)) continue; seen.add(k);
-    if (!/^(Manrope|Inter|JetBrains Mono)$/.test(f)) bad.push('font ' + f + ' on "' + s.slice(0, 40) + '"');
+    const own = looks[(e.closest('[data-surface]') || { getAttribute: () => '' }).getAttribute('data-surface')];
+    if (!/^(Manrope|Inter|JetBrains Mono)$/.test(f) && !(own && own.fonts.includes(f))) bad.push('font ' + f + ' on "' + s.slice(0, 40) + '"');
     if (z >= 60 && f !== 'Manrope' && !e.closest('[data-ui]')) bad.push('headline "' + s.slice(0, 40) + '" is ' + f + ', not Manrope'); }
   const txt = []; const w2 = document.createTreeWalker(document.getElementById('root') || document.body, NodeFilter.SHOW_TEXT);
   while ((n = w2.nextNode())) { const e = n.parentElement; if (n.textContent.trim() && !e.closest('script,style') && vis(e)) { const r = e.getBoundingClientRect(); if (r.width && r.height) txt.push([n.textContent.trim(), (e.closest('.scene') || {}).id || '']); } }
@@ -89,7 +91,9 @@ def main():
         out = []
         allowed = {h.lower() for h in HEX.findall(open(os.path.join(VIDEOS, "yourco-studio-shared/design-tokens.js")).read())}
         src = open(os.path.join(proj, "src/template.html"), encoding="utf-8").read()
-        off = sorted({h.lower() for h in HEX.findall(src)} - allowed)
+        from other_app import LEAK_JS, looks
+        look = {k: {"palette": sorted(v["palette"]), "fonts": sorted(v["fonts"])} for k, v in looks(proj).items()}
+        off = sorted({h.lower() for h in HEX.findall(src)} - allowed - {h for v in look.values() for h in v["palette"]})
         if off:
             out.append("%d colour(s) that are not brand tokens: %s" % (len(off), " ".join(off[:20])))
         from motion_qa_gate import comp_meta, serve
@@ -109,7 +113,8 @@ def main():
             pg.wait_for_timeout(800)
             pg.evaluate("t => { window.__timelines.main.seek(t, false); }", meta["DUR"] - 0.05)  # the timeline itself runs longer
             pg.wait_for_timeout(200)
-            r = pg.evaluate(JS)
+            r = pg.evaluate(JS, look)
+            r["bad"] += pg.evaluate(LEAK_JS, [look, sorted(allowed)]) if look else []
             pg.screenshot(path=shot)
             b.close()
         out += r["bad"][:12]

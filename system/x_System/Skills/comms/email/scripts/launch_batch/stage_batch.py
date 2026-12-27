@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Stage a list of emails as ONE batch Approve card (one tap sends all).
+"""Stage a list of emails as ONE batch send card (one tap sends all).
 
 Reusable for any personal batch send. It never sends and never calls a send
 wrapper. Every member goes through the normal per-email staging gates
 (request_approval.py --batch-stage-only: employment check, relationship check,
 prior-context sweep, send preflight). Members that fail a gate are left out
 and listed with the exact error. Then request_batch_approval.py posts one
-card with one Approve button for every member that passed.
+card with one Send Now button for every member that passed.
 
 Usage:
   stage_batch.py --emails emails.json --channel-id <discord thread> \
@@ -93,7 +93,7 @@ def stage_one(e: dict, a: argparse.Namespace, bodies: Path) -> dict:
 
 
 def save_gmail_drafts(ok: list[dict], out: Path, parallel: int) -> None:
-    """Each staged member also becomes an unsent Gmail draft (owner request).
+    """Each staged member also becomes an unsent Gmail draft.
     Uses the card mirror's own writer, so the draft id lands on the pending record
     and the send daemon deletes the Gmail copy once that email goes out. Quiet:
     nothing is posted to the thread; results go to gmail_drafts.json."""
@@ -285,9 +285,9 @@ def post_followup(a: argparse.Namespace, out: Path, ok: list[dict], bad: list[di
     """Task follow-up rule: the background run always reports its result in the thread."""
     lines = []
     if card_rc == 0:
-        lines.append(f"**Launch batch is staged: {len(ok)} emails behind one Approve card in this thread.**")
+        lines.append(f"**Launch batch is staged: {len(ok)} emails behind one send card in this thread.**")
     else:
-        lines.append(f"**Launch batch: {len(ok)} emails passed their checks, but the Approve card did not post.** "
+        lines.append(f"**Launch batch: {len(ok)} emails passed their checks, but the send card did not post.** "
                      "The exact error is in the errors channel; I will restage it.")
     lines.append("")
     seg: dict[str, int] = {}
@@ -309,7 +309,7 @@ def post_followup(a: argparse.Namespace, out: Path, ok: list[dict], bad: list[di
         for k, names in sorted(why.items(), key=lambda kv: -len(kv[1])):
             lines.append(f"- {k}: {', '.join(names[:25])}" + (f" and {len(names) - 25} more" if len(names) > 25 else ""))
     lines.append("")
-    lines.append("**Your move on launch day:** tap Approve once the post is pinned. A tap before the hold time sends nothing.")
+    lines.append("**When ready:** tap Send Now once the launch prerequisites are met. A tap before the hold time sends nothing.")
     text = "\n".join(lines)[:1900]
     note = out / "followup_note.txt"
     note.write_text(text)
@@ -318,7 +318,7 @@ def post_followup(a: argparse.Namespace, out: Path, ok: list[dict], bad: list[di
     if bad or card_rc != 0:
         detail = "; ".join(f"{r['name']}: {' '.join((r.get('error') or '').split())[-160:]}" for r in bad[:6])
         subprocess.run([sys.executable, str(SEND_MESSAGE), "--channel-id", ERRORS_CHANNEL, "--message",
-                        (f"Launch email batch (launch prep thread): {len(bad)} of {len(ok) + len(bad)} emails "
+                        (f"Launch email batch (YourProduct Launch Prep thread): {len(bad)} of {len(ok) + len(bad)} emails "
                          f"did not stage; card rc {card_rc}. First errors: {detail}")[:1900]],
                        capture_output=True, text=True, timeout=180,
                        env={**__import__('os').environ, "CARD_TO_BOTTOM_DISABLE": "1"})

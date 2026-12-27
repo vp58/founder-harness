@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Daily SEO agent: evidence collector (read only).
 
-Collects daily SEO evidence for company.example and
-the other configured sites.
+Daily SEO evidence collector for multiple sites (company.example, site-b, and
+site-c).
 
 Pulls, per site, through official APIs only:
   - Search Console: page and query level, last 28 days vs the prior 28 (ends 3 days
@@ -14,6 +14,8 @@ Pulls, per site, through official APIs only:
   - YourCompany search signups traced to their source (leads.py), written to leads.md.
   - HubSpot organic search contacts and demo requests (search_contacts.py), same count as Owner's
     dashboard, written to search-contacts.md.
+  - AI visibility (ai_visibility.py): clicks from Google's AI answers, contacts and demo requests from AI
+    assistants, 50 buyer questions, and who is named and cited instead. Written to ai-visibility.md.
   - AI answer panel (latest weekly snapshot): prompts where we are absent or tail.
   - Live technical checks on a page sample at human pace (1 request per 3 seconds):
     status, redirects, noindex, canonical, title, meta description, H1 count.
@@ -36,8 +38,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import os
 
-# Cloud-synced attachment reads can stall.
-# To avoid blocking collection, keep the Ahrefs
+# If you use iCloud Drive, reads under x_System/Attachments can hang in the kernel
+# for synced cache directories. Keep the Ahrefs
 # cache on local disk unless the caller sets one.
 os.environ.setdefault("AHREFS_CACHE_DIR", os.path.expanduser("~/.cache/ahrefs-cache-local"))
 from pathlib import Path
@@ -50,13 +52,13 @@ OUT_ROOT = VAULT / "x_System/Assistant/seo/daily-agent/runs"
 AIO_DIR = VAULT / "x_System/Assistant/aio-outreach/state/aeo_volatility"
 
 SITES = {
-    "yourco": {"label": "company.example", "gsc": "sc-domain:company.example", "ga4": "properties/GA4_PROPERTY_A",
+    "yourco": {"label": "company.example", "gsc": "sc-domain:company.example", "ga4": "properties/YOUR_GA4_ID_1",
            "ahrefs": "company.example", "home": "https://company.example/",
            "sitemaps": ["https://company.example/sitemap_index.xml"]},
-    "site-b": {"label": "site-b.example", "gsc": "https://site-b.example/", "ga4": "properties/GA4_PROPERTY_B",
+    "site-b": {"label": "site-b.example", "gsc": "https://site-b.example/", "ga4": "properties/YOUR_GA4_ID_2",
            "ahrefs": "site-b.example", "home": "https://site-b.example/",
            "sitemaps": ["https://site-b.example/sitemap_index.xml"]},
-    "site-c": {"label": "site-c.example", "gsc": "sc-domain:site-c.example", "ga4": "properties/GA4_PROPERTY_C",
+    "site-c": {"label": "site-c.example", "gsc": "sc-domain:site-c.example", "ga4": "properties/YOUR_GA4_ID_3",
             "ahrefs": "site-c.example", "home": "https://site-c.example/",
             "sitemaps": ["https://site-c.example/sitemap-index.xml"]},
 }
@@ -116,8 +118,8 @@ def gsc_rows(prop, start, end, dims, limit=5000, filters=None):
 def ghost_pages(rows):
     """Pages whose clicks no person made: 5+ clicks from below position 18 and not one on a phone.
 
-    Check whether apparent click growth is supported by mobile engagement
-    and Analytics visits before reporting it as genuine growth.
+    Example: dozens of pages can show 1,000+ desktop clicks in 28 days while mobile shows thousands of
+    impressions with zero clicks and Analytics logs almost no visits, yet reports misread it as growth.
     rows: Search Console rows by [page, device].
     """
     agg = {}
@@ -228,7 +230,7 @@ def ga4_section(site, today):
 
 
 def ahrefs_section(site, today):
-    # Retry once if the Keychain read inside ahrefs_client times out.
+    # The Keychain read inside ahrefs_client can time out. Retry once.
     for attempt in (1, 2):
         try:
             return _ahrefs_once(site, today)
@@ -382,6 +384,7 @@ def section(store, name, fn):
 
 
 def collect(key, today, max_tech):
+    import ai_visibility
     site = SITES[key]
     s = {"site": site["label"], "key": key, "date": str(today)}
     if site["gsc"]:
@@ -398,6 +401,13 @@ def collect(key, today, max_tech):
         import search_contacts
         section(s, "leads", lambda: leads.trace(today, gsc_rows, site["gsc"]))
         section(s, "search_contacts", lambda: search_contacts.trace(today))
+        section(s, "ai_contacts", lambda: search_contacts.trace(today, search_contacts.AI))
+        section(s, "ai_answers", lambda: ai_visibility.answers())
+        if s.get("ai_answers"):
+            section(s, "ai_sources", lambda: ai_visibility.sources_section(s["ai_answers"]["questions"], today))
+            if (s.get("ai_sources") or {}).get("error"):  # no blind retry: each one spends eight answers
+                s["_sources"]["ai_sources"] = {"ok": False, "attempts": 1, "error": s["ai_sources"]["error"]}
+    section(s, "google_ai", lambda: ai_visibility.google_ai(site["gsc"], today))
     section(s, "ahrefs", lambda: ahrefs_section(site, today))
     section(s, "aio", lambda: aio_section(key))
     focus = [r["url"] for r in (s.get("gsc") or {}).get("losers", [])[:8]]
@@ -417,21 +427,34 @@ def main():
     today = dt.date.fromisoformat(a.date) if a.date else dt.date.today()
     out_dir = OUT_ROOT / str(today)
     out_dir.mkdir(parents=True, exist_ok=True)
-    failed = []
+    failed, runs = [], {}
     for key in a.sites.split(","):
-        data = collect(key.strip(), today, a.max_tech)
+        data = runs[key.strip()] = collect(key.strip(), today, a.max_tech)
         (out_dir / f"{key}.json").write_text(json.dumps(data, indent=1, default=str))
         if data.get("leads"):
             import leads
             (out_dir / "leads.md").write_text(leads.markdown(data["leads"]))
         if data.get("search_contacts"):
             import search_contacts
-            (out_dir / "search-contacts.md").write_text(search_contacts.markdown(data["search_contacts"]))
+            (out_dir / "search-contacts.md").write_text(search_contacts.markdown(data["search_contacts"], data.get("ai_contacts")))
         for n, v in data["_sources"].items():
             if not v["ok"]:
                 failed.append(f"{data['site']} {n}: {v['error']}")
         print(f"{data['site']}: " + ", ".join(f"{n}={'ok' if v['ok'] else 'FAILED'}"
                                               for n, v in data["_sources"].items()))
+    import primeindexer_weekly
+    if primeindexer_weekly.due(today):  # Mondays: the week's PrimeIndexer summary
+        box: dict = {}
+        section(box, "primeindexer", lambda: primeindexer_weekly.write(today, out_dir / "primeindexer.md"))
+        v = box["_sources"]["primeindexer"]
+        print("primeindexer=" + ("ok" if v["ok"] else "FAILED"))
+        if not v["ok"]:
+            failed.append(f"primeindexer: {v['error']}")
+    if "ps" in runs:
+        import ai_visibility
+        (out_dir / "ai-visibility.md").write_text(ai_visibility.markdown(
+            {d["site"]: d.get("google_ai") for d in runs.values()}, runs["ps"].get("ai_contacts"),
+            runs["ps"].get("ai_answers"), runs["ps"].get("ai_sources"), today))
     (out_dir / "sources.json").write_text(json.dumps({"failed": failed}, indent=1))
     print(f"wrote {out_dir}")
     return 0

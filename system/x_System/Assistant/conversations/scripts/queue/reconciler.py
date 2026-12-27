@@ -3,21 +3,21 @@
 
 Why this exists
 ----------------
-A message can reach #chat without receiving the
-eye-emoji ack, a queue row, or a reply. Diagnose missing messages by
-comparing their timestamps with the cx-chat healthcheck log
+A reconciliation sweep can find messages that never got the
+eye-emoji ack, a queue row, or a reply. Diagnose these gaps by checking
+the cx-chat healthcheck log
 (x_System/Assistant/scripts/healthcheck/cx-chat-healthcheck.log):
 
-  - Check whether a message arrived during a listener outage
-    such as a stopped process or stale tmux session. A healthcheck can detect
-    and restart the listener, but messages sent before recovery
+  - Messages can arrive during a listener outage
+    (listener process dead, tmux session stale). The healthcheck can detect
+    and restart the listener, but messages sent during the outage
     may still need to be recovered.
-  - If missing messages do not coincide with an outage,
-    check whether intake was bypassed. The absence of a
-    logged healthcheck restart or Discord-plugin outage does not
-    guarantee delivery. Messages handled inline or missed during a
-    burst may never reach the queue. Enforce the queue-first intake+drainer
-    protocol for every inbound message.
+  - Other messages can disappear during intake even when
+    there is no corresponding
+    logged healthcheck restart or Discord-plugin outage. These losses
+    can occur when messages are handled inline or missed during a
+    burst of several messages. Enforce the queue-first intake+drainer
+    protocol to reduce this risk.
 
 So the failure modes are (a) infra outages that predate a message's ack, and
 (b) messages that simply never got intake-ed even while the listener was
@@ -59,8 +59,15 @@ THREAD GUARD: a queue row is not a reply. On the same messages this
 pass already fetched, thread_guard.py checks the thread itself: a message of
 Owner's with no reply after it and no live worker for 10 minutes is restarted
 (bounded, one-line note in the thread, detail in #errors). The same pass warns
-#errors once when an auth credential is within 12 hours of expiry.
+#errors once when a Claude sign-in is within 12 hours of its end date.
 RECONCILER_GUARD=0 switches this off.
+
+WAKE CHECK: when the host sleeps, the registry
+cannot track activity in older threads, so RECENT_HOURS alone may miss
+them. When the last finished pass is more than WAKE_GAP_SECONDS ago, this pass
+also asks Discord which threads got a message since then and checks those too.
+The time of the last pass moves on only when that whole check worked, so a
+failed one is tried again on the next pass.
 
 DRAINING: this script never posts into a thread to wake the listener. The
 listener's Section 0 ignores every message authored by the bot account, so a
@@ -102,17 +109,21 @@ OWNER_DISCORD_ID = "000000000000000000"
 
 RECENT_HOURS = float(os.environ.get("RECONCILER_RECENT_HOURS", "6"))
 MIN_AGE_SECONDS = int(os.environ.get("RECONCILER_MIN_AGE_SECONDS", "180"))
-# Bound the age of messages eligible for recovery.
-# Reactivating an old thread makes it a candidate for reconciliation.
-# Without an age limit, previously handled messages among the
-# last FETCH_LIMIT that predate the queue can appear to be
-# missing. Replaying them can cause duplicate acknowledgments,
-# unnecessary queue entries, and spurious alerts. Live recovery should
-# cover only the configured recovery window.
+# Upper bound on how old a message may be and still be recovered.
+# Without it, reactivating an old thread can make historical messages
+# eligible for recovery. In particular, messages among the
+# last FETCH_LIMIT that predate the queue can look
+# "missing" and be acknowledged and queued again, requiring
+# manual cleanup and triggering #errors. A missed live message is typically
+# minutes or hours old, so treat older messages as history.
 MAX_AGE_HOURS = float(os.environ.get("RECONCILER_MAX_AGE_HOURS", "48"))
 REQUEST_SLEEP_SECONDS = float(os.environ.get("RECONCILER_REQUEST_SLEEP_SECONDS", "1.2"))
 FETCH_LIMIT = int(os.environ.get("RECONCILER_FETCH_LIMIT", "50"))
 FETCH_TIMEOUT_SECONDS = int(os.environ.get("RECONCILER_FETCH_TIMEOUT_SECONDS", "45"))
+GUILD_ID = "100000000004640619"
+WAKE_GAP_SECONDS = int(os.environ.get("RECONCILER_WAKE_GAP_SECONDS", "900"))
+WAKE_OVERLAP_SECONDS = 600
+LAST_PASS_PATH = CONVERSATIONS_DIR / "state/reconciler-last-pass.json"
 LOG_PATH = VAULT_ROOT / "x_System/Assistant/conversations/scripts/queue/reconciler.log"
 
 
@@ -161,6 +172,43 @@ def candidate_chat_ids() -> list[str]:
     return ids
 
 
+def read_last_pass() -> Optional[float]:
+    try:
+        return float(json.loads(LAST_PASS_PATH.read_text())["at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def write_last_pass(at: float) -> None:
+    try:
+        tmp = LAST_PASS_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"at": at}) + "\n")
+        tmp.replace(LAST_PASS_PATH)
+    except OSError as exc:
+        _log(f"WARN could not save the time of this pass: {exc}")
+
+
+def list_active_threads() -> Optional[list[dict[str, Any]]]:
+    """Every open thread in Owner's server, or None when Discord could not be read."""
+    try:
+        sys.path.insert(0, str(DISCORD_SCRIPTS))
+        import fetch_messages as _fm
+        data = _fm.request_json(
+            f"https://discord.com/api/v10/guilds/{GUILD_ID}/threads/active", _fm.load_token())
+        threads = data.get("threads")
+        return threads if isinstance(threads, list) else None
+    except (Exception, SystemExit) as exc:
+        _log(f"WARN wake check could not list threads: {type(exc).__name__}")
+        return None
+
+
+def threads_touched_since(threads: list[dict[str, Any]], since: float) -> list[str]:
+    """#chat threads whose newest message is later than `since`."""
+    return [str(t["id"]) for t in threads
+            if str(t.get("parent_id")) == CHAT_CHANNEL
+            and _discord_snowflake_ts(str(t.get("last_message_id") or "")) >= since]
+
+
 def is_owned(chat_id: str) -> bool:
     if chat_id == CHAT_CHANNEL:
         return True
@@ -171,9 +219,12 @@ def is_owned(chat_id: str) -> bool:
     return res.returncode == 0 and bool(res.stdout.strip())
 
 
-def fetch_recent_messages(chat_id: str) -> list[dict[str, Any]]:
+def fetch_recent_messages(chat_id: str,
+                          failed: Optional[list[str]] = None) -> list[dict[str, Any]]:
+    """Recent messages, or [] on a failed read; `failed` collects failed ids."""
+    failed = [] if failed is None else failed
     # Under heavy load a read can exceed its timeout. An uncaught
-    # timeout would abort the pass and leave every later thread
+    # timeout can abort the whole pass and leave later threads
     # unchecked. Skip only the slow thread until the next pass.
     try:
         res = subprocess.run(
@@ -183,15 +234,18 @@ def fetch_recent_messages(chat_id: str) -> list[dict[str, Any]]:
         )
     except subprocess.TimeoutExpired:
         _log(f"WARN fetch_messages timed out after {FETCH_TIMEOUT_SECONDS}s for {chat_id}; skipped this pass")
+        failed.append(chat_id)
         return []
     if res.returncode != 0:
         _log(f"WARN fetch_messages failed for {chat_id} rc={res.returncode}: "
              f"{res.stderr.strip()[:200]}")
+        failed.append(chat_id)
         return []
     try:
         data = json.loads(res.stdout)
     except json.JSONDecodeError:
         _log(f"WARN could not parse fetch_messages output for {chat_id}")
+        failed.append(chat_id)
         return []
     if isinstance(data, dict):
         # Error shape or single-message shape; neither is a list of recents.
@@ -261,7 +315,7 @@ def _load_guard():
 def guard_thread(guard: Any, chat_id: str, messages: list[dict[str, Any]], yourco_text: str,
                  dry_run: bool, summary: dict[str, Any]) -> None:
     """Second check on the same messages: a queue row is not a
-    reply. A message from the owner that has had no reply after it and no live
+    reply. A message of Owner's that has had no reply after it and no live
     worker for 10 minutes is restarted by the thread guard, whatever layer lost
     it. An empty read is skipped, never treated as an empty thread."""
     if guard is None or chat_id == CHAT_CHANNEL or not messages:
@@ -284,15 +338,32 @@ def run(dry_run: bool) -> dict[str, Any]:
     summary: dict[str, Any] = {"checked": 0, "skipped_unowned": 0, "recovered": {}}
     guard = _load_guard()
     yourco_text = guard._ps() if guard else ""
+    started = time.time()
+    last_pass = read_last_pass()
+    wake_only: set[str] = set()
+    failed: list[str] = []
+    wake_ok = True
     try:
         candidates = candidate_chat_ids()
+        if last_pass is not None and started - last_pass > WAKE_GAP_SECONDS:
+            threads = list_active_threads()
+            if threads is None:
+                wake_ok = False
+            else:
+                touched = threads_touched_since(threads, last_pass - WAKE_OVERLAP_SECONDS)
+                wake_only = set(touched) - set(candidates)
+                candidates += sorted(wake_only)
+                summary["wake_check"] = {"gap_min": round((started - last_pass) / 60),
+                                         "extra_threads": len(wake_only)}
+                _log(f"wake check: {summary['wake_check']}")
         summary["checked"] = len(candidates)
         for chat_id in candidates:
             if not is_owned(chat_id):
                 summary["skipped_unowned"] += 1
                 continue
-            messages = fetch_recent_messages(chat_id)
-            guard_thread(guard, chat_id, messages, yourco_text, dry_run, summary)
+            messages = fetch_recent_messages(chat_id, failed)
+            if chat_id not in wake_only:
+                guard_thread(guard, chat_id, messages, yourco_text, dry_run, summary)
             missing = find_missing(chat_id, conn, messages=messages)
             if missing:
                 recovered_ids = []
@@ -316,6 +387,9 @@ def run(dry_run: bool) -> dict[str, Any]:
                     summary["recovered"][chat_id] = recovered_ids
                     post_recovery_note(chat_id, recovered_ids, dry_run)
             time.sleep(REQUEST_SLEEP_SECONDS)
+        # Outside a wake check one slow thread is retried by the next pass anyway.
+        if not dry_run and wake_ok and not ("wake_check" in summary and failed):
+            write_last_pass(started)
         if guard is not None:
             try:
                 alerts = guard.login_alerts(dry_run=dry_run)

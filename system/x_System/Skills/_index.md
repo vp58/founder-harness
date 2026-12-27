@@ -2,12 +2,14 @@
 
 See `RESOLVER.md` for the full when-to-use text.
 
+- `x_System/Skills/automations/always-on`
 - `x_System/Skills/automations/case-study-launcher`
 - `x_System/Skills/automations/cfo-daily`
 - `x_System/Skills/automations/convo`
 - `x_System/Skills/automations/cx-chat-coverage`
 - `x_System/Skills/automations/daily-nudge`
 - `x_System/Skills/automations/education-video-weekly`
+- `x_System/Skills/automations/instruction-health`
 - `x_System/Skills/automations/launch-ticker`
 - `x_System/Skills/automations/meeting-mining`
 - `x_System/Skills/automations/morning-pulse`
@@ -15,10 +17,13 @@ See `RESOLVER.md` for the full when-to-use text.
 - `x_System/Skills/automations/product-healthcheck`
 - `x_System/Skills/automations/product-launch-tracker`
 - `x_System/Skills/automations/product-metrics-dashboard`
+- `x_System/Skills/automations/project-pulse`
 - `x_System/Skills/automations/routine-governor`
+- `x_System/Skills/automations/subscription-router`
 - `x_System/Skills/automations/task-helper`
 - `x_System/Skills/automations/ultra-repair`
 - `x_System/Skills/automations/unfinished-objectives`
+- `x_System/Skills/automations/work-checker`
 - `x_System/Skills/comms`
 - `x_System/Skills/comms/calendar-management`
 - `x_System/Skills/comms/call-prep`
@@ -167,6 +172,7 @@ See `RESOLVER.md` for the full when-to-use text.
 - `x_System/Skills/marketing/websites/site-b/blog-post-research`
 - `x_System/Skills/marketing/websites/site-b/blog-refresh`
 - `x_System/Skills/marketing/websites/site-b/email`
+- `x_System/Skills/marketing/websites/site-b/page-performance`
 - `x_System/Skills/marketing/websites/site-d`
 - `x_System/Skills/marketing/websites/site-d/image-generation`
 - `x_System/Skills/marketing/websites/yourcompany`
@@ -228,6 +234,7 @@ See `RESOLVER.md` for the full when-to-use text.
 - `x_System/Skills/triage/email`
 - `x_System/Skills/triage/email/auto-process`
 - `x_System/Skills/triage/notes`
+- `x_System/Skills/triage/signal`
 - `x_System/Skills/triage/slack`
 - `x_System/Skills/triage/tasks`
 - `x_System/Skills/triage/whatsapp`

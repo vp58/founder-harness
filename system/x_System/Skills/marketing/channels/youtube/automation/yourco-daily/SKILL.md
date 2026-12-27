@@ -10,9 +10,9 @@ last_updated: 2026-10-24
 
 # YourCompany Daily Video System
 
+**Offsite content attribution:** every SEO and syndicated piece published off owned properties (such as Medium, Substack, Vimeo, or external video directories) clearly identifies YourCompany as the publisher and follows each platform's terms and disclosure rules. Include transparent publisher attribution and disclose company affiliation when comparing products or linking to company.example. Apply the same transparency standard across all external syndication channels. Verify copy against the brand QA checklist before publishing.
 
-
-**Every offsite post goes to PrimeIndexer:** every YouTube community post, syndicated post and video placed on another site is submitted to PrimeIndexer once it is live. Published posts are read daily from the Daily Video Queue Posting Log tab (column F) and the job writes the date into column M (Indexed). Anything else, including community posts, goes on one line in `utilities/api/primeindexer-api/state/offsite-manual-queue.txt`, or submit at once with `utilities/api/primeindexer-api/scripts/submit_urls.py <url>`. The daily `offsite_sync.py` job (1:15 PM) picks up both. Never buy credits.
+**Every offsite post goes to PrimeIndexer:** every YouTube community post, syndicated post and external video is submitted to PrimeIndexer once it is live and has passed the pre-publish QA check. The operator's posts are read daily from the Daily Video Queue Posting Log tab (column F) and the job writes the date into column M (Indexed). Anything else, including community posts, goes on one line in `utilities/api/primeindexer-api/state/offsite-manual-queue.txt`, or submit at once with `utilities/api/primeindexer-api/scripts/submit_urls.py <url>`. The daily `offsite_sync.py` job (1:15 PM) picks up both. Never buy credits.
 
 One YourCompany video per day, from a content database, to every channel. Built to be
 upgraded: every stage is a discrete module with a defined contract, and the
@@ -21,13 +21,13 @@ in place.
 
 ## DAILY JOB = LISTICLE KIT
 
-The daily video workflow produces one comparison or listicle video per day, saved in Google Drive
-and logged in the distribution spreadsheet so an operator can publish each entry
-to the target video channels.
+If the owner enables the daily listicle format, listicle videos
+follow a daily YourCompany publishing cadence, producing one video per day
+saved in Google Drive and logged in the tracking spreadsheet for distribution to video directories.
 
 - **Queue:** tab "Daily Video Queue" (gid <TAB_GID>) in the Video Distribution sheet `GOOGLE_FILE_ID`.
-  One row per target topic keyword from the content prep sheet (priority topic
-  rows first). Status: Queued, Building, Ready to post, Failed, Hold, Posted. The publishing operator owns Posted.
+  One row per YourCompany target keyword from the content prep sheet (priority format
+  rows first). Status: Queued, Building, Ready to post, Failed, Hold, Posted. The publishing coordinator owns Posted.
 - **Launcher:** `com.harness.yourco-video-daily` runs `run-cron.sh yourco-video-daily "EXEC ... scripts/listicle_daily.py launch"`.
   It claims the lowest Queued row, marks it Building and starts one detached headless worker (`claude -p`, Codex on a
   rate limit) with `scripts/listicle_worker_prompt.md`. One worker at a time; one launch per day.
@@ -35,14 +35,14 @@ to the target video channels.
   catalog contract (Drive, Videos tab, Video Lab, the owner's channel, then fills the row (title,
   description, tags, Drive links) and sets Ready to post last. The wrapper marks the row Failed and posts #errors if not.
 - **Column F, "AI Description Prompt":** one ARRAYFORMULA in F2 builds a per-row prompt
-  an operator pastes into an AI tool, replacing `[PLATFORM]` with YouTube, Vimeo, Substack or the site, so each platform gets
+  the operator pastes into an AI tool, replacing `[PLATFORM]` with YouTube, Vimeo, Substack or the site, so each platform gets
   fresh, unique SEO and AIO upload copy. Columns are found by header name, never by letter. New rows fill
   automatically; workers never write that column. Template lives in `reference/operator-ai-description-prompt.md`; edit it
-  there and rerun `scripts/build_prompt_column.py`, then `scripts/eval_prompt.py` (must be 100% pass).
+  there and rerun `scripts/build_operator_prompt_column.py`, then `scripts/eval_operator_prompt.py` (must be 100% pass).
   **P0: no URL ever enters the prompt** (the first version fed the Drive link and produced "Watch the full comparison:
-  drive.google.com/..."). The summary is cleaned of raw URLs in the formula; the share note
+  drive.google.com/..."). The summary is cleaned of internal URLs in the formula; the share note
   ends with the literal `[paste the live post URL]`. Unbuilt rows show a not-built note instead of a prompt.
-- **Rollback:** If using launchd, restore the previous plist from the installation's backup. Verify that `run-yourco-video-daily.sh`
+- **Rollback:** restore the previous plist from your backup. Verify that `run-yourco-video-daily.sh`
   and the Studio Kit path are intact.
 
 ## BUILDER: YourCompany Studio Kit
@@ -64,8 +64,8 @@ How a run builds now:
 - `studio_videogen.py` rebuilds `index.html` for both aspects with
   `yourco-studio-shared/build.py`, refuses a missing or silent narration, renders native
   16:9 and native 9:16 through the configured renderer
-  (use an available local slot or, if configured,
-  an approved render pool) into `~/VideoWork/yourco-daily/<date>/`, runs
+  (`~/VideoWork/keyword-run-2026-10-24/render.py`, if configured, using an available
+  local or pooled render slot) into `~/VideoWork/yourco-daily/<date>/`, runs
   `final_delivery_gate.py` on BOTH cuts (fail closed, no waiver), and derives the 1:1
   square from the master with `ffmpeg-reframe-v1` as before.
 - Pick, novelty rules (never re-ship, no repeated format back to back), Drive upload,
@@ -87,7 +87,7 @@ D and sets the row to `pending`.
 ## P0 style rule: plain, clear English everywhere
 
 Every title, headline, on-screen line, narration line and slate entry is written in
-plain, clear English in the owner's approved voice. Complete sentences a smart
+plain, clear English in the owner's chosen voice. Complete sentences a smart
 friend would say out loud. No compressed poetic fragments, no headline-ese, no haiku
 shape. "Every new hire is ready to work on day one", not "Ready on day one". This
 binds video titles, slate copy, thumbnails, descriptions and social copy.
@@ -96,13 +96,13 @@ This skill ORCHESTRATES existing pieces. It does not reinvent rendering
 (the YourCompany Studio Kit, `videos/yourco-studio-shared`),
 YouTube publish (`marketing/channels/youtube/publish`), or Blotato (`utilities/api/blotato-api`,
 `marketing/channels/social/blotato-post`). It wires them behind one daily entrypoint plus a sheet-driven
-queue following the blog content-sheet
+queue, following the daily product video and blog content-sheet
 pattern.
 
 ## CAMPAIGN DIRECTION (P0)
 
-The campaign direction was reset. This is now a WHOLE-PRODUCT FEATURE REFRESH
-campaign: to systematically cover the full product surface, every
+The owner reset what these psv videos are. This is now a WHOLE-PRODUCT FEATURE REFRESH
+campaign: it has been too long since YourCompany posted about any of its features, so every
 daily video reintroduces one feature to the audience.
 
 Hard rules for every psv video from now on:
@@ -122,28 +122,28 @@ Hard rules for every psv video from now on:
 5. **Vary the demonstration angle** across videos so the campaign does not feel
    repetitive: different use cases, personas, and scenarios per feature.
 6. Keep the established YourCompany Clean Kinetic theme, YourCompany logo bookends, short title card,
-   30-60s length, official YourCompany brand assets, and the QA gate (all still apply).
-7. **Follow the approved celebration style.** If the brand calls for full-screen
+   30-60s length, official YourCompany brand assets, and the QA gate.
+7. **If the owner chooses full-screen confetti**, any
    celebration confetti (workflow created / run completed) uses the shared
    `FullScreenConfetti` component (public library canvas-confetti) rendered at the
    composition top level: dense, full-frame, never a sparse in-card puff.
-8. **Match the approved product UI.** If the product uses square checkboxes, every task
+8. **If YourCompany uses square checkboxes**, every task
    checkbox in a YourCompany run/checklist view is a small rounded SQUARE, never a round
    bubble. (Avatars, status dots, progress bars, spinners stay round.) Detail in the
    product-video SKILL.md.
 
-### APPROVED REFERENCE RECIPE
+### REFERENCE RECIPE
 
-Use a representative video approved by the owner
-as the benchmark for campaign direction,
-voice, and script.
+Use a video approved by the owner as the benchmark for direction, voice, and script.
+
+
 This is the locked reference for the whole feature-refresh campaign. New
 feature videos should match its direction (reminder-style single-feature YourCompany demo),
 its voice/tone, and its script structure. When building or regenerating psv videos,
 use `YourCoComplianceOpsV3` as the template for pacing, narration/voice, and scriptwriting.
 
-Compliance snapshot at capture time: of the built rows, some already
-comply on the core rule (YourCompany-theme feature demos, no host: psv-001 Conditional Logic,
+Check whether built rows
+comply with the core rule (YourCompany-theme feature demos, no host, e.g. psv-001 Conditional Logic,
 psv-002 Compliance Ops, psv-003 Workflows, psv-010 Workflows) and 10 violate it (the
 Codex/Claude/host MCP+API demos: psv-004..009, psv-046..049) and must be regenerated
 as pure feature demos before they can be published. The 35 backlog rows (psv-011..045)
@@ -157,7 +157,7 @@ shot-language sibling of the script-writing system: script-writing-system.md gov
 the words, format-slate.md governs the framing, motion, colour ground and pacing.
 
 VISUAL REFERENCE BANK: `x_System/Attachments/motion-reference-launch-frames/`
-holds frames from a library of product launch
+can hold reference frames from a public Figma library of viral product launch
 videos (Netflix, Shopify, Cloudflare, Claude, OpenAI, Perplexity, Superhuman, Firecrawl
 and 45 more sections). Anyone BUILDING a new composition looks at it first: browse
 `_contact-sheets/` (41 sheets of 40, each with a `.manifest.txt` mapping tile index to the
@@ -177,14 +177,14 @@ techniques from it, cites the reference frames in its header comment, and never 
 the previous shipped video's technique sequence. Proof-of-concept comp:
 `side-project-videos/src/sandbox/YourCoApprovalsStatement/`.
 
-Why: the daily video was found to look the same as the previous one.
-Verified by extracting frames from the 08-25/26/27/28 renders: all ten evergreen
+Vary the format so consecutive daily videos look distinct.
+Compare frames from recent renders to check whether all ten evergreen
 compositions share ONE skeleton (logo/hook/problem/motif/payoff/cta/logoClose, 8
 sequences, 7 transitions, every transition `fade()` + `linearTiming`, locked-off camera,
 snow ground, one centred headline, blue pill CTA). Only the middle motif and the copy
 change.
 
-
+Selection method:
 `pick_variant` uses a novelty-weighted RANDOM draw (format novelty
 weighted 4x composition novelty, plus jitter) with a 6-day per-composition cooldown and
 the previous run's format hard-excluded whenever the pool can honour it. There is no
@@ -212,12 +212,12 @@ Every narration script for a psv video is written under
 `x_System/Skills/marketing/create/video/reference/script-writing-system.md`, the
 video port of the Default Post-Writing System
 (`marketing/create/reference/post-writing-system.md`).
-Reference it here without copying it so the craft rules
+It is REFERENCED from here, never copied, so the craft rules
 cannot drift apart. Read it before writing or rewriting any script.
 
 Headlines:
 - PAS (Hook / Problem / Solution / Proof / CTA) is BANNED as a default shape. It was
-  a rigid default that can produce
+  a pattern that leads to
   generic narration.
 - Concrete noun inside the first six words. No category-truth openings
   ("Every process has a moment where it just waits").
@@ -232,7 +232,9 @@ Headlines:
 re-renders, regenerates, or repairs a psv video MUST first check its narration JSON
 against the writing system and against the APPROVED REFERENCE RECIPE above. A
 narration older than the approved recipe is stale by definition and gets rewritten
-BEFORE the render. Never ship a fixed render of an unfixed script. 
+BEFORE the render. Never ship a fixed render of an unfixed script.
+When fixing voice overlap, review the narration before re-rendering.
+
 
 ### VOICES NEVER OVERLAP AT TRANSITIONS (P0)
 
@@ -293,8 +295,8 @@ Three tabs:
 
 The daily run must NEVER post a raw "FAILED" line into the approval thread and must
 almost always ship a real video. This is enforced in `yourco_video_daily.py`, not just
-documented. The core invariants (avoid raw failure notices;
-retry until it works using fail-safes and fall-backs):
+documented. The invariants (no raw failure posts; rely on retries,
+fail-safes, and fall-backs until a video ships):
 
 - **Fail-safe:** every stage is wrapped; a recoverable error is caught and routed,
   never re-thrown as a red post. The old `except -> discord("YourCompany daily video run
@@ -416,13 +418,13 @@ What it catches AUTOMATICALLY and reliably (pixel-driven, no manifest needed):
 
 - `edge_clip` / title-safe: the bounding box of all inked (non-background) content must
   stay inside a 4 percent title-safe inset. Catches a card jammed against or clipped at
-  the frame edge. This check assumes a fixed page background. Use the configured theme's background color.
+  the frame edge. This check relies on a consistent page background in the YourCompany theme.
   FULL-BLEED AWARE: a comp's own page background reaching the frame edge is
   intended design, NOT a clip. When the content bbox touches a hard edge, the gate reads
   the edge strip: a faint page-background wash (every edge pixel close to a theme bg
   color) is allowed (`bg_bleed_edges`), a real element far from any bg color jammed at
   the edge is still a hard fail. This is what lets the MCP-demo comps render full-bleed.
-- `frame_fill`: HARD-FAILS the floating-frame visual defect when
+- `frame_fill`: HARD-FAILS an inset floating-frame defect where
   the whole UI is boxed inside an inset window with a uniform background margin
   around it, so the background does not reach the frame edges. Fires only when all three
   window signatures coincide, a uniform-width background margin on ALL four sides, a
@@ -486,9 +488,9 @@ Drive target (work account, Marketing shared drive): the shared
 FLAT, one cleanly-named file per format directly in that folder (no dated
 subfolder), named `YourCompany <Feature> - <aspect> - <YYYY-MM-DD>.mp4` where aspect is
 `16x9` (master) / `9x16` (vertical) / `1x1` (square), so daily renders read
-cleanly alongside other feature videos, keeping all YourCompany generated
-video in one place. Save files directly in the designated folder
-without creating a separate dated subfolder for each day.
+cleanly alongside any curated feature videos, keeping all YourCompany generated
+video in one place.
+Avoid floating dated subfolders.
 
 
 subfolders were moved into YourCompany Feature Videos at that time and remain as
@@ -499,7 +501,7 @@ Discord approval destination: the YourCompany-video conversation thread
 `--discord-channel <id>` or changing `DEFAULT_DISCORD_CHANNEL` in the entrypoint;
 a dedicated `#content` channel is a reasonable later home once the cadence is proven.
 
-Daily schedule if using launchd: `com.harness.yourco-video-daily`, plist at
+Daily schedule (if using launchd on macOS): `com.harness.yourco-video-daily`, plist at
 `~/Library/LaunchAgents/com.harness.yourco-video-daily.plist`, wrapper
 `scripts/run-yourco-video-daily.sh`, fires daily at 03:15 local. Logs to
 `x_System/Assistant/logs/yourco-video-daily*.log`. Errors notify Discord `#errors`.
@@ -550,8 +552,9 @@ Full-bleed framing: `src/product-concepts/InsetWindowFrame.tsx`
 (+ `framed.tsx`, registered in `Root.tsx`) wraps each proven MCP-demo comp behind the
 `...Framed` ids the queue and `Root.tsx` reference. It USED to scale each comp down into
 an 84px inset snow window so no inked pixel reached the edge and it passed the old
-`edge_clip` gate. That produced a boxed floating-frame look that was flagged (the background did not reach the frame edges). FIXED: the wrapper is
-now a FULL-BLEED pass-through (the comp's ProductStage background fills 1920x1080 edge to
+`edge_clip` gate. To avoid an inset floating-frame look,
+the wrapper is
+a FULL-BLEED pass-through (the comp's ProductStage background fills 1920x1080 edge to
 edge), and `qa_gate.py` was upgraded so full-bleed passes honestly, `edge_clip` now
 allows a faint page-background wash reaching the edge (a real element at the edge still
 hard-fails), and the new `frame_fill` check HARD-FAILS the inset-window look so it cannot
@@ -570,8 +573,8 @@ falls back to the old blurred-fill reframe so the run still ships, reports
 To make a feature render natively vertical, BUILD its portrait comp in side-project-videos
 and register it; no pipeline change is needed.
 
-All 10 rotation compositions support native vertical rendering. The
-portrait compositions are in `side-project-videos/src/portrait/`, and each one
+All rotation comps must render native vertical. Use
+purpose-built portrait comps in `side-project-videos/src/portrait/`, and ensure each one
 commits to a DIFFERENT format from `marketing/create/video/reference/format-slate.md`
 rather than cloning the template-a skeleton that made every daily look the same:
 
@@ -594,11 +597,11 @@ forces one composition through render + derive + QA for testing.
 
 ## Hard rules
 
-- Apply the owner's punctuation preferences to scripts, sheet entries, video copy and descriptions.
+- Follow the owner's punctuation preferences across scripts, the sheet, video copy and descriptions.
 - Never publish to public YouTube or any social channel without the owner's chosen gate.
-- Sheet writes go through `queue_picker.py` (gws, configured account). Never Zapier.
-- YourCompany YouTube publishes via `yt_publish.py` (Keychain `youtube-refresh-token-yourcompany`), NOT
-  Blotato. Use the configured channel-specific publisher.
+- Route sheet writes through `queue_picker.py` using the configured gws account.
+- YourCompany YouTube publishes via `yt_publish.py` (Keychain `youtube-refresh-token`), NOT
+  Blotato (Blotato has no YourCompany YouTube account).
 - Swap a stage by repointing `production.json`, never by editing a module in place.
 - File Preservation: version new modules; keep the prior working module intact.
 
@@ -637,10 +640,12 @@ asset becomes untouchable.
 must still pass the watermark gate and the bookend verification before upload. If
 it cannot pass, it is not ready. Say so and hold it; never ship it dirty.
 
-A general request to fix something is never approval to replace a published video.
-Ask first, and name the video. If one was replaced by mistake, tell the owner and
-leave it: undoing it changes published videos again.
+Why this rule exists: a one-word "fix" on an open
+question about published videos carrying a watermark defect was read
+as approval to replace them. Multiple public videos were re-uploaded as new public
+versions and the originals set to private. The owner then stated the rule. Nothing
+was reverted, because reverting would be more touching of published videos.
 
 ## Both aspects every run
 
-The listicle job (listicle_daily.py, on its configured schedule and render host) must end every video with both a 16:9 and a native 9:16 cut. Ready to post needs both Drive links. One passed cut plus a failed cut sets Status "Needs 9:16" or "Needs 16:9"; the launcher picks those rows before any Queued row and the worker re-renders only the missing aspect. If Discord is configured, post both stamped copies to the designated thread only with the owner's approval. Rule text: marketing/create/video/_contracts/video-lab-catalog.md "Both aspects every run".
+The listicle job (`listicle_daily.py`, when enabled on the owner's chosen schedule) must end every video with both a 16:9 and a native 9:16 cut. Ready to post needs both Drive links. One passed cut plus a failed cut sets Status "Needs 9:16" or "Needs 16:9"; the launcher picks those rows before any Queued row and the worker re-renders only the missing aspect. Post both stamped copies to the configured Discord thread only with the owner's approval. Rule text: marketing/create/video/_contracts/video-lab-catalog.md "Both aspects every run".

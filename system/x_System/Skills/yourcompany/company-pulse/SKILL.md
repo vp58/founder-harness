@@ -23,8 +23,8 @@ This is not a triage skill (it doesn't process or archive items). It's an awaren
 - `x_System/Skills/yourcompany/yourcompany-metrics/SKILL.md` - Product metrics
 - `x_System/Skills/utilities/attio/SKILL.md` - CRM activity
 - `x_System/Skills/vault-ace/SKILL.md` - vault conventions
-- Use the CRM designated as the system of record for YourCompany and YourProduct opportunities. If you use HubSpot, read deals via `x_System/Skills/utilities/api/hubspot/scripts/hubspot_deals.py` (read-only).
-- HubSpot access via direct HubSpot API (no MCP dependency)
+- Use the configured CRM of record for YourCompany and YourProduct opportunities. If it is HubSpot, read deals via `x_System/Skills/utilities/api/hubspot/scripts/hubspot_deals.py` (read-only).
+- If using HubSpot, access it via the direct HubSpot API (no MCP dependency)
 
 ## Source Coverage Contract (Mandatory)
 
@@ -41,7 +41,7 @@ Status options are:
 Never silently omit a source. The output must include a `Source Coverage` line listing both statuses and failure reasons for any `blocked` source.
 
 Current session baseline (audit):
-- CRM: use the designated system of record for opportunities, renewals and expansions. Do not report a status for retired systems.
+- Identify the CRM of record for opportunities, renewals and expansions. Report the status of active sources only.
 - HubSpot: no MCP dependency, use direct API
 - Slack: use the direct Slack Web API (`x_System/Skills/utilities/api/slack-api/scripts/slack_read.py`), not MCP
 - Attio: use the direct Attio REST API (`x_System/Skills/utilities/attio/scripts/attio_read.py`), not MCP
@@ -113,38 +113,38 @@ What to look for:
 
 **2b. Pipeline scan (HubSpot deals, YourCompany and YourProduct)**
 
-If HubSpot is your pipeline system of record, read deals with `python3 x_System/Skills/utilities/api/hubspot/scripts/hubspot_deals.py --format json recent --days 1` and `... open`, then report:
+Use the configured pipeline of record. If it is HubSpot, read with `python3 x_System/Skills/utilities/api/hubspot/scripts/hubspot_deals.py --format json recent --days 1` and `... open`, then report:
 - Deals that changed stage in the last 24 hours (`change_reasons` contains `stage_changed`; `recent` already excludes bulk-sync-only touches and is complete, so quote its stderr `coverage=complete` line as the CRM coverage evidence instead of reporting a cap)
 - New deals created
 - Deals marked closed-won or closed-lost
 - Any deal with amount > $10K that moved
 - Pipeline stage summary (YourCompany pipelines still carry the labels "Salesforce - Sales", "Salesforce - Renewals"; they are live HubSpot pipelines)
 
-Never query retired CRM systems, stale BI pipeline cards or archived CRM mirror tables for current events. If you use Metabase, consult it for product metrics (2e) and explicitly historical questions.
+Exclude frozen CRM mirrors from current events. Use them only for explicitly historical questions. If Metabase is the configured source for product metrics, use it in 2e.
 
 **2c. HubSpot scan**
 
-If you use HubSpot, use its CRM API to pull:
-- Deals that changed stage (exclude sunset legacy products; never report retired-product deals as active pipeline)
-- New contacts created from inbound
+Use the configured CRM API to pull:
+- Deals that changed stage (never report sunset legacy product deals as active pipeline)
+- New inbound contacts. If YourCompany and YourProduct are tracked separately, report separate counts using the classification rules at the top of `marketing/seo/daily-agent/scripts/search_contacts.py`.
 - Any deal with amount > $10K that moved
 
 **2d. Gmail scan (work account)**
 
 Search the owner's configured inbox for:
-- Significant emails from direct reports or team leads, if any
+- Significant emails from anyone who reports directly to the owner
 - Customer escalation threads
 - Investor or board communications
 - Partner communications
-- Anything flagged as important by the owner or their assistant, if they have one
+- Anything flagged as important by the owner's designated contact, if any
 
-Use query: `newer_than:1d (from:lead1 OR from:lead2 OR from:person_dhh OR from:lead3 OR label:important OR label:assistant-flag-for-review)`
+Use query: `newer_than:1d (from:person_a OR from:person_b OR from:person_dhh OR from:person_c OR label:important OR label:assistant-flag-for-review)`
 
 **2e. Metabase scan**
 
 Use `mcp__metabase__*` tools to pull key dashboards:
 - Daily active users trend
-- New trial signups (last 24h)
+- New YourCompany trial signups (last 24h). YourProduct signups are a separate line
 - Trial-to-paid conversions
 - Feature adoption changes
 - Support ticket volume
@@ -169,7 +169,7 @@ python3 x_System/Skills/utilities/attio/scripts/attio_read.py query --object com
 python3 x_System/Skills/utilities/attio/scripts/attio_read.py query --object people --limit 500 --all --filter '{"last_interaction":{"interacted_at":{"$gte":"<window start, ISO 8601 UTC>"}}}'
 ```
 
-The script reads the `attio-api-key` from Keychain internally and returns JSON records. Scope interaction reads to the same 24-hour window with the `last_interaction.interacted_at` filter and `--all`, so every record with an interaction in the window is returned. Attio coverage for the window is complete only when each query returns `"pagination_complete": true`; otherwise disclose it as partial. `whoami` returns the workspace identity. Pass a different `--filter '<Attio filter JSON>'` (for example `created_at`) to scope to newly created records. Use this to check:
+The script reads the `attio-api-key` from Keychain internally and returns JSON records. Scope interaction reads to the same 24-hour window with the `last_interaction.interacted_at` filter and `--all`, so every record with an interaction in the window is returned (an unfiltered `--limit 20` read returns only a partial slice of CRM records, leaving coverage incomplete). Attio coverage for the window is complete only when each query returns `"pagination_complete": true`; otherwise disclose it as partial. `whoami` returns the workspace identity. Pass a different `--filter '<Attio filter JSON>'` (for example `created_at`) to scope to newly created records. Use this to check:
 - New interactions logged (calls, emails, meetings)
 - Deal stage changes
 - Tasks completed or created
@@ -208,7 +208,7 @@ When called directly, show this table. For the morning brief, step 6 says where 
 ```markdown
 ## Company Pulse
 
-Top events in the last 24 hours across the configured sources.
+Top events in the last 24 hours across the sources scanned.
 
 | # | Event | Source | Impact |
 |---|-------|--------|--------|
@@ -226,22 +226,55 @@ Each event entry must be:
 - Sourced (which system it came from)
 - Categorized by impact area
 
-### Step 5: WHAT NEEDS THE OWNER
+### Step 5: CEO DECISION FOCUS
 
-Look for events that only the owner can settle: a customer about to leave, a deal or a price that waits for them, an incident without an owner, a team that is blocked. For each one, open the source and check that it is still open. Then write the decision, what is at stake and by when, your recommendation, and the link. Bring none if there is none, and never more than three.
+After ranking events, synthesize the top 3 high-leverage decisions or priorities the owner should focus on today. These are not tasks. They are strategic judgment calls or focus areas that only the CEO can move.
 
-An event is not a decision. "Attend the 2 PM call" and "focus on growth" do not belong here, and neither does anything someone else can do.
+**How to derive them:**
 
-### Step 6: HAND OVER
+Cross-reference today's pulse events with:
+1. Active tasks and overdue items (from task index)
+2. Calendar events (from morning pulse Step 2)
+3. Pipeline state (from pipeline review if available)
+4. Strategic context (read `Efforts/YourCompany/Strategy.md` for current strategic frame)
+5. Prior briefs (what's been escalating or recurring)
 
-**Called by the morning pulse:** return material, not a finished section. The pulse and `x_System/Skills/personal/day-planning/SKILL.md` choose the one result of the day, so do not rank the owner's day here. The format is `x_System/Skills/triage/reference/daily-brief.md`:
+**Selection criteria:**
 
-- outages, incidents and complaints that are getting worse go to `## Exceptions`
-- the decisions from step 5 go to `## Needs you`, where at most three moves fit for the whole page
-- at most three other events go to `## Good to know`, one line each with a link
-- a source that could not be read goes to `## Not checked`, with the reason
+A decision qualifies as "high-leverage" if:
+- It affects revenue (deal close, churn save, pricing decision, expansion opportunity)
+- It affects trajectory (strategic pivot, hiring/firing, product direction, partnership)
+- It is time-sensitive (deadline today/this week, window closing)
+- It is blocking other people or work streams
+- Only the owner can make or unblock it (not delegable to EA or team)
 
-**Called directly:** save the full table to `Inbox/Company Pulse YYYY-MM-DD.md` and show it in the conversation.
+**Format:**
+
+```markdown
+### CEO Decision Focus
+
+The 3 highest-leverage decisions or priorities for today, derived from company pulse, pipeline, calendar, and task data.
+
+1. **[Decision/Priority]** - [Why it matters and why today]. [What the options are or what needs to happen.]
+2. **[Decision/Priority]** - [Context]. [Options/action.]
+3. **[Decision/Priority]** - [Context]. [Options/action.]
+```
+
+Each entry must be:
+- Specific (names, dollars, deadlines)
+- Actionable (what to decide or do, not just "think about X")
+- Justified (why this is higher leverage than everything else today)
+
+**Anti-patterns (never do these):**
+- Generic platitudes ("focus on growth")
+- Restatements of calendar events ("attend the 2pm call")
+- Items the EA can handle
+- Items already decided and in execution
+
+### Step 6: WRITE
+
+- When called from morning pulse: return the formatted Company Pulse section AND the CEO Decision Focus section for inclusion in the Daily Brief
+- When called directly: save to `Inbox/Company Pulse YYYY-MM-DD.md` and present inline
 
 ## Event Description Rules
 

@@ -18,7 +18,12 @@ Lookback: 14 days.
 
 Exit:
     0 = scan complete (whether or not any posts were made)
-    2 = WP fetch failed
+    2 = the WP login could not be read, or WP returned no pages
+
+A page is recorded as announced only when its post landed. A failed post stays
+pending: every run for the first three tries, then one try a day. Before any
+post (first try or retry) the channel is read, so a page already announced by
+the main publish runner or landed late is never doubled.
 """
 from __future__ import annotations
 
@@ -34,6 +39,7 @@ import requests
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
 GET_SECRET = VAULT / "x_System/Scripts/get-secret.sh"
 POST_SCRIPT = VAULT / "x_System/Skills/utilities/api/slack-api/scripts/post_to_auto_approved_channel.py"
+READ_SCRIPT = VAULT / "x_System/Skills/utilities/api/slack-api/scripts/slack_read.py"
 STATE_FILE = VAULT / "x_System/Skills/marketing/websites/yourcompany/bofu-page/.slack_announced.json"
 LOG_FILE = VAULT / "x_System/Assistant/logs/bofu-slack-announce-watcher.log"
 
@@ -178,6 +184,32 @@ def post_to_slack(text: str) -> tuple[bool, str]:
     return ok, out[-500:]
 
 
+def in_channel(url: str) -> bool | None:
+    """True or False from the live channel (30 days), None when it could not be read."""
+    needle = (url or "").strip().rstrip("/")
+    if not needle:
+        return False
+    r = subprocess.run(
+        ["python3", str(READ_SCRIPT), "history", "--channel", SLACK_CHANNEL, "--hours", "720", "--limit", "200"],
+        capture_output=True, text=True, timeout=120,
+    )
+    try:
+        data = json.loads(r.stdout[r.stdout.find("{"):])
+    except json.JSONDecodeError:
+        return None
+    if r.returncode or not data.get("ok"):
+        return None
+    return any(needle in m.get("text", "") for m in data.get("messages", []))
+
+
+def due(fid: int, state: dict, now: dt.datetime) -> bool:
+    """Three quick tries, then one a day."""
+    if int(state.get("retries", {}).get(str(fid), 0)) < 3:
+        return True
+    last = state.get("last_try", {}).get(str(fid))
+    return not last or now - dt.datetime.fromisoformat(last) >= dt.timedelta(days=1)
+
+
 def main() -> int:
     state = load_state()
     announced: set[int] = {int(x) for x in state.get("announced_ids", [])}
@@ -193,7 +225,7 @@ def main() -> int:
         log("no BOFU children fetched (network failure or empty hubs)")
         state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
         save_state(state)
-        return 0
+        return 2
 
     # Safety: if state file is empty/missing AND many BOFUs exist, abort.
     # This guards against an accidental wipe of the state file flooding the
@@ -211,7 +243,22 @@ def main() -> int:
 
     posted_ids: list[int] = []
     failed: list[tuple[int, str]] = []
+    now = dt.datetime.now(dt.timezone.utc)
+    retries = state.get("retries", {})
+    last_try = state.get("last_try", {})
     for b in needs_announce:
+        fid = str(b["id"])
+        if not due(b["id"], state, now):
+            continue
+        seen = in_channel(b.get("permalink") or "")
+        if seen:
+            posted_ids.append(int(b["id"]))
+            log(f"already in the channel, not posting again: id={fid}")
+            continue
+        if seen is None:
+            log(f"channel could not be read, skipping id={fid} this run to avoid duplicates")
+            continue
+        last_try[fid] = now.isoformat()
         msg = build_message(b)
         ok, snippet = post_to_slack(msg)
         if ok:
@@ -222,15 +269,17 @@ def main() -> int:
             log(f"failed post for id={b['id']} slug={b.get('slug')} - {snippet[-200:]}")
 
     new_announced = announced | set(posted_ids)
-    retries = state.get("retries", {})
     for fid, _ in failed:
         retries[str(fid)] = int(retries.get(str(fid), 0)) + 1
         if retries[str(fid)] >= 3:
-            new_announced.add(fid)
-            log(f"giving up on id={fid} after 3 retries")
+            log(f"still pending id={fid} after {retries[str(fid)]} tries, next try in a day")
+    for fid in posted_ids:
+        retries.pop(str(fid), None)
+        last_try.pop(str(fid), None)
 
     state["announced_ids"] = sorted(new_announced)
     state["retries"] = retries
+    state["last_try"] = last_try
     state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
     save_state(state)
 

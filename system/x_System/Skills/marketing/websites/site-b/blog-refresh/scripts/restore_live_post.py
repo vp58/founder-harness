@@ -7,7 +7,7 @@ post in an inconsistent draft state silently.
 
 Usage:
   python3 restore_live_post.py --backup-json /path/to/<date>_<slug>.restore.json
-  python3 restore_live_post.py --post-id <post_id>  # auto-find latest backup
+  python3 restore_live_post.py --post-id 12345  # auto-find latest backup
 """
 from __future__ import annotations
 

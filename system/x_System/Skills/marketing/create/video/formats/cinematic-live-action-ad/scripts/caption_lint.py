@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Caption standard check for film ads (owner standard: subtitles follow best practices).
+"""Caption standard check for film ads using established subtitle best practices.
 Import lint() from an edit script, or run: caption_lint.py captions.json
 captions.json: [[start, end, ["line 1", "line 2"]], ...]. Exit 1 on any failure.
 Limits come from the BBC and Netflix subtitle guides and Meta's published Reels ad zone; see SKILL.md, hard rule 1.
 Meta Ads Guide, Instagram Reels video ad: "Consider leaving at least 14% of the top, 35% of the bottom, and 6% on each side of your asset
-free from text, logos, or other important creative elements." https://www.facebook.com/business/ads-guide/update/video/instagram-reels
+free from text, logos, or other important creative elements." (Meta Ads Guide, Instagram Reels video ads)
 On 1080 x 1920 that is y 269 to 1248 and x 65 to 1015. ZONE below is that zone with a 2 percent buffer, and it is checked against the
-DRAWN pixels of every text layer (outline included), not the nominal text box.
-
+DRAWN pixels of every text layer (outline included), not the nominal text box. Checking only the nominal box can miss visible overflow,
+so verify that outlines and description lines remain inside the buffered safe zone.
+Reading speed: 20 characters a second is Netflix's adult limit; 17 is its limit for children's programmes (English Timed Text Style Guide,
+Netflix Partner Help Center). Applying the children's limit to adult material can produce clipped fragments.
 Meta publishes no zone for 4:5 feed (nothing is drawn over the video there); the 4:5 limit is a 5 percent title-safe margin."""
 import json, sys
-MAX_LINES, MAX_CHARS, MAX_CPS, MIN_DUR, MAX_DUR, MIN_GAP = 2, 32, 17.0, 1.2, 6.0, 0.08
+MAX_LINES, MAX_CHARS, MAX_CPS, MIN_DUR, MAX_DUR, MIN_GAP = 2, 32, 20.0, 1.2, 6.0, 0.08
 # block bottom limit and top limit per aspect (px), and the widest line allowed
 SAFE = {"9x16": dict(top=270, bottom=1248, width=900), "4x5": dict(top=80, bottom=1270, width=900)}
 ZONE = {"9x16": dict(x0=65, y0=290, x1=1015, y1=1210), "4x5": dict(x0=54, y0=54, x1=1026, y1=1283)}

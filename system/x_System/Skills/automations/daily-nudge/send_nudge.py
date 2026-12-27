@@ -20,7 +20,7 @@ Run config JSON schema:
   "vault_note": "Inbox/Daily Nudges/YYYY-MM-DD-HH.md",   // must exist; holds the detail
   // exactly one next step:
   "action_link": "https://...", "action_label": "Open the invoice",
-  "card_link": "https://link.example/removed",       // a staged Approve card
+  "card_link": "https://link.example/removed",       // a staged send card
   "approval_code": "47",
   // optional:
   "copy_block": "text they paste themselves",
@@ -68,7 +68,7 @@ def build_message(cfg: dict, reescalate: bool = False) -> str:
     steps = [k for k in ("card_link", "approval_code", "action_link") if cfg.get(k)]
     if len(steps) != 1:
         raise ValueError(f"exactly one next step is required (card_link, approval_code or action_link), got {steps or 'none'}")
-    step = {"card_link": lambda: f"[Tap Approve on the card]({cfg['card_link']})",
+    step = {"card_link": lambda: f"[Tap Send Now on the card]({cfg['card_link']})",
             "approval_code": lambda: f"Type {cfg['approval_code']} to approve.",
             "action_link": lambda: f"[{cfg.get('action_label') or 'Open it'}]({cfg['action_link']})"}[steps[0]]()
     if reescalate:
@@ -115,7 +115,7 @@ def follow_moved_card(card_link: str, posts: list, wait_sec: int = 25) -> str:
     """Repoint posted links when the card moves below this nudge.
 
     card_to_bottom.py re-posts a live card under any newer message and deletes the
-    old copy, so a link to the old copy can quickly become invalid.
+    old copy, so links to the old copy must be updated after delivery.
     posts is [(channel_id, message_id)]. Returns the link that is live now.
     """
     old_id = card_link.rstrip("/").split("/")[-1]

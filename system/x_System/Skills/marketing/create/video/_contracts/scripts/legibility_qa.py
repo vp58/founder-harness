@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Phone-size legibility gate enforced as part of automated QA.
+"""Phone-size legibility gate.
 
-Why this exists: an earlier video shipped a "clients" unit label, a "3 hires" label and a "x 1,000" pill that read
+Why this exists: an early video shipped small unit labels and metric pills that read
 fine on a monitor but were a smudge on a phone, which is where the videos are actually watched. Only the vision
 gate (an LLM looking at a contact sheet) noticed, and only sometimes. This gate measures it deterministically.
 
@@ -22,6 +22,9 @@ How it works
   6. App surfaces ([data-ui], native sheet system): real software has quiet text. Only runs that must be
      read (data-ui-role "focus" or "read") are held to the floor. Other app text on a surface that marks its focus is
      held to --quiet-floor (6.8 phone px). A surface with no marked focus gets no relief: every word meets the floor.
+  7. A whole app window ([data-window]) is drawn at real size, so most of its text is quiet by nature and has
+     no floor. The words marked read or focus must reach read_floor (videos/yourco-studio-shared/ui-sizes.json) in at least one
+     held close-up. Before this, the 48 px floor on a whole window is what made builders squeeze it into huge controls.
 
 Opt-outs: an element (or ancestor) with data-qa-allow containing "small_text" is skipped, for deliberate fine print
 such as a legal footnote. Use sparingly; the default is that every word on screen must be readable on a phone.
@@ -58,12 +61,28 @@ SCAN_JS = """
     const sc = e.offsetWidth > 0 ? br.width / e.offsetWidth : (e.offsetHeight > 0 ? br.height / e.offsetHeight : 1);
     const fs = parseFloat(cs.fontSize || '16') * (isFinite(sc) && sc > 0 ? sc : 1);
     const u = e.closest('[data-ui]'), quiet = !!u && !!u.querySelector('[data-ui-role="focus"],[data-ui-role="read"]') && !e.closest('[data-ui-role="focus"],[data-ui-role="read"]');
-    out.push({ quiet, text: txt.slice(0, 40), fs: Math.round(fs * 10) / 10, phone: Math.round(fs * k * 10) / 10,
+    out.push({ quiet, win: !!e.closest('[data-window]'), text: txt.slice(0, 40), fs: Math.round(fs * 10) / 10, phone: Math.round(fs * k * 10) / 10,
                x: Math.round(r.left), y: Math.round(r.top) });
   }
   return out;
 }
 """
+
+SIZES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../../../../videos/yourco-studio-shared/ui-sizes.json")))
+
+
+def window_note(best, r):
+    """Remember the sizes each read text in a whole window reaches."""
+    if not r["quiet"]:
+        best.setdefault(r["text"], []).append(r["fs"])
+
+
+def window_findings(best, width, height):
+    """Read text in a whole window that never gets a held close-up (two samples in a row's worth, so 1 s at 2/s)."""
+    floor = SIZES["window"]["9:16" if height > width else "16:9"]["read_floor"] * width / (1080 if height > width else 1920)
+    return [{"severity": "high", "text": k, "rendered_px": v[1], "phone_px": round(v[1] * 360 / width, 1), "t_range": [0, 0],
+             "msg": "%r in a whole window never gets a close-up: %.0f px at best, needs %.0f. Move the camera in, never enlarge the control" % (k, v[1], floor)}
+            for k, v in ((k, sorted(v, reverse=True)) for k, v in best.items()) if len(v) >= 2 and v[1] < floor - 0.5]
 
 
 def main():
@@ -89,7 +108,7 @@ def main():
     if meta["H"] > meta["W"]:
         # vertical kit floor: 36 px at 1080 wide, scaled to phone px; only ever raises the floor
         a.floor = max(a.floor, a.vertical_min_px * a.phone_width / 1080.0)
-    runs = {}  # text -> {t0, t1, min_phone, fs, n}
+    best, runs = {}, {}  # text -> {t0, t1, min_phone, fs, n}
     srv = serve(a.project)
     try:
         with sync_playwright() as p:
@@ -103,6 +122,8 @@ def main():
                 t = round(i * step, 3)
                 pg.evaluate("(t)=>{window.__timelines.main.seek(t,false);}", t)
                 for r in pg.evaluate(SCAN_JS, [a.phone_width]):
+                    if r["win"]:
+                        window_note(best, r); continue
                     if r["phone"] >= (a.quiet_floor if r["quiet"] else a.floor):
                         continue
                     key = r["text"]
@@ -119,7 +140,7 @@ def main():
             b.close()
     finally:
         srv.shutdown()
-    findings = []
+    findings = window_findings(best, meta["W"], meta["H"])
     for key, e in runs.items():
         spans = list(e.get("done", []))
         if e["last"] - e["t0"] >= a.min_hold:

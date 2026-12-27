@@ -2,9 +2,9 @@
 """List staged outbound drafts that were never approved or sent (read-only).
 
 Daily checks use this to resurface unsent drafts from previous days
-so that communications scheduled or drafted on earlier days are
-never silently forgotten, and can be resurfaced alongside a fresh
-round of research before deciding whether to send or void them.
+so any forgotten outbound communication from an earlier day is
+surfaced again alongside a fresh round of context research
+before anything is sent or dismissed.
 
 It reads discord-gateway/pending/*.json send contexts that have no matching
 completed/, failed/, cancelled/ or voided/ record and prints one JSON line
@@ -12,7 +12,7 @@ per item. It never sends, voids or edits anything.
 
 Usage:
   unsent_drafts_sweep.py [--min-age-hours 12] [--thread 100000000005457592]
-                         [--keyword invoice --keyword partner]
+                         [--keyword vendor --keyword followup]
 """
 import argparse
 import json
@@ -21,6 +21,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 GW = Path(__file__).resolve().parents[1] / "discord-gateway"
+if str(GW) not in sys.path:
+    sys.path.insert(0, str(GW))
+try:
+    import queue_state as _queue_state  # noqa: E402
+except Exception:  # noqa: BLE001
+    _queue_state = None
 CLOSED_DIRS = ("completed", "failed", "cancelled", "voided")
 
 
@@ -38,11 +44,11 @@ def closed_by_owner_prefixes():
     """Sha prefixes Owner closed themselves (said it was already sent, dropped it).
 
     A voided record whose name carries "owner" (for example
-    a1b2c3d4e5f6.json.voided-YYYYMMDD-owner-already-sent) means Owner
+    <sha>.json.voided-YYYYMMDD-owner-says-already-sent) means Owner
     closed that draft. It must never be restaged or resurfaced, even when a
-    later worker re-creates a pending file under the same sha. Always check
-    prior voided records and full thread context before suggesting that an
-    already-handled message be sent again.
+    later worker re-creates a pending file under the same sha; workers must
+    respect prior closure context instead of asking the owner to resend
+    a message that was already handled.
     """
     out = set()
     p = GW / "voided"
@@ -75,6 +81,8 @@ def main():
             continue
         if prefix in closed:
             continue
+        if _queue_state is not None and _queue_state.is_queued(prefix):
+            continue  # already approved and queued for next sending window (Gemini P0.8)
         try:
             d = json.loads(f.read_text())
         except Exception as exc:  # report, never hide

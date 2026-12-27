@@ -128,6 +128,10 @@ entity_priority:
 - invoice
 - meeting
 curated_triggers:
+  utilities/browser-access:
+  - login wall
+  - blocks the browser
+  - browser is blocked
   marketing/create/copy/value-equation:
   - website copy
   - homepage copy
@@ -586,12 +590,14 @@ synonyms:
   - release
   - go live
 subjects:
+  automations/always-on: []
   automations/case-study-launcher: []
   automations/cfo-daily: []
   automations/convo: []
   automations/cx-chat-coverage: []
   automations/daily-nudge: []
   automations/education-video-weekly: []
+  automations/instruction-health: []
   automations/launch-ticker: []
   automations/meeting-mining:
   - meeting
@@ -600,10 +606,13 @@ subjects:
   automations/product-healthcheck: []
   automations/product-launch-tracker: []
   automations/product-metrics-dashboard: []
+  automations/project-pulse: []
   automations/routine-governor: []
+  automations/subscription-router: []
   automations/task-helper: []
   automations/ultra-repair: []
   automations/unfinished-objectives: []
+  automations/work-checker: []
   comms: []
   comms/calendar-management:
   - meeting
@@ -771,6 +780,7 @@ subjects:
   marketing/websites/site-b/blog-post-research: []
   marketing/websites/site-b/blog-refresh: []
   marketing/websites/site-b/email: []
+  marketing/websites/site-b/page-performance: []
   marketing/websites/site-d: []
   marketing/websites/site-d/image-generation: []
   marketing/websites/yourcompany: []
@@ -832,6 +842,7 @@ subjects:
   triage/email: []
   triage/email/auto-process: []
   triage/notes: []
+  triage/signal: []
   triage/slack: []
   triage/tasks: []
   triage/whatsapp: []

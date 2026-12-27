@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Feature video opening gate (P0):
-Open directly with a clear, explanatory summary rather than a real-world problem story,
-stating what shipped and why it matters using the what, why, how, where framework.
+"""Feature video opening gate (P0).
+Open with a clear explanation of the feature and its value.
+Follow the what, why, how, where framework.
 
 At stake: a viewer decides in the first seconds whether the video is for them. An opening that tells a
 problem story or a teaser ("Procedures go out of date") hides what shipped, so they leave without knowing
@@ -16,15 +16,27 @@ Two checks, both must pass:
      ("AI updates your procedures") is not a match. Fail closed when no judge can answer (exit 2), unless
      --no-judge is given for a quick local word check.
 
-  3. The standard (measured against the reference feature video cuts).
+  3. The standard for feature video structure and presentation.
      Projects only: the voice beats in order, the closing line, the length in words, the plan and web address on
      screen, and the title shape "<search term>: <feature name>". Spec: yourco-feature-video-build-brief.md, "The standard".
+
+  4. Before and after table. Compare the release with the preceding version
+     to prevent existing capabilities from being presented as new.
+     Projects only. At stake: a customer who
+     already uses the ability decides we do not know our own product, and a new viewer is told something false.
+     BEFORE-AFTER.json must be valid and sourced, every title, title slide and spoken sentence must map to its rows,
+     the title and title slide may sell only new or improved rows, and a cold reader of the title, title slide and
+     script alone must sort new from old the way the rows do. Fields: yourco-feature-video-build-brief.md, step 2a.
+
+  5. Value and evergreen: feature_value_qa.py. Never what the product lacked before, and nothing that dates
+     the video, in words or pictures. Projects only, judged by meaning.
 
 Inputs per video:
   feature      plain feature name from the source, meta.json "feature" (required)
   title slide  meta.json "title_slide" (must also appear in src/template.html or index.html), else the
                first literal head/kin/caption line array in the template, in file order
   first line   first sentence of the first segment in src/vo.json (a -vertical twin reads its base project)
+  table        BEFORE-AFTER.json (a -vertical twin always reads its base project's)
 
 Rule: x_System/Skills/marketing/create/video/reference/script-writing-system.md section 7,
 "YourCompany feature videos: what, why, how, where". Run at the script stage before any voice or
@@ -69,6 +81,10 @@ def first_sentence(text):
     return parts[0] if parts else ""
 
 
+def sentences(text):
+    return [s for s in re.split(r"(?<=[.?!])\s+", " ".join(text.split())) if s]
+
+
 def load_project(p):
     base = os.path.normpath(p)
     root = base[:-len("-vertical")] if base.endswith("-vertical") and not os.path.exists(os.path.join(base, "src", "vo.json")) else base
@@ -106,7 +122,88 @@ def load_project(p):
          "first_line": first}
     if o["feature"]:
         problems += structure(dict(o, segments=segs, template=tpl, title=meta.get("title", "")))
-    return o, problems
+    o.update(title=meta.get("title", ""), script=" ".join(x["text"] for x in segs))
+    table_dir = base[:-len("-vertical")] if base.endswith("-vertical") else base
+    table_problems, o["rows"], o["covered"] = check_table(os.path.join(table_dir, "BEFORE-AFTER.json"), o, segs)
+    return o, problems + table_problems
+
+
+STATUSES = ("new", "improved", "already")
+CHANGE_PROOF = ("code", "ticket", "changelog")  # shows the old state or the change; an announcement alone does not
+
+
+def filled(d, *keys):
+    return [k for k in keys if not (isinstance(d.get(k), str) and d[k].strip())]
+
+
+def check_table(path, o, segs):
+    """Checks 4a to 4c, no model. Returns (problems, rows, ids of the rows the video uses). No rows means the table
+    cannot be read against the script, so the cold reader is not run; the problems already fail the video."""
+    if not os.path.exists(path):
+        return ["no BEFORE-AFTER.json: list what existed before and what changed, with proof, before writing "
+                "the script (%s)" % path], [], []
+    try:
+        t = json.load(open(path, encoding="utf-8"))
+        rows, lines = t["rows"], t["lines"]
+        if not rows or not all(isinstance(x, dict) for x in rows + lines):
+            raise ValueError("rows and lines must be lists of objects, with at least one row")
+    except (ValueError, KeyError, TypeError) as e:
+        return ["BEFORE-AFTER.json is not valid: %r" % e], [], []
+    fails = ["BEFORE-AFTER.json: %s is empty" % k
+             for k in filled(t, "feature", "released", "checked_on", "before_state")]
+
+    status = {}
+    for i, row in enumerate(rows):
+        rid = row.get("id") or "number %d" % (i + 1)
+        missing = filled(row, "id", "ability", "before", "after", "since")
+        if missing:
+            fails.append("row %s has no %s" % (rid, ", ".join(missing)))
+        elif not re.match(r"\d{4}-\d{2}(-\d{2})?$", row["since"]):
+            fails.append("row %s: since %r is not a date (YYYY-MM-DD)" % (rid, row["since"]))
+        if row.get("status") not in STATUSES:
+            fails.append("row %s: status must be new, improved or already" % rid)
+        if rid in status:
+            fails.append("row id %s is used twice" % rid)
+        status[rid] = row.get("status")
+        proof = [e for e in row.get("evidence") or [] if isinstance(e, dict) and not filled(e, "ref")]
+        if not proof:
+            fails.append("row %s has no evidence with a ref" % rid)
+        elif row.get("status") in ("new", "improved") and not any(e.get("type") in CHANGE_PROOF for e in proof):
+            fails.append("row %s: the proof is only an announcement; add the code, ticket or changelog that shows "
+                         "the old state or the change" % rid)
+    if fails:
+        return fails, [], []
+
+    # Every sentence as it reads today. An edited script no longer matches its line, so the table must be updated too.
+    need = [("title", o["title"]), ("title_slide", o["title_slide"])]
+    need += [("vo:%s" % x.get("id"), s) for x in segs for s in sentences(x["text"])]
+    mapped, covered = {}, []
+    for ln in lines:
+        where, text, ids = ln.get("where"), " ".join(str(ln.get("text", "")).split()), ln.get("rows")
+        if not isinstance(ids, list):
+            fails.append("line %r has no rows list (use [] when it claims nothing)" % text)
+            continue
+        unknown = [str(x) for x in ids if x not in status]
+        if unknown:
+            fails.append("line %r names unknown rows: %s" % (text, ", ".join(unknown)))
+        covered += [x for x in ids if x in status]
+        parts = sentences(text) if str(where).startswith("vo:") else [text]
+        for part in parts:
+            mapped.setdefault((where, part), []).extend(ids)
+            if str(where).startswith("vo:") and (where, part) not in need:
+                fails.append("lines has %s %r, which is not in the script now" % (where, part))
+    for where, text in need:
+        text = " ".join(text.split())
+        if (where, text) not in mapped:
+            fails.append("%s %r is not in lines with its current wording" % (where, text))
+        elif where in ("title", "title_slide"):
+            got = {x: status.get(x) for x in mapped[(where, text)]}
+            old = [x for x, st in got.items() if st == "already"]
+            if old:
+                fails.append("%s sells something that already existed: %s" % (where, ", ".join(old)))
+            if not {"new", "improved"} & set(got.values()):
+                fails.append("%s names nothing new or improved" % where)
+    return fails, rows, list(dict.fromkeys(covered))
 
 
 def ask(prompt):
@@ -123,12 +220,63 @@ def ask(prompt):
     return None
 
 
+def read_json(text):
+    m = re.search(r"\{.*\}", text or "", re.S)
+    try:
+        return json.loads(m.group(0)) if m else {}
+    except ValueError:
+        return {}
+
+
+def judge_new_old(o):
+    """Check 4d. The reader never sees the table; the matcher never sees a status. The code compares the two.
+    Returns (fails or None when no judge answered, note)."""
+    reading = ask(
+        "You are a viewer who knows nothing about this product. This is all you get from a short product video.\n"
+        "Title: %s\nTitle slide: %s\nScript: %s\n\nWhat would an ordinary viewer walk away believing? List each "
+        "ability they would believe JUST LAUNCHED with this release, and each ability they would believe ALREADY "
+        "EXISTED before it. Go by how the video presents it, not by what you know or suspect about the product. "
+        "An ordinary viewer takes the title and the opening line as the news. They do not work out from a later hint "
+        "that part of it is older: they believe an ability already existed only when the video plainly says so. Leave "
+        "out anything they would have no belief about. "
+        "Keep each ability separate and specific. Reply with JSON only: {\"just_launched\": [\"...\"], "
+        "\"already_existed\": [\"...\"]}" % (o["title"], o["title_slide"], o["script"]))
+    r = read_json(reading)
+    if not isinstance(r.get("just_launched"), list) or not isinstance(r.get("already_existed"), list):
+        return None, "no judge answered" if reading is None else "new or old reading unreadable"
+    note = "viewer thinks just launched: %s | thinks already existed: %s" % (
+        "; ".join(map(str, r["just_launched"])), "; ".join(map(str, r["already_existed"])) or "nothing")
+    note = re.sub("(?i)skipping", "passing over", note)  # final_delivery_gate.py reads "skipping" as a gate that did not run
+    reply = ask(
+        "A viewer watched a product video and came away with two lists.\nBelieves just launched: %s\nBelieves "
+        "already existed: %s\n\nFor each ability below, say how the viewer took that exact ability: \"new\" (it is "
+        "in the just launched list), \"old\" (it is in the already existed list) or \"absent\" (neither list says "
+        "it). Doing a thing and an extra that happens around that thing are different abilities: match the ability "
+        "itself, not a related one. If you have to stretch the viewer's words to make them fit, it is \"absent\"."
+        "\n%s\n\nReply with JSON only, one entry per id: {\"<id>\": {\"read\": \"new|old|absent\", "
+        "\"why\": \"the viewer's words, or a short reason\"}}" % (
+            json.dumps(r["just_launched"]), json.dumps(r["already_existed"]),
+            "\n".join("- %s: %s" % (x["id"], x["ability"]) for x in o["rows"])))
+    if reply is None:
+        return None, "no judge answered"
+    got, fails = read_json(reply), []
+    for row in o["rows"]:
+        v = got.get(row["id"])
+        if not isinstance(v, dict) or v.get("read") not in ("new", "old", "absent"):
+            return None, "new or old match unreadable for row %s" % row["id"]
+        if row["status"] == "already" and v["read"] == "new":
+            fails.append("sold as new, but it existed since %s: %s (%s)" % (row["since"], row["ability"], v.get("why", "")))
+        if row["status"] == "new" and row["id"] in o["covered"] and v["read"] == "old":
+            fails.append("new, but the viewer takes it as old: %s (%s)" % (row["ability"], v.get("why", "")))
+    return fails, note
+
+
 def judge(o):
     reading = ask(
         "You are a viewer who knows nothing about this product. You saw only the first 5 seconds of a "
         "product video.\nTitle slide: %s\nFirst spoken line: %s\n\nIn one plain sentence, what specific "
-        "product feature or capability shipped? Name it, do not describe a benefit. If you cannot tell, "
-        "reply exactly UNCLEAR." % (o["title_slide"], o["first_line"]))
+        "product feature or capability shipped, or which ones if the opening names several? Name them, do "
+        "not describe a benefit. If you cannot tell, reply exactly UNCLEAR." % (o["title_slide"], o["first_line"]))
     if reading is None:
         return None, "no judge answered"
     if "UNCLEAR" in reading.upper()[:20]:
@@ -140,11 +288,7 @@ def judge(o):
         "\"one short sentence\"}" % (o["feature"], reading))
     if verdict is None:
         return None, "no judge answered"
-    m = re.search(r"\{.*\}", verdict, re.S)
-    try:
-        v = json.loads(m.group(0)) if m else {}
-    except ValueError:
-        v = {}
+    v = read_json(verdict)
     if "match" not in v:
         return None, "judge reply unreadable"
     return bool(v["match"]), "viewer read: %s | %s" % (reading[:160], v.get("why", ""))
@@ -205,6 +349,12 @@ def check(o, use_judge):
             return fails, "JUDGE ERROR: " + note
         if not ok:
             fails.append("cold reader: " + note)
+    if use_judge and o.get("rows"):
+        wrong, seen = judge_new_old(o)
+        if wrong is None:
+            return fails, "JUDGE ERROR: " + seen
+        fails += ["cold reader: " + x for x in wrong]
+        note = "%s\n  . %s" % (note, seen) if note else seen
     return fails, note
 
 
@@ -224,6 +374,7 @@ def main():
                 print("SKIP feature_opener_qa: %s is not a YourCompany feature video" % p)
                 continue
             items.append(load_project(p))
+            items[-1][0]["project"] = p
     except Exception as e:
         print("TOOL ERROR: %r" % e)
         return 2
@@ -233,6 +384,12 @@ def main():
     for o, problems in items:
         fails, note = check(o, not a.no_judge)
         fails = problems + fails
+        if not a.no_judge and o.get("project"):
+            from feature_value_qa import problems as value_problems
+            found, err = value_problems(o["project"])
+            fails += found
+            if err and not (note or "").startswith("JUDGE ERROR"):
+                note = "JUDGE ERROR: " + err
         tool_err = note and note.startswith("JUDGE ERROR")
         status = "FAIL" if fails else ("ERROR" if tool_err else "PASS")
         if status == "FAIL":

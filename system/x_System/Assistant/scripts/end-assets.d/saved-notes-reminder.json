@@ -1,0 +1,11 @@
+{
+ "schema_version": 1,
+ "jobs": {
+  "saved-notes-reminder": {
+   "class": "reporter",
+   "what": "One ping and at most one nudge to the owner on the day their saved notes come back. Silent on every other day",
+   "checks": [],
+   "noop_ok": true
+  }
+ }
+}

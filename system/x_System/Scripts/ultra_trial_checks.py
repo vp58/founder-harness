@@ -30,17 +30,20 @@ FLOW_SHOT = {
 }
 
 
-def classify_ultra_page(*, site, url, account_labels, has_visible_sign_in):
+def classify_ultra_page(*, site, url, account_labels, has_visible_sign_in,
+                        has_onboarding_dialog=False):
     """Classify a sanitized Google Ultra web page observation fail-closed.
 
     Distinguishes signed-out pages that keep their own host (such as
-    gemini.google.com/app, flow.google.com/about, or colab.research.google.com)
-    and wrong-account sessions from a verified you@personal.example session.
+    gemini.google.com/app, flow.google.com/about, or colab.research.google.com),
+    first-time onboarding/consent modals, and wrong-account sessions from a
+    verified you@personal.example workspace session.
     """
     if site not in ULTRA_SITE_HOSTS:
         raise ValueError("Unknown Ultra site")
-    if not isinstance(url, str) or not isinstance(has_visible_sign_in, bool):
-        raise ValueError("Expected sanitized URL and sign-in boolean")
+    if (not isinstance(url, str) or not isinstance(has_visible_sign_in, bool)
+            or not isinstance(has_onboarding_dialog, bool)):
+        raise ValueError("Expected sanitized URL and boolean page flags")
     if not isinstance(account_labels, list) or not all(
         isinstance(item, str) and len(item) <= 256 for item in account_labels
     ):
@@ -66,6 +69,8 @@ def classify_ultra_page(*, site, url, account_labels, has_visible_sign_in):
     if site == "Flow" and (path.rstrip("/") == "/about" or path.startswith("/about/")):
         return {"site": site, "host": host, "status": "sign-in-required"}
     if distinct_emails == {ACCOUNT} and emails.count(ACCOUNT) == 1:
+        if has_onboarding_dialog:
+            return {"site": site, "host": host, "status": "onboarding-required"}
         return {"site": site, "host": host, "status": "account-visible"}
     return {"site": site, "host": host, "status": "unverified"}
 

@@ -3,8 +3,8 @@
 
 ONE runnable command that drives the whole daily loop UP TO the approval gate and
 is designed to ALWAYS ship a real video, never a raw FAILED line. The invariants
-(never emit a raw failure; retry transient errors and fall back to
-known-good assets):
+(policy invariant: never surface a failed response; retry until it
+works using fail-safes and fall-backs):
 
   * FAIL-SAFE: every stage is wrapped so a recoverable error is caught and routed,
     never re-thrown as a red "FAILED" post into the approval thread.
@@ -99,7 +99,7 @@ MAX_EVERGREEN_ATTEMPTS = int(_FB.get("max_evergreen_attempts", 3))
 SOFTNOTICE_COOLDOWN_DAYS = int(_FB.get("softnotice_cooldown_days", 7))
 UPLOAD_EVERGREEN_TO_DRIVE = bool(_FB.get("upload_evergreen_to_drive", False))
 COMP_COOLDOWN_DAYS = int(_FB.get("comp_cooldown_days", 6))
-# No-repeat policy: A composition that has ALREADY
+# Anti-repetition policy: a composition that has ALREADY
 # shipped is never shipped again. If that empties the pool the run ships NOTHING
 # and soft-notices with .build_requests.json, because a duplicate is worse than a
 # gap. Set false in production.json fallback to restore the old repeat behaviour.
@@ -120,8 +120,8 @@ class QueueUnavailable(RuntimeError):
     Distinct from an empty queue. This lane deliberately swallows every other
     error and exits 0 so a no-work day never posts a red alert, but a blind
     lane must NOT look like a quiet day: it exits non-zero so the wrapper
-    alarms. Added so that failing jobs never exit 0 and
-    report success.
+    alarms. Added after silent job failures previously exited cleanly and
+    reported success.
     """
 
 
@@ -164,8 +164,8 @@ def gws(cmd: list[str], json_payload: str | None = None, params: str | None = No
         args += ["--upload", upload]
     proc = run(args, env=GWS_ENV)
     if proc.returncode != 0:
-        # Important: stdout carries the real Google API error; stderr is
-        # usually just the keyring banner (see queue_picker.py for details).
+        # P0: stdout carries the real Google API error; stderr is
+        # usually just the keyring banner. See queue_picker.gws.
         _detail = (proc.stdout or "").strip()
         _noise = (proc.stderr or "").strip()
         if _noise.splitlines() == ["Using keyring backend: keyring"]:
@@ -195,7 +195,7 @@ def slug_for(row: dict) -> str:
 
 
 # ── Composition-ID validation ───────────
-# A bad composition id (e.g. a typo in the composition name) used to die deep
+# A bad composition id (e.g. a typo in the queue sheet) can fail deep
 # inside the Remotion render and strand the claimed queue row in-progress. We now
 # validate the requested composition exists in the Remotion registry BEFORE claiming
 # a render, and fail the row cleanly with a clear, actionable error if it does not.
@@ -253,11 +253,11 @@ def pick_next_or_none() -> dict | None:
     # Dry runs PEEK (read-only, no claim) so a test never changes a sheet status.
     p = run(["python3", str(QUEUE), "peek" if DRY_RUN else "next"])
     out = (p.stdout or "").strip()
-    # FAIL-CLOSED: rc 3 is an empty queue, a normal outcome.
+    # P0 FAIL-CLOSED: rc 3 is an empty queue, a normal outcome.
     # ANY other non-zero means the picker could not read the sheet at all.
     # Treating that as "drained" made the lane fall through to the evergreen
-    # path and report novelty-exhausted while it was actually blind (a
-    # failure mode that disguises broken sheet reads as an empty queue).
+    # path and report novelty-exhausted while it was actually blind. Same
+    # defect that can make any lane falsely report "queue exhausted".
     if p.returncode not in (0, 3):
         detail = ((p.stderr or "") + " " + out).strip()
         raise QueueUnavailable(
@@ -327,8 +327,8 @@ def pick_variant(exclude: set[str], date_str: str,
     NOT an LRU rotation. A weighted random draw biased hard toward novelty of
     FORMAT first and composition second, so the sequence never settles into a
     fixed cycle. The previous run's format is hard-excluded whenever two or more
-    formats are genuinely available; when the pool is format-starved (for example,
-    when most comps share one skeleton) that exclusion is skipped and the
+    formats are genuinely available; when the pool is format-starved (e.g. when
+    nearly all comps share one skeleton) that exclusion is skipped and the
     starvation is recorded rather than silently ignored.
     """
     rng = rng or random.Random()
@@ -878,8 +878,8 @@ def main() -> int:
     # ---- 3) Truly unrecoverable: ONE deduped soft notice, never a red FAILED ----
     signature = "no-buildable-work" if row is None else "all-candidates-failed"
     # Errors must name the exact failure, link the source, and say exactly what is
-    # missing (vault rules "Show visible errors" + "Blocking errors need unblock
-    # steps"). Never a generic "could not render".
+    # missing. Show the error and explain how to resolve
+    # the blocker. Never a generic "could not render".
     sheet_url = (f"https://docs.google.com/spreadsheets/d/{_cfg['sheet_id']}"
                  f"/edit#gid={_cfg.get('sheet_tab_queue_gid', 0)}")
     attempts_txt = "; ".join(

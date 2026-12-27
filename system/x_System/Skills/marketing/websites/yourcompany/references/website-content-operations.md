@@ -1,7 +1,7 @@
 ---
 title: YourCompany Website Content Operations
 last_updated: 2026-05-06
-scope: YourCompany website content system
+scope: company.example website content system
 ---
 
 # YourCompany Website Content Operations
@@ -18,7 +18,7 @@ This is the canonical cross-system operations manual for YourCompany website con
 
 Use this file for any task that touches the YourCompany website content system:
 - content-type routing
-- cron and unattended execution
+- how the scheduled jobs behave
 - spreadsheet ownership and field semantics
 - QA and verifier expectations
 - WordPress data access (current state, revision history, media library)
@@ -134,9 +134,9 @@ Examples:
 
 ## Automation Topology
 
-### Unattended execution
+### Where the jobs run
 
-Run the checked-in launch agents and shell wrappers on the computer designated for YourCompany content automations. Scheduled jobs depend on that computer being available.
+Run the checked-in launch agents and shell wrappers on a computer that is awake when YourCompany content automations are scheduled to run.
 
 ### Checked-in LaunchAgents
 
@@ -155,8 +155,8 @@ Primary automation wrappers:
 - `x_System/Skills/marketing/websites/yourcompany/scripts/yourco-demand-page-runner.sh`
 
 Execution runtime:
-- use `codex exec` for the content wrappers
-- if a wrapper or checked-in cron script still references `claude`, treat that as drift and update it before relying on unattended execution
+- if you use the Codex content wrappers, run them with `codex exec`
+- if a wrapper or checked-in cron script references a different runtime from the one you configured, update it before relying on unattended execution
 
 Primary queue helpers:
 - `x_System/Skills/marketing/websites/yourcompany/scripts/blog-refresh-pick.py`
@@ -172,7 +172,7 @@ represented by the sheet row, pass them through `DEMAND_RUN_ADDENDUM`. The runne
 appends that text to the worker prompt. Scheduled runs must leave it unset.
 
 Production schedule:
-- Leave production content jobs off until the owner enables them and selects a schedule in their time zone.
+- use the owner's configured cadence and time zone for production content jobs
 - staggered delays:
   - `blog-refresh`: `DELAY_MINUTES = 0`
   - `demand-page-refresh`: `DELAY_MINUTES = 80`
@@ -210,16 +210,16 @@ attempt only fixed harness infrastructure. For example, after
 the retry must restart the full blog-refresh workflow instead of repeating the
 generator smoke test.
 
-Posts that keep original attribution use a preserved-byline refresh archetype. The lane
-preserves the visible byline, the original `date` and `date_gmt`, and the
-source WordPress author field while still running the complete refresh, hero,
-verifier, publish, and notification workflow. Never route a preserved-byline post
-through the standard evergreen metadata defaults.
+Signed third-party guest posts use the `guest-post` refresh archetype. The lane
+preserves the visible guest byline, the original `date` and `date_gmt`, and the
+source WordPress author field while still running technical maintenance, hero,
+verifier, publish, and notification workflow. Never route a signed guest post
+through evergreen metadata defaults.
 
 On resumed blog-refresh retries, the last valid standalone `ARCHETYPE:` line in
 the worker output is authoritative. Earlier attempts can be replayed into the
 same output stream, so selecting the first match can apply stale evergreen
-rules to a corrected archetype retry and falsely revert a valid publication.
+rules to a corrected guest-post retry and falsely revert a valid publication.
 
 Blog-refresh wrapper retries must re-read `content_shape` from the sheet after a
 worker emits `BLOG_REFRESH_COMPLETE` and before the wrapper runs its own
@@ -240,6 +240,12 @@ text after the number looks like an entity name, such as `Wrike`, `Microsoft
 Teams`, or `YourCompany`. Ordered action headings such as `1. Gather
 customer feedback` are execution steps, not tool evidence. A numeric prefix by
 itself must never reclassify prose or a short step sequence as a listicle.
+
+The tripwire also excludes top-level prose topic headings from tool-entry
+detection. This includes category framings such as `Top BPM software` and
+acronym-led explanatory sections such as `BPM basics: ...` or `BPM in
+practice: ...`. These headings describe parts of one guide, not named products.
+The detector must still count numbered or entity-named product headings.
 
 Blog-refresh post-publish tripwire URL resolution must query WordPress posts
 with `status=any` and `context=edit`. A failed attempt reverts the target to
@@ -262,7 +268,26 @@ it must never escape as a traceback with empty stdout and be mislabeled
 `verify-parse`. The wrapper retry prompt must also state the real no-unpublish
 behavior: the canonical post remains live while the verifier is retried.
 
-Pictures already on the page keep their address, file name and alt text when they stay. New or changed pictures need a passing record (`references/image-system.md`).
+When that deterministic post-publish verifier proves the search-preservation
+exception, the wrapper passes the same backup to
+`verify_inline_image_quality.py`. That secondary generated-image gate excludes
+only exact original image URLs from the backup and continues to inspect every
+new or changed inline image. Without the verifier's explicit exception flag,
+the secondary gate receives no exclusion and checks every inline image.
+
+The post-publish inline image quality tripwire (`verify_inline_image_quality.py`)
+`tonal_complexity` check was originally a single grayscale-stddev floor (> 35)
+calibrated for B&W photographic person cutouts. That floor structurally
+false-positives on legitimate flat-palette line-art (BPMN, swimlane, and
+flowchart diagrams), which are mostly white canvas with thin colored strokes and
+so score low grayscale variance despite being correct, high-quality visuals. On
+a diagram-heavy tutorial refresh, this caused repeated
+`inline_image_quality_fail` reverts. Fix: an image with low grayscale variance
+now also passes when it has high structural edge density (real diagrams measured
+1.26-6.27%; synthetic flat primitives 0.53-0.92%; threshold 1.1%). Genuine
+template primitives still fail, both on low edge density and on the separate
+100KB `file_size` floor. Do NOT degrade a correct diagram to satisfy the tonal
+floor; the images were already good, the heuristic was the wrong shape.
 
 ### Logs and alerts
 
@@ -304,7 +329,7 @@ Blog refresh:
 - deterministic pre-publish verifier
 - post-publish tripwire
 - revert to draft on tripwire failure
-- The alternatives-family classifiers exclude narrative campaign stories whose slug mentions competitors so they do not trigger alternatives-ranking checks.
+- The alternatives-family classifiers exclude the narrative phrase `competitors to advertise`. A historical campaign story with that phrase in its canonical slug is not an alternatives ranking and must not trigger alternatives-ranking checks.
 - `inline_person_is_bw` requires both more than 2% warm skin-like pixels and a
   contiguous region of at least 20 pixels in the 100x56 sample. The connected
   region guard prevents emoji grids and other scattered warm UI details from
@@ -350,14 +375,43 @@ BOFU creation:
 
 Hero title orphan repair must preserve the renderer's width limit. Before moving a word from the previous line onto a one-word final line, `wrap_text` measures the repaired line and leaves the original wrapping intact when the repaired line would overflow. This prevents valid three-word keyword overlays such as `Fintech Wealth Management` from being rejected after they initially wrapped within the title column.
 
-### Pictures
+### Hero B1 generation fallback
 
-One rule for every page: a picture never passes for something it is not. The owner's product is a real capture. Another product is a real capture the owner may use, with its source, or no picture. A generated picture is only a labelled illustration, never a real person, product, screen, customer or place.
+`x_System/Skills/marketing/websites/yourcompany/scripts/generate_hero_b1.py` is the shared B1 subject generator. It first uses the YourCompany illustration service at `https://illustration-service.example/mcp`. If that service fails or returns a hard service-side blocker such as insufficient credits, the script falls back to `gpt-image-2` using the `openai-api-key` Keychain secret and writes a native 2048x1152 PNG. The same compiled image-contract prompt remains the source of truth in both paths. Downstream B2, QA, upload, verifier, and tripwire gates remain unchanged.
 
-- The rule and how to follow it: `references/image-system.md`.
-- The record each picture needs: `references/image-contracts.md`.
-- The check, used by every upload script and by the hook: `scripts/image_truth.py`. It has no override.
-- A page with no honest picture for a slot is published without one.
+### Hero physical plausibility QA
+
+Hero QA must treat physical object integrity as part of `no_impossible_person_prop_geometry`. This includes binders, folders, books, clipboards, ring binders, and other hinged or bound props. An image fails when covers float at impossible angles, pages emerge from the wrong side, spine or ring structures do not connect the covers, or hand contact points could not support the object. This is a hard fail before upload or publish, even if the B2 template, face quality, logo placement, and dimensions pass.
+
+This check runs twice: once on the raw B1 subject before compositing, and once on the final B2 hero before upload. If B1 has an impossible held object or colored/ghost background geometry, fix B1 first. Do not upload a B2 hero whose `no_impossible_person_prop_geometry` note does not name the physical object and explain the spine, hinge, cover, page, ring, clip, and hand-support geometry where applicable.
+
+### Inline UI density QA
+
+Generated inline UI images must not turn a section into a whole-app collage. The current contract requires one primary screen, matrix, workflow board, or control artifact, with no more than three visible columns, six major rows/cards/buttons/chips, and two callout arrows or highlight overlays. If a prompt asks for every control, KRI, owner, evidence state, escalation, and remediation screen at once, the prompt is wrong before generation. Pick one selected scenario or row and show one or two supporting relationships.
+
+Any generated inline image with seven-column tables, 40+ visible UI controls, duplicate table-and-card summaries, or multiple downstream mini-screens fails `focused_single_screen_composition` and must be regenerated before upload.
+
+Icon-only lifecycle diagrams, pictogram grids, and generic symbol clusters also fail the inline standard. They can pass attachment-id, freshness, dimensions, and alt checks while still missing the section anchor. A meaningful inline image must show one focused surface that proves the anchor: a workflow board, matrix, product screen, control artifact, or selected step. If the visual is only a set of icons and labels, it fails `specificity_anchor_identifiable` and `focused_single_screen_composition`.
+
+If a human is used in a framework or control inline image, the human is supporting context only. Reject giant edge-crop people, hands, tablets, or props that cover the primary UI surface or become the dominant subject. The artifact has to carry the image.
+
+No precision artifact fallback. No documented fallback. No escape hatch. Framework, workflow, and comparison inline images must pass the same post-generation QA AND `verify_inline_image_quality.py` as every other inline. If two prompt-only generations fail, regenerate with a corrected brief and prompt. Keep iterating until the image passes. If iteration cannot reach the bar, emit `DEMAND_PAGE_FAILED: <slug> inline_quality_unrecoverable` and stop. Shipping a low-quality image because the model is hard to wrangle is forbidden. Quality is non-negotiable.
+
+### Inline logo policy
+
+Inline images do not have a YourCompany logo insertion path. Do not add,
+patch, overlay, mask, composite, or repair logos, wordmarks, UI chrome, panels,
+or text after generation. The deprecated helper
+`yourcompany/scripts/composite_inline_logo.py` intentionally exits with an
+error for inline work.
+
+For YourCompany screenshot replacements, use `screenshot_replacement_inline`
+with the Product Screenshot Replacement prompt grammar: variant, current YourCompany
+concept, primary action, surface type, inner-zone primitives, allowed copy
+strings, and human context. The output is still one whole generated image. If a
+YourCompany logo, chevron, wordmark, reserved logo slot, or repaired logo area appears,
+reject and regenerate the whole image or replace the slot with an approved
+source visual.
 
 ## Spreadsheet Operating Model
 
@@ -470,18 +524,18 @@ The Context loader at `blog-refresh/verifier/context.py` fetches the oldest WP r
 
 ### Content-only bridge metadata completion
 
-The hosted `yourco-wordpress` MCP does not expose post `author`, `date`, `date_gmt`, media `description`, or cleanup operations, but blog refresh requires those fields for original date and author preservation, hero sidecar verification, and safe staging cleanup. The guarded local bridge at `x_System/Scripts/http_mcp_bridge.py` therefore appends four narrow tools:
+The hosted `yourco-wordpress` MCP does not expose post `author`, `date`, `date_gmt`, media `description`, or cleanup operations, but blog refresh requires those fields for case-study/guest-post date preservation, author preservation, hero sidecar verification, and safe staging cleanup. The guarded local bridge at `x_System/Scripts/http_mcp_bridge.py` therefore appends four narrow tools:
 
 - `update_ai_post_metadata`: author/date/date_gmt only, never status, slug, visibility, users, roles, settings, themes, plugins, or redirects
 - `update_ai_media_description`: media description only, used for sentinel-wrapped hero provenance
 - `trash_ai_post_draft`: moves a post to trash only after a fresh read proves its current status is `draft`; refuses live, pending, future, private, and already-trashed posts
 - `delete_ai_orphan_media`: permanently deletes only an unattached media item whose filename matches the caller-supplied expected prefix; refuses attached or mismatched media
 
-Both tools run through the existing `yourco-wordpress` bridge, use a scoped Keychain credential exception, and remain inside granted content-type operations. The bridge still hides and refuses every non-content tool. Codex user config must include the `mcp_servers.yourco-wordpress` stdio bridge entry so Claude Code and Codex have parity.
+Both tools run through the existing `yourco-wordpress` bridge, use the approved Keychain credentials, and remain inside granted content-type operations. The bridge still hides and refuses every non-content tool. Codex user config must include the `mcp_servers.yourco-wordpress` stdio bridge entry so Claude Code and Codex have parity.
 
 ### Blog-refresh verifier inventory
 
-The verifier registry has 23 deterministic checks. These include the following:
+The verifier registry includes these deterministic checks:
 
 | Check | Catches |
 |---|---|
@@ -683,7 +737,7 @@ for url in candidate_urls:
     # safe to stamp content_family = "blog" for `normalized` here
 ```
 
-Filter rows with `source_sheet_id = page-level-seo-audit` by post type at the seeder boundary before adding them to `Blog Posts`. Mark any existing non-blog rows, such as category archives or other post types, as `content_family = non-blog`.
+Filter audit-driven imports to `Blog Posts` by post type at the seeder boundary. Mark existing non-blog rows, such as `/category/` archives and `/checklist/` post-type pages, as `content_family = non-blog`.
 
 ### Blog refresh
 
@@ -735,7 +789,7 @@ When the BOFU cron publishes a row end to end, it also writes:
 - `last_updated`
 
 BOFU metadata limitation:
-- A published BOFU child with a valid `featured_media` attachment can render the correct hero image in body while the page-level `og:image` meta remains the site's default image.
+- A published BOFU child with a valid `featured_media` attachment can render the correct hero image in body while the page-level `og:image` meta remains the site's generic image.
 - The live BOFU MCP schema exposes `seo.title`, `seo.description`, and `featured_media`, but does not expose a writable Open Graph image field.
 - Treat this as a BOFU template or SEO-layer limitation. Record it in UAT, but do not use thin REST workarounds to mutate BOFU metadata outside the MCP path.
 
@@ -744,9 +798,9 @@ BOFU inline-link limitation:
 - When a collision guard requires a child to reference a broader root demand page, preserve the full canonical URL in natural copy so the destination survives rendering. Do not use a thin REST workaround or claim that the current template produced a clickable anchor.
 
 BOFU child rendered-UAT warning:
-- Headless Chrome can report `Cannot read properties of null (reading 'setAttribute')` from `wp-rocket/assets/js/wpr-beacon.min.js` on published BOFU child pages. Compare the affected child with an existing sibling and the parent hub to determine whether the exception is specific to the child template.
+- Headless Chrome can report `Cannot read properties of null (reading 'setAttribute')` from `wp-rocket/assets/js/wpr-beacon.min.js` on published BOFU child pages. Check whether the same exception appears on a sibling page and the parent hub.
 - Record the exact stack in UAT and distinguish it from content-script failures. The page can still render completely, load its hero, preserve all content and links, and pass desktop and mobile layout checks.
-- Child-template and WP Rocket issues fall outside the granted BOFU content controls. Do not attempt a plugin, theme, or thin REST workaround. Refer remediation to the person who runs the website.
+- Treat child-template or WP Rocket issues as outside the scope of BOFU content changes. Do not attempt a plugin, theme, or thin REST workaround. Refer remediation to the person who runs the website.
 
 ### Page performance
 
@@ -768,7 +822,7 @@ Shared rules:
 
 Internal-link completion gates:
 - an alternatives page, or any comparison-category demand page, is not done until it is linked both ways with the Alternatives hub at `https://company.example/alternatives/`, verified in the rendered HTML on both sides. Canonical rule: `demand-page/SKILL.md`, section "P0: Alternatives hub linkage is a completion gate"
-- a live page shipped without its hub linkage is an orphan and earns nothing. Without this gate, unlinked pages remain orphaned and fail to rank
+- a live page shipped without its hub linkage is an orphan and earns nothing.
 
 Slug collision hazard:
 - a stale unpublished draft sharing a live page's slug will steal that slug during an update, pushing the live page to a `-2` URL and 404ing the original. Search for duplicate drafts first, park the draft's slug, then edit.
@@ -791,9 +845,9 @@ Image QA ownership:
 
 Slack automation path:
 - blog refresh uses the auto-approved Slack helper for its bounded routine publish updates
-- Leave demand-page creation notifications off unless the owner approves the Slack helper and destination channel.
-- Leave BOFU creation notifications off unless the owner approves the Slack helper and destination channel.
-- Do not send routine publish notifications through MCP Slack tools.
+- demand-page create uses the auto-approved Slack helper for `#marketing-demand-page`
+- Keep BOFU creation notifications off until the owner approves the Slack helper and destination channel
+- do not send routine publish notifications through MCP Slack tools
 
 ## Auditing Past Runs (WP Revision History)
 
@@ -805,7 +859,7 @@ WordPress is the system of record for what changed and when. The cron queue (`bl
 
 ### How to read it
 
-WP REST API, Basic Auth from the key store (names `yourco-wp-username` and `yourco-wp-app-password`):
+WP REST API, Basic Auth using WordPress application-password credentials (via `get-secret.sh`):
 
 - `GET /wp-json/wp/v2/posts/<id>` for current state (date, modified, status, featured_media, categories, author).
 - `GET /wp-json/wp/v2/posts/<id>/revisions` to list revisions.
@@ -837,7 +891,7 @@ Use this sequence when the queue, the Slack notification, and what is on the liv
 4. If the queue has a `failed` row with `refresh_reason=exit_code_0` (script exited 0 but the wrapper marked failed): a revision will usually exist for that run, meaning the WP write succeeded and the failure is downstream (post-publish gate, Slack notification, verifier).
 5. If a `failed` row was followed by another full refresh, diff the two revisions to see the *incremental* change set, not the full change set against the original.
 
-When auditing retries, compare queue runs with WordPress revisions. Use revision diffs to determine what each retry actually changed.
+For example, when a queue shows multiple retry runs over a few days while WordPress holds fewer revisions, diffing those revisions is the only true record of what each retry changed.
 
 ## Performance Analysis Rules
 
@@ -851,7 +905,7 @@ Google data helper:
 
 Ranking-query preservation guard:
 - `x_System/Scripts/seo_ranking_query_guard.py` reads the direct Google Search Console API first.
-- If the host's Google SEO OAuth path is unavailable, it falls back to the zero-unit Ahrefs GSC Insights `gsc/keywords` endpoint for the connected YourCompany project (`<AHREFS_PROJECT_ID>`). This is connected Search Console evidence, not Ahrefs organic-keyword estimation.
+- If the host's Google SEO OAuth path is unavailable, it falls back to the zero-unit Ahrefs GSC Insights `gsc/keywords` endpoint for the connected YourCompany project (`<ahrefs-project-id>`). This is connected Search Console evidence, not Ahrefs organic-keyword estimation.
 - Both sources use the same URL, date window, impression floor, position ceiling, and top-query limit. If both sources fail, the guard still fails closed.
 
 ### Source-of-truth hierarchy
@@ -886,20 +940,20 @@ Interpretation rules:
 - not indexed or not visible after a meaningful interval is `needs-investigation`
 - if the underlying sources are missing or incomplete, use `data-gap`
 
-### GSC 401 and templates feed exclusions
+### GSC 401 and retired feed exclusions
 
 Do not treat every new-reason email as indexable page loss. Verify the live GSC
 example composition and the public end assets before starting recovery.
 
-- The domain-level `Blocked due to unauthorized request (401)` report contained
-  authenticated `api.company.example` routes with
+- A domain-level `Blocked due to unauthorized request (401)` report may list
+  authenticated API routes (e.g. `api.company.example`) with
   documentation-style placeholder identifiers and authenticated WordPress
   REST routes. Protected API and REST routes are expected exclusions unless a
   public HTML page or intended public document enters the bucket.
-- The templates URL-prefix `Not found (404)` report contained per-template
-  `/feed/` URLs. All returned 410 with `X-Robots-Tag: noindex, nofollow`, all
-  parent templates returned 200, and neither the templates sitemap nor the
-  root sitemap contained `/feed/` URLs.
+- A URL-prefix `Not found (404)` report may list retired per-template
+  `/feed/` URLs returning 410 with `X-Robots-Tag: noindex, nofollow`, while
+  the parent pages return 200, and neither the section sitemap nor the
+  root sitemap includes `/feed/` URLs.
 - Do not click `VALIDATE FIX` when the intended after-state remains 401 or 410.
   Monitor example composition instead. Escalate if a parent page fails, a
   sitemap includes a 4xx URL, or a user-facing URL appears in the 401 set.

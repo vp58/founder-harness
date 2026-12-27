@@ -1,3 +1,0 @@
-name: "web-session-check"
-prompt: "EXEC python3 __HARNESS_HOME__/x_System/Skills/utilities/browser-access/scripts/check_web_sessions.py --cron"
-calendar: {"Hour": 7, "Minute": 40}

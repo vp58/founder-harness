@@ -198,6 +198,12 @@ def check(alert: bool = True) -> dict:
         except Exception as e:  # never let the reaper crash the monitor
             print(f"reap_spawned failed: {e}", file=sys.stderr)
 
+        # A message whose worker was never started goes back in the queue.
+        try:
+            mq.requeue_unlaunched(conn, now=now)
+        except Exception as e:
+            print(f"requeue_unlaunched failed: {e}", file=sys.stderr)
+
         # Then dead-letter rows that are far too old AND not delivery-proven.
         # These are undelivered messages whose worker died; leaving them in
         # flight blocked their thread lane forever and re-fired the in-flight

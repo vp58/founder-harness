@@ -3,24 +3,24 @@ name: yourcompany-bofu-page
 description: Plan and create YourCompany BOFU hub clusters and child drafts via MCP. Use for new BOFU hubs, adding BOFU children, or refreshing BOFU cluster pages, with mandatory Ahrefs, GSC, GA, SERP, and GEO research before drafting.
 argument-hint: [cluster] [topic]
 user-invocable: false
-allowed-tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__yourco-wordpress__*
+allowed-tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__00000000-0000-4000-8000-532933618378__*
 deps: [marketing/websites/yourcompany, utilities/api/slack-api]
 version: 1.2-hero-pose-variety
 status: draft
 last_updated: 2026-12-22
 ---
 
-## P0: WordPress Content-Only Scope
+## P0: WordPress Content-Only Access Boundary
 
-Use only explicitly authorized WordPress tools and content permissions. Refer administrative changes to the designated site manager.
+Use only explicitly authorized WordPress content permissions. Refer administrative changes to the designated site manager.
 
 - In scope for us: the `yourco-wordpress` MCP tools only (create/update/publish post, page, demand page, battle page, BOFU page and hub drafts, upload media, list categories, search content).
-- Out of scope for the content agent (route to the site manager): themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
-- Treat help-centre changes as separate from the WordPress bridge and route them to the authorized owner.
-- Scope every job up front into content-API work vs site-admin work and say so before planning. Never propose a theme, plugin, or hosting fix as if the content agent can apply it.
-- Never use alternate credentials to bypass the authorized scope.
+- Request from the site manager, never attempt directly: themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
+- Verify authorization separately for help centre installations. Public read access does not grant write permission. Refer unauthorized changes to the site manager.
+- Scope every job up front into "our granted controls" vs "needs site manager approval" and say so before planning. Never propose a fix that requires theme, plugin or hosting access as if we could do it.
+- Never use higher-privilege credentials to bypass the authorized scope.
 
-Detail: `<internal access-boundary reference doc>`
+Detail: `Atlas/Reference/YourCompany WordPress Access Boundary.md`
 
 
 ## Automation Mode
@@ -33,7 +33,7 @@ Detail: `<internal access-boundary reference doc>`
 - The deterministic verifier is a hard gate. Non-zero exit blocks publish even if the draft appears correct by inspection.
 - The verifier includes the `content_gate` check (sunset products, banned register, concrete opener, non-empty headings). It fails CLOSED: a raised exception is a failure, not a pass. Run `verifier/content_gate.py --payload <draft.json>` on the payload before you write it to WordPress so a bad draft never reaches a live object.
 - The cron wrapper also runs the BOFU tripwire post-publish. If it fails, the wrapper trashes the just-published BOFU object and marks the row failed.
-- Slack notifications still fire, but in `Mode: auto-publish` do NOT post them directly. Instead, emit an exact Slack draft block and let the cron wrapper post it after tripwire passes. The allowlisted channel is the marketing landing-pages channel (`<CHANNEL_ID>`).
+- Auto-publish and automated team-chat notifications (e.g., Slack, if used) are off until the owner turns them on. If enabled in `Mode: auto-publish`, do NOT post notifications directly; instead, emit an exact draft notification block and let the cron wrapper post it to the owner's configured channel after the tripwire passes.
 - After publish, update the `BOFU` tab in the master content sheet and verify the write by reading the row back.
 - Output tokens at the end of the run, exactly one `BOFU_META` line on success and exactly one final status line:
   - `BOFU_META: {"object_id":"<id>","entry_type":"hub|child","hub_id":"<hub id>","hub_slug":"<hub slug>","child_count":"<count-or-blank>","working_doc":"<path>","wp_url":"<edit url>","published_url":"<live url>"}`
@@ -50,7 +50,7 @@ When `Mode: auto-publish` is NOT present, the normal human-gate behavior applies
 
 Creates or refreshes BOFU clusters and BOFU child pages on company.example using the newer BOFU plus hub system discussed in Slack during April 2026.
 
-The BOFU system is a hierarchical custom post type with top-level hubs and child BOFUs. Use the reference contract below, and re-check your live MCP schema at runtime before drafting in case the server differs or changes.
+The BOFU system is a hierarchical custom post type with top-level hubs and child BOFUs. Use the confirmed contract below, then still re-check the live schema at runtime before drafting in case the server changes.
 
 Mandatory shared context: `yourcompany/references/website-content-operations.md`
 
@@ -77,7 +77,7 @@ This is NOT the demand-page workflow. Demand pages are long-form root-URL SEO gu
 
 ## Current Rollout Assumption
 
-Assume this is a brand new feature with zero trustworthy live hubs unless the current run verifies otherwise. At the time of writing, the live BOFU surface returned `0` hubs in the new system.
+Assume there are zero trustworthy live hubs unless the current run verifies otherwise.
 
 This skill must work for software, workflow, comparison, industry, template bridge, best-tools, and regulated-work clusters.
 
@@ -106,9 +106,9 @@ Load any additional cluster-specific research docs that match the target topic.
 
 If the cluster overlaps compliance, audit, ISO, policy, QMS, SOX, or regulated workflows, also load:
 
-8. `x_System/Assistant/seo/reports/yourcompany-compliance-seo-taxonomy.md`
-9. Your URL decision matrix under `x_System/Assistant/seo/reports/` (if you maintain one)
-10. Your active BOFU content briefs under `Efforts/YourCompany/Marketing/` (if present)
+8. Your SEO taxonomy document (if you maintain one)
+9. Your URL decision matrix (if you maintain one)
+10. Your BOFU content briefs (if you maintain them)
 
 If the cluster overlaps broader SEO prioritization or internal-link planning, also load the relevant current reports in:
 
@@ -126,7 +126,7 @@ If you need the BOFU research pre-step, required sources, fallback logic, and pe
 
 ## YourProduct-topic pages: one owner per query
 
-Before any company.example page or brief on a topic that overlaps YourProduct, read `x_System/Assistant/seo/query_owner_map.json` and run `seo_gsc_cannibalization.py` on both `--site yourcompany` and `--site yourproduct`. If product.example already owns the query, extend or link to that page instead of adding a second one. Reason: Search Console can show two sites earning impressions for the same queries, which splits ranking. Live-page changes still need `live_page_gate.py`.
+Before any company.example page or brief on a YourProduct topic (YourProduct category terms, key use cases, or competitor-alternative queries), read `x_System/Assistant/seo/yourproduct_query_owner_map.json` and run `seo_gsc_cannibalization.py` on both `--site yourcompany` and `--site yourproduct`. If product.example already owns the query, extend or link to that page instead of adding a second one. Reason: Search Console previously showed both sites earning impressions for the same YourProduct queries, which splits ranking (detail in `aio-outreach/SKILL.md`). Live-page changes still need `live_page_gate.py`.
 
 ## 2x Outlier Promotion Rule
 
@@ -140,7 +140,7 @@ No exceptions.
 ```text
 NEVER include: ARR, MRR, revenue figures, churn rates, customer counts, deal sizes, team headcount.
 NEVER use em dashes. Use commas, periods, or restructure.
-NEVER reference: the company's founding year or age (for example "since <year>" or "over a decade").
+NEVER reference: YourCompany founding year, age of company, "since YYYY", "over a decade", "N years".
 NEVER publish without explicit human approval, unless running in auto-publish mode as defined in the Automation Mode section above.
 NEVER create and publish in one step. Draft first, always.
 NEVER modify a published BOFU page in place while preparing a draft or refresh.
@@ -154,7 +154,7 @@ NEVER skip the duplicate check.
 NEVER skip the cluster decision.
 NEVER skip the hub architecture decision.
 NEVER draft a BOFU hub or child without an Ahrefs lookup for that target term. Try MCP tools first, then fall back to the direct API script at `scripts/ahrefs_keyword_lookup.py`. Only block if both are unavailable.
-Note: `ahrefs_keyword_lookup.py` now routes through the shared cached client `utilities/api/ahrefs-api/scripts/ahrefs_client.py`. Repeat (endpoint+term) lookups within ~21 days return from a local disk cache and cost 0 Ahrefs units. On a quota / rate-limit error (HTTP 403/429 quota) the script FAILS FAST and does NOT retry the same query on a fallback key (if keys share one workspace, retrying can incur extra quota charges). It exits non-zero with a clear quota message so the gate handles it. See `utilities/api/ahrefs-api/README.md`.
+Note: `ahrefs_keyword_lookup.py` now routes through the shared cached client `utilities/api/ahrefs-api/scripts/ahrefs_client.py`. Repeat (endpoint+term) lookups within ~21 days return from a local disk cache and cost 0 Ahrefs units. On a quota / rate-limit error (HTTP 403/429 quota) the script FAILS FAST and does NOT retry the same query on the second key (if multiple keys share one workspace, retrying can trigger duplicate overage charges). It exits non-zero with a clear quota message so the gate handles it. See `utilities/api/ahrefs-api/README.md`.
 NEVER skip GSC for an existing or adjacent YourCompany URL when data access is available.
 NEVER skip GA or GA4 baseline checks for an existing or adjacent YourCompany URL when data access is available.
 NEVER improvise long-tail, tangential, or commercial modifier keywords outside the documented research brief.
@@ -168,7 +168,7 @@ NEVER ship a cluster without explicit proof architecture.
 NEVER build near-clone pages.
   A cluster needs coherent variation, not templated duplication with swapped nouns.
 NEVER ship a BOFU child page without its own header picture from Step 9.5: something real, or a labelled illustration.
-  The default theme fallback image is not acceptable for any new BOFU child page. Hubs are unaffected; hubs do not have a hero.
+  The default theme fallback is not acceptable for any new BOFU child page. Hubs are unaffected; hubs do not have a hero.
 NEVER reuse the same hero image across two child pages in the same cluster.
   Each child must have its own generation. Cluster cohesion comes from voice, proof, and links, not from cloned imagery.
 NEVER omit content.hero.image_alt on a BOFU child draft.
@@ -184,7 +184,7 @@ NEVER write a BOFU hero scene description without brainstorming 5 directionally 
 NEVER ship a BOFU cluster run where two siblings ended up with the same composition skeleton.
   Diversity across the cluster is the architectural goal. Cohesion comes from the brand palette and style, not from matching compositions. If two siblings collide, revise the weaker one's scene and re-generate.
 NEVER update a BOFU through Claude tool wrappers like `mcp__yourco-wordpress__*` or through the thin `/wp-json/yourco/v1/ai-bofus/<id>` REST endpoint.
-  Both paths skip `save_post` and leave WP Rocket and Cloudflare serving the old hero until natural cache TTL expires (it can take a long time). The only correct path is direct HTTPS to the YourCompany WordPress MCP server at `https://<your-wordpress-mcp-host>/mcp` via the `set_bofu_featured_media.py` script (or its analogues for other operations). That path runs `wp_update_post()` on the WP origin, which fires `save_post`, which fires the cache-purge hooks.
+  Both paths skip `save_post` and leave WP Rocket and Cloudflare serving the old hero until natural cache TTL expires (observed at 45+ hours). The only correct path is direct HTTPS to the YourCompany WordPress MCP server at `https://wp-mcp.company.example/mcp` via the `set_bofu_featured_media.py` script (or its analogues for other operations). That path runs `wp_update_post()` on the WP origin, which fires `save_post`, which fires the cache-purge hooks.
 NEVER let a hero ship if its props show inconsistent geometry across instances.
   Multiple instances of the same prop (cards in an orbit, tabs in a stack, pages in a row) must have matching shape, crisp edges, and consistent perspective. Warped, crumpled, melted, or wavy renderings of objects that should be flat clean shapes are a hard fail and require re-roll.
 NEVER let more than 1 in 6 siblings in a cluster end up with the "holds up at chest height" or "to the camera" pose.
@@ -231,7 +231,7 @@ Minimum facts to capture:
 - exact writable fields the schema exposes
 - whether the current system supports `/hub/` pathing
 - whether the current system still needs any manual WordPress fallback for the current run
-- whether the YourCompany WordPress MCP server at `https://<your-wordpress-mcp-host>/mcp` exposes `featured_media` as an updateable field on the bofu update tool (expected yes; confirm against your live server). All BOFU updates go through that MCP server via direct HTTPS, never through Claude tool wrappers. Hub schema is not expected to expose `featured_media`; record that hubs are skipped for hero work.
+- whether your configured WordPress MCP server (e.g., `https://wp-mcp.company.example/mcp`) exposes `featured_media` as an updateable field on the bofu update tool (verify against the live schema). All BOFU updates go through that MCP server via direct HTTPS, never through Claude tool wrappers. Hub schema is not expected to expose `featured_media`; record that hubs are skipped for hero work.
 
 Required working-doc output:
 
@@ -326,14 +326,14 @@ Root demand-page collision check
 
 Pre-flight existence check, in order:
 
-1. If `hub_id` is non-empty, call `get_ai_bofu_hub` via direct HTTPS to `https://<your-wordpress-mcp-host>/mcp` with `{ "id": <hub_id> }`. If it returns a published hub, capture its `permalink` and `id` and proceed to Step 3 with the existing hub.
+1. If `hub_id` is non-empty, call `get_ai_bofu_hub` via direct HTTPS to `https://wp-mcp.company.example/mcp` with `{ "id": <hub_id> }`. If it returns a published hub, capture its `permalink` and `id` and proceed to Step 3 with the existing hub.
 2. Otherwise call `list_ai_bofu_hubs` via direct HTTPS with `{ "slug": "<hub_slug>", "status": "publish", "per_page": 5 }` and look for a hub whose `slug` equals the target. If a match is found, capture its `id` and `permalink` and proceed.
 3. If neither lookup returns a live hub, create one before drafting the child:
    - Derive the hub title from `hub_slug` (e.g. `policy-management-software` → "Policy Management Software"). The cluster `topic_cluster` and `primary_keyword` from the sheet row are additional context for tone, but the hub title should be a clean, evergreen category noun phrase, not a long-tail variant.
    - Write a 2 to 3 sentence hub description that defines the category and explains how YourCompany fits, derived from the same cluster context used for the child. No revenue, ARR, customer counts, or other prohibited claims.
    - Generate hub SEO `title` and `description` from the same hub title and description.
    - Call `validate_ai_bofu_hub_payload` first. Re-roll the description if validation rejects it.
-   - Call `create_ai_bofu_hub_draft` then `publish_ai_bofu_hub`, both via direct HTTPS to `your-service.onrender.com`. Capture the returned `id`, `slug`, and `permalink`.
+   - Call `create_ai_bofu_hub_draft` then `publish_ai_bofu_hub`, both via direct HTTPS to `wp-mcp.company.example`. Capture the returned `id`, `slug`, and `permalink`.
    - Re-fetch with `get_ai_bofu_hub` and assert the hub is `publish` and the permalink resolves to HTTP 200 before proceeding.
 4. Use the resolved hub `id` (existing or newly created) as the `hub_id` for the child draft in Step 12.
 5. Record the resolved hub_id, hub_slug, hub_permalink, and whether the hub was pre-existing or auto-created in the working doc.
@@ -347,7 +347,7 @@ Procedure:
 1. **Find blog candidates.** Use the Ahrefs MCP `site-explorer-pages-by-traffic` or `site-explorer-top-pages` with a URL filter for `https://company.example/blog/` and a keyword filter on the hub's primary keyword and 1 to 2 close variants. Take the top 10 by traffic, then pick the 3 where a link to this hub fits naturally given the post's topic. If Ahrefs returns nothing relevant, fall back to the WP REST search `GET /wp-json/wp/v2/posts?search=<keyword>&per_page=20&_fields=id,title,slug,link`. Skip blog posts that already link to the hub (rare but possible if the hub was created in a prior session).
 2. **Find demand-page candidates.** Same approach but filter for top-level URLs (no `/blog/`, no `/hub/`). These are YourCompany demand pages such as `/sop-software/`, `/business-process-management-software/`, `/document-control-software/`. Use Ahrefs `site-explorer-top-pages` with no path prefix filter and apply keyword-based ranking. WP REST fallback: `GET /wp-json/wp/v2/pages?search=<keyword>&per_page=20&_fields=id,title,slug,link`. Pick the 3 demand pages where the hub link fits naturally.
 3. **Add the link on each target page (6 total).** For each target:
-   - Fetch the current content via `GET /wp-json/wp/v2/posts/<id>` (or `/pages/<id>`) with HTTP Basic Auth using `yourco-wp-username` and `yourco-wp-app-password` from Keychain.
+   - Fetch the current content via `GET /wp-json/wp/v2/posts/<id>` (or `/pages/<id>`) with HTTP Basic Auth using your configured WordPress API credentials.
    - Find an existing natural anchor phrase in the body that matches the hub's category noun phrase (e.g. on a blog post about SOPs, look for an existing mention of "workflow automation" to link from). Do NOT inject new sentences. Do NOT append paragraphs. The anchor must already be in the existing copy. If no suitable anchor exists, drop this candidate and pick another from the top-10 list.
    - Anchor-text rules: use the hub's category noun phrase verbatim or a tightly-related variant (e.g. anchor = "workflow automation software" for hub `workflow-automation-software`). Do NOT use generic anchors like "learn more", "click here", "here", or "this guide". Do NOT use the hub's exact long-tail keyword if it forces unnatural phrasing.
    - Replace the first occurrence of the anchor phrase with `<a href="<hub permalink>">anchor</a>` in the post content. Only the first occurrence per page. Never link the same phrase twice on one page.
@@ -441,7 +441,7 @@ Use the frontmatter and required section template from:
 Master sheet for this workflow:
 
 - spreadsheet: `YourCompany Website Master Content Database`
-- sheet ID: `<SHEET_ID>`
+- sheet ID: `GOOGLE_FILE_ID`
 - tab: `BOFU`
 
 Before any sheet write:
@@ -624,7 +624,7 @@ python3 x_System/Skills/marketing/websites/yourcompany/bofu-page/scripts/set_bof
   --featured-media-url "<image_url from sidecar>"
 ```
 
-The script POSTs directly to the WordPress MCP server endpoint (configured via environment variable) via JSON-RPC + SSE, calling the `update_ai_bofu_draft` tool with the username and app password from your secrets store. The WP MCP sideloads remote URLs into the media library, performs `wp_update_post()`, fires `save_post`, and that fires WP Rocket and Cloudflare cache invalidation. The page goes live with the new hero on the next request.
+The script POSTs directly to `https://wp-mcp.company.example/mcp` (the YourCompany WordPress MCP server) via JSON-RPC + SSE, calling the `update_ai_bofu_draft` tool with the username and app password from Keychain (`yourco-wp-username`, `yourco-wp-app-password`). The WP MCP sideloads remote URLs into the media library, performs `wp_update_post()`, fires `save_post`, and that fires WP Rocket and Cloudflare cache invalidation. The page goes live with the new hero on the next request.
 
 Hubs do not get a `featured_media`; the hub schema does not expose it.
 
@@ -752,9 +752,9 @@ failures a publish-time gate structurally cannot.
 `scripts/sweep_live_bofu.py` re-reads every PUBLISHED BOFU page and re-applies
 the CURRENT content gate to content that was published under older rules.
 
-A publish-time gate sees each page exactly once. Pages published under older rules can pass
-their gates on the day they ship and go stale later if a product or policy is
-retired, leaving outdated pages live unless re-checked. This is that
+A publish-time gate sees each page only once. Live pages that passed at publish can
+still go stale later when a product or feature is sunset. Without periodic re-checks,
+stale pages remain live undetected. The periodic drift sweep is that
 missing half.
 
 - Read only. It never edits, republishes, or trashes. Remediation is a human
@@ -810,7 +810,8 @@ else. `test_error_paths.py` asserts this single-source behaviour.
 ### Alerting
 
 The `#errors` route used by the BOFU runner and the sweeper was verified end to
-end by posting a test alert through the alert script and reading the message back out of the
+end in a live test by posting through `discord-api/scripts/send_message.py
+--channel-id errors --mention-owner` and reading the message back out of the
 channel. If you change the alert path, re-verify by reading the channel, never
 by reading the code.
 
@@ -830,8 +831,8 @@ Exit `0` means clean, `1` means a blocking rule failed. Do not publish on `1`.
 
 Blocking rules (any one of these blocks a publish):
 
-- **no_sunset_product_mentions.** Retired products are blocked from copy. No BOFU payload
-  may carry a retired-product card or any term in `SUNSET_PRODUCT_TERMS` anywhere in its content,
+- **no_sunset_product_mentions.** Sunset products are LOCKED. No BOFU payload
+  may carry a retired `products.<sunset>` card or any registered sunset product name anywhere in its content,
   in any field, at any casing. This is a hard block, not a style note. Add any
   future sunset product to `SUNSET_PRODUCT_TERMS` in `content_gate.py`, which
   is the single source of truth.
@@ -849,29 +850,35 @@ Blocking rules (any one of these blocks a publish):
   items exist.
 
 Advisory (reported, never blocking): `concrete_proof_above_fold`. Prefer one
-concrete, checkable fact (a verifiable customer example, a number) in `section_2` or the
+concrete, checkable fact (a named customer, a number) in `section_2` or the
 product cards rather than buried in FAQ five.
 
-Failure modes this gate prevents:
+Failure modes that produced this gate:
 
-- Published pages can retain retired-product cards after a product is
-  sunset if publish-time gates do not check for retired product terms.
-- Pages can ship with several sentences of pure
+- Without periodic sweeps, live BOFU pages can keep shipping a retired product card with a
+  "Learn more" link long after a product is sunset.
+- Without this check, a BOFU page can ship pure
   category-spec voice with zero concrete detail, while its single strongest
   proof point sat in FAQ answer five below the CTA.
-- Some pages shipped with an empty `products_heading`.
+- Several pages shipped with an empty `products_heading`.
 - `verifier/tripwire.py` referenced `args.no-trash`, which raised at runtime,
   so the post-publish trash-on-failure branch had never actually worked.
 
-Product cards are optional. The template's only product-card
-keys map to specific product lines, and not every page or positioning update uses a product card. Do not populate a retired card and do not pad `products` with
+Product cards are optional. Omit any template product-card
+keys that correspond to sunset or deprecated sub-products
+instead of carrying them forward.
+Do not populate a retired card and do not pad `products` with
 empty keys to satisfy a check. The verifier's `structured_payload_present`
 now passes when the page has either a populated product card or at least
 three populated `features.items` under a non-empty `features.heading`; an
-empty-keys `products` dict does not count.
+empty-keys `products` dict does not count. Previously, several
+drafts were blocked because the old check demanded a non-empty
+`products` object.
 
 Note on heading levels: `section_2.title` renders as an H3 on every BOFU child
-page. That is the theme template, not a content bug, and changing it is a site-admin request, not a content-agent edit.
+page. That is the theme template, not a content bug, and changing it is a
+request to the site manager. Never attempt it directly. See
+the applicable WordPress access policy.
 
 Auto-publish carve-out: when running with `Mode: auto-publish`, skip this step entirely. Record the review summary in the working doc instead, then proceed directly to the deterministic verifier and Step 15 publish path.
 
@@ -968,7 +975,7 @@ Use:
 - interactive runs: stage an Approve card with `request_approval.py --no-wait --send-operation slack_post`; the daemon posts it after the tap
 - auto-publish runs: do not send Slack directly. Emit the exact root draft between `SLACK_DRAFT_ROOT_BEGIN` and `SLACK_DRAFT_ROOT_END`, then let the cron wrapper post it with `x_System/Skills/utilities/api/slack-api/scripts/post_to_auto_approved_channel.py` after tripwire passes.
 
-Do not use MCP Slack send tools directly; route announcements through the approved Slack notification script and post automated updates clearly as a bot.
+Do not use MCP Slack send tools directly; post announcements through the approval or auto-approved wrapper script.
 
 Minimum message fields:
 
@@ -1023,7 +1030,7 @@ If the skill starts drifting toward one specific cluster's assumptions, remove t
 - Demand-page system: `x_System/Skills/marketing/websites/yourcompany/demand-page/SKILL.md`
 - Legacy stub to revisit after BOFU MCP is confirmed: `x_System/Skills/marketing/websites/yourcompany/use-case/SKILL.md`
 
-- Reference MCP contract (verify against your live server): `references/mcp-contract-2026-04-28.md`
+- Verified MCP baseline: `references/mcp-contract-2026-04-28.md`
 
 [[Work]]
 
@@ -1041,8 +1048,8 @@ keeps serving.
 
 Why: unpublishing is destructive and not reversible in effect. Bad content is
 fixable in an hour; a 404 costs rankings, sitemap presence, crawl budget, and
-inbound links that do not come back on republish. A run can report success
-while a page stays offline, so check the live page itself after every run.
+inbound links that do not come back on republish. The run
+still reports success, so nobody notices.
 
 The failsafe/restore trap is a second line of defence, never the primary
 mechanism. The only permitted unpublish is brand-new content the same run just
@@ -1056,5 +1063,5 @@ Loads `x_System/Skills/thinking/proactive-skill-design/SKILL.md` first. Applies 
 - **Move:** Validate cluster coexistence and one-owner-per-query rules, produce and QA-verify the planned BOFU page plus compliant visual assets, publish within granted WordPress content types, pass desktop/mobile live UAT, and update the BOFU master tracker. Never stop at a status report.
 - **Experiment:** When testing a BOFU template block, comparison table, or conversion CTA with uncertain lift, log one bounded experiment in `state/experiments.jsonl` with `hypothesis`, `baseline`, `changed_variable`, `primary_measure`, `guardrail_measure`, `review_date_or_min_sample`, `stop_rule`, and `result_and_next_decision`. Never take a live page offline, violate YourProduct/YourCompany query ownership, or bypass the fail-closed content gate.
 - **Learning:** Before each run, read `state/active-agent-learning.jsonl`, `bofu-drift-sweep` results, and recent owner or team feedback since the last run. Mark prior BOFU patterns `used`, `ignored`, `corrected`, `successful`, `failed`, or `still_running`. Apply direct corrections immediately; update template guidance after two repeated outcomes.
-- **Discovery:** Inspect BOFU trackers, Search Console cluster signals, signup attribution from your analytics tool (such as Metabase, if you use it), competitor comparison SERPs, and internal product docs by signal type for up to 3 rounds, expanding from winning commercial clusters, and record productive sources.
-- **Output:** Emit only verified published BOFU pages with live URL and QA proof, or concrete blockers; stay silent when no actionable item or learning exists.
+- **Discovery:** Inspect BOFU trackers, Search Console cluster signals, signup attribution analytics (e.g., Metabase, if used), competitor comparison SERPs, and internal product docs by signal type for up to 3 rounds, expanding from winning commercial clusters, and record productive sources.
+- **Output:** Emit only verified BOFU drafts (or published pages with live URL and QA proof, if auto-publish is enabled by the owner), or concrete blockers; stay silent when no actionable item or learning exists.

@@ -108,8 +108,8 @@ def _norm(n: str) -> str:
 
 def _slack_name_index() -> dict:
     """normalized real name -> [user]. users.list (workspace members) plus every
-    DM partner via users.info, which covers Slack Connect people. The token has
-    no users:read.email scope, so Slack hides emails; we match on full name."""
+    DM partner via users.info, which covers Slack Connect people. Match by
+    full name without requiring the users:read.email scope."""
     global _slack_people
     if _slack_people is None:
         idx, cursor = {}, ""

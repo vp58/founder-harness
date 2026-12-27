@@ -91,7 +91,12 @@ def thumb(fid, repo=REPO, local=None, force=False):
     out = os.path.join(outdir, f'{fid}.jpg')
     if os.path.exists(out) and not force:
         return f'{fid}: exists'
-    acct, m = meta(fid)
+    try:
+        acct, m = meta(fid)
+    except RuntimeError:
+        if not local:
+            raise
+        acct, m = None, {'name': os.path.basename(local)}   # the master is here: its size and length are read from the file below
     vm = m.get('videoMediaMetadata') or {}
     w, h = int(vm.get('width') or 16), int(vm.get('height') or 9)
     with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as td:

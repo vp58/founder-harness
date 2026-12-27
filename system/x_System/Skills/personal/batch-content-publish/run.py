@@ -10,7 +10,7 @@ Usage:
     python3 run.py --dry-run  # Preview what would be published without posting
     python3 run.py --force    # Publish all approved slots regardless of schedule time
 
-Example cron schedule (publishing stays off until the owner approves it):
+Cron example:
     55 8 * * * /usr/bin/python3 __HARNESS_HOME__/x_System/Skills/personal/batch-content-publish/run.py >> /tmp/batch-content-publish.log 2>&1
 """
 
@@ -161,16 +161,16 @@ def run_blotato(platform: str, text: str, media_url: str = "", dry_run: bool = F
 
 
 def run_al_deploy(slot: dict, dry_run: bool = False) -> str:
-    """Deploy owner-blog post. Returns the live URL."""
+    """Deploy owner-blog post via scripts/deploy-post.sh. Returns the live URL."""
     al_post_file = slot.get("al_post_file", "")
     if not al_post_file:
         raise ValueError("No al_post_file in queue slot")
 
     slug = Path(al_post_file).stem
-    live_url = f"https://blog.example/posts/{slug}"
+    live_url = f"https://blog.example/posts/{slug}/"
 
     if dry_run:
-        log(f"  [dry-run] Would deploy AL post: {al_post_file}")
+        log(f"  [dry-run] Would deploy AL post via scripts/deploy-post.sh: {slug} ({al_post_file})")
         return live_url
 
     log(f"  Deploying owner-blog post: {al_post_file}")
@@ -178,40 +178,28 @@ def run_al_deploy(slot: dict, dry_run: bool = False) -> str:
     if not post_path.exists():
         raise FileNotFoundError(f"AL post file not found: {post_path}")
 
-    idea_title = slot.get("idea_title", "Scheduled post")
+    deploy_script = AL_REPO / "scripts/deploy-post.sh"
+    if not deploy_script.exists():
+        raise FileNotFoundError(f"AL deploy script not found: {deploy_script}")
 
-    # git add, commit, push
-    for cmd in [
-        ["git", "add", str(post_path)],
-        ["git", "commit", "-m", f"Scheduled post: {idea_title}"],
-        ["git", "push", "origin", "main"],
-    ]:
-        r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(AL_REPO))
-        if r.returncode != 0:
-            # git commit may return non-zero if nothing to commit, which is fine
-            if "nothing to commit" in r.stdout or "nothing to commit" in r.stderr:
-                log(f"  git: nothing to commit (post already staged)")
-            else:
-                raise RuntimeError(f"git command {cmd[1]} failed: {r.stderr.strip()}")
-
-    # Deploy
+    # Isolated Cloudflare Pages deploy.
+    # deploy-post.sh builds with stealth-draft isolation, deploys to CF Pages,
+    # verifies HTTP 200 live + 0 em dashes, and commits the target slug assets.
     r = subprocess.run(
-        ["npm", "run", "deploy:cf-workers"],
+        ["/bin/bash", str(deploy_script), slug],
         capture_output=True, text=True, cwd=str(AL_REPO)
     )
     if r.returncode != 0:
-        raise RuntimeError(f"npm deploy failed: {r.stderr.strip()}")
+        raise RuntimeError(f"deploy-post.sh failed: {(r.stderr or r.stdout).strip()}")
 
-    log(f"  AL deployed. Verifying {live_url}...")
-    time.sleep(10)  # Give CF Workers a moment
-    try:
-        req = urllib.request.Request(live_url)
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            if resp.status != 200:
-                log(f"  WARN: AL verification returned {resp.status}")
-    except Exception as e:
-        log(f"  WARN: AL verification failed: {e}")
+    r_push = subprocess.run(
+        ["git", "push", "origin", "main"],
+        capture_output=True, text=True, cwd=str(AL_REPO)
+    )
+    if r_push.returncode != 0:
+        raise RuntimeError(f"git push failed after AL deploy: {(r_push.stderr or r_push.stdout).strip()}")
 
+    log(f"  AL deployed and verified live: {live_url}")
     return live_url
 
 
@@ -266,6 +254,8 @@ def validate_slot(slot: dict) -> list[str]:
 def publish_slot(slot: dict, dry_run: bool = False) -> dict:
     """
     Publish a single queue slot to all 3 platforms.
+    Deploys owner-blog FIRST so a failed blog deploy never strands
+    already-posted LinkedIn or X announcements (partial campaigns).
     Returns dict with published_urls and any partial_failure info.
     """
     slot_id = slot.get("slot_id", "unknown")
@@ -275,10 +265,27 @@ def publish_slot(slot: dict, dry_run: bool = False) -> dict:
     urls = {"linkedin": None, "twitter": None, "owner-blog": None}
     errors = []
 
+    # owner-blog FIRST: abort social posts if canonical blog deploy fails.
+    try:
+        al_url = run_al_deploy(slot, dry_run=dry_run)
+        urls["owner-blog"] = al_url
+        log(f"  owner-blog: {al_url}")
+    except Exception as e:
+        log(f"  ERROR: AL deploy failed: {e}")
+        try:
+            time.sleep(30)
+            al_url = run_al_deploy(slot, dry_run=dry_run)
+            urls["owner-blog"] = al_url
+            log(f"  owner-blog (retry): {al_url}")
+        except Exception as e2:
+            errors.append(f"owner-blog: {e2}")
+            log("  Aborting LinkedIn and X posts because owner-blog deploy failed.")
+            return {"urls": urls, "errors": errors}
+
     # LinkedIn
     try:
         li_doc = read_working_doc(slot["linkedin_working_doc"])
-        # LinkedIn publishing is configured for text only. Older slots may still name an image: never attach it.
+        # LinkedIn is configured for text-only posts. Never attach images referenced by older slots.
         if slot.get("linkedin_image_url") or li_doc["image_url"]:
             log("  LinkedIn is text only: ignoring the image named in this slot.")
         li_url = run_blotato("linkedin", li_doc["copy"], dry_run=dry_run)
@@ -311,21 +318,6 @@ def publish_slot(slot: dict, dry_run: bool = False) -> dict:
             log(f"  Twitter (retry): {tw_url}")
         except Exception as e2:
             errors.append(f"Twitter: {e2}")
-
-    # owner-blog
-    try:
-        al_url = run_al_deploy(slot, dry_run=dry_run)
-        urls["owner-blog"] = al_url
-        log(f"  owner-blog: {al_url}")
-    except Exception as e:
-        log(f"  ERROR: AL deploy failed: {e}")
-        try:
-            time.sleep(30)
-            al_url = run_al_deploy(slot, dry_run=dry_run)
-            urls["owner-blog"] = al_url
-            log(f"  owner-blog (retry): {al_url}")
-        except Exception as e2:
-            errors.append(f"owner-blog: {e2}")
 
     return {"urls": urls, "errors": errors}
 

@@ -45,6 +45,7 @@ import zipfile
 from pathlib import Path
 
 from founder_harness import portable
+from founder_harness import models
 from founder_harness.router import METERED_API_ENV_VARS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -774,7 +775,7 @@ def _cron_times(times: list[dict], every: int | None) -> list[str]:
 
 def turn_on(root: Path, name: str, times: list[dict], every: int | None = None, always: bool = False, args: list[str] | None = None, reload: bool = True) -> None:
     """reload=False leaves a job alone when only its PATH differs, because reloading stops a run in progress. When its times change too,
-    it keeps the PATH it was turned on with: a sync may not know where that terminal found Claude Code."""
+    it keeps the PATH it was turned on with: a sync may not know where that terminal found your AI app."""
     run = ["/bin/sh", str(root / OWN / "bin/harness"), *(args or ["run-job", name]), "--folder", str(root)]
     path = ":".join(dict.fromkeys([str((root / VENV).parent), *os.environ.get("PATH", "/usr/bin:/bin").split(":")]))
     if system_name() != "mac":
@@ -905,7 +906,7 @@ def _job_env(root: Path) -> dict[str, str]:
     if pays and shared(root):      # taken back on another computer counts at once, also while that change waits here for a yes
         theirs = _git(root, "show", f"refs/remotes/origin/{_branch(root)}:x_System/Assistant/owner.yaml")
         pays = not theirs.returncode and _pays(theirs.stdout)
-    return {**{k: v for k, v in os.environ.items() if pays or k not in METERED}, "HARNESS_HOME": str(root)}
+    return models.env(root, local(root), {**{k: v for k, v in os.environ.items() if pays or k not in METERED}, "HARNESS_HOME": str(root)})
 
 
 LIMIT = 180      # minutes. A run that hangs would otherwise block every later one without a word
@@ -980,10 +981,7 @@ def command(root: Path, name: str, job: dict, commands: bool) -> list[str]:
         if run[0] in ("python3", str(root / OWN / "bin/python3")) or re.fullmatch(r"/(opt/homebrew|usr/local|usr)/bin/python3(\.\d+)?", run[0]):
             run[0] = str(root / VENV)
         return run
-    claude = shutil.which("claude")
-    if not claude:
-        raise ValueError("Claude Code is not installed on this computer, or not on its PATH")
-    return [claude, "-p", job["prompt"] + ("" if commands else NO_COMMANDS), "--permission-mode", "acceptEdits", *(["--allowedTools", "Bash"] if commands else ["--disallowedTools", "Bash"])]
+    return models.job_command(root, local(root), job["prompt"], commands, NO_COMMANDS)
 
 
 def _boot() -> str:
@@ -1585,7 +1583,7 @@ NO_FILE = "its schedule file is not in the folder. Turn on its pack again, or tu
 
 def apply(root: Path, zone: str, again: str = "") -> list[str]:
     """Make this computer's schedules match the list. It only turns on jobs you allowed on this computer.
-    `again` is the job somebody turns on by hand right now: it takes the PATH of this terminal, which may know a newer Claude Code."""
+    `again` is the job somebody turns on by hand right now: it takes the PATH of this terminal, which may know a newer version of your AI app."""
     out, mine, net, me = [], local(root), roster(root), my_name(root)
     want = {n for n, j in net["jobs"].items() if me in j["on"]} if net else set(mine["jobs"])
     if net and not _here_in(root, net):

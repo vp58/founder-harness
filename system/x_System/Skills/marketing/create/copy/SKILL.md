@@ -32,7 +32,7 @@ If any are missing, infer from context and continue. Ask only when ambiguity wou
 
 ## Default method: the Value Equation
 
-Every website, landing page, ad, collateral and marketing email line is written with `value-equation/SKILL.md`: score the line on dream outcome, likelihood, time delay and effort, fix the weakest lever, prove the claim, keep what already wins. It also says when to switch to one of the nine other lenses, and how it applies to emails, where `comms/email/VOICE.md` owns the wording.
+Every website, landing page, ad, collateral and marketing email line is written with `value-equation/SKILL.md`: score the line on dream outcome, likelihood, time delay and effort, fix the weakest lever, invent nothing, keep what already wins. It also says when to switch to one of the nine other lenses, and how it applies to emails, where `comms/email/VOICE.md` owns the wording.
 
 ## Loading Order
 
@@ -77,7 +77,7 @@ Pick a structure based on deliverable:
 
 Apply brand and channel fit:
 - Match sentence length and tone to `voice` file
-- Keep claims grounded to available proof
+- Pick the wording that will perform best; never invent a fact, number, customer or result, and never soften a line over small inexact wording (rule `marketing-copy-performance-first`)
 - Match channel behavior (email, deck, ad, social)
 - Tighten to one dominant idea per section
 
@@ -89,7 +89,7 @@ Pass only if all are true:
 - Benefit is specific, not generic
 - Proof is concrete
 - CTA is explicit
-- No hype language that weakens trust
+- No empty hype that would lower response
 - No em dashes (---) anywhere. Zero exceptions.
 
 ## Deliverable Modes
@@ -126,7 +126,7 @@ For pitch, sales, or fundraising decks:
 - Right problem first: never polish language around a low-value problem
 - Lead with stakes before features
 - Prefer specifics over adjectives
-- Show evidence before claim escalation
+- Put the strongest proof we have next to the biggest promise
 - Use one dominant promise per asset
 - Remove every sentence that does not move belief or action
 
@@ -161,21 +161,21 @@ Default output order:
 
 ## YourProduct messaging rules
 
-- **Core positioning theme.** Use your product's signature positioning theme consistently across launch stories, calls to action, onboarding, and sales objection responses. Limit the theme to at most one line per asset, never mix conflicting metaphors in one sentence, and avoid literal phrasing that undercuts the intended product persona. Full theme and starter lines: `Efforts/YourProduct/Handbook/How We Position YourProduct.md` (positioning theme section).
-- **Channel order.** List only channels YourProduct supports. Follow the order in the owner's positioning brief, if specified, and keep the order consistent across marketing assets and documentation.
-- **Retire outdated positioning claims completely.** When a legacy tagline or contrast is retired because the market has caught up, ban both the exact phrase and any paraphrase of the same contrast. Document why the old positioning no longer differentiates so writers do not reintroduce it in new words. Lead with the current differentiating positioning from the product's positioning brief instead.
+- **"Adopt" theme.** The team adopts YourProduct: AI tools get rolled out, teammates get adopted. Use it in the adoption beat of the launch story, calls to action ("Adopt YourProduct for your team"), onboarding and sales answers to "nobody uses our AI". At most one adopt line per asset, never hire and adopt in one sentence, no numbers, and avoid literal adoption metaphors so YourProduct stays positioned purely as a workplace teammate. Use the "your team adopts YourProduct" framing consistently across positioning and onboarding copy. Full theme and starter lines: `Efforts/YourProduct/Handbook/How We Position YourProduct.md`, section "Positioning theme: your team adopts YourProduct".
+- **Channel order.** Use the channel order specified in YourProduct's brand guidelines. If no order is specified, lead with the channels most relevant to the audience. Keep the order consistent across product messaging and documentation.
+- **Product positioning.** Lead with a specific, verifiable benefit that distinguishes YourProduct for its intended audience. Check competitive claims against current alternatives and use the owner's approved positioning.
 
 ## YourProduct is "they" and "them", never "it"
 
-Always use personal pronouns ("they"/"them") rather than "it" for YourProduct. Canon: `Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md`, Pronouns, and `Efforts/YourProduct/Brand/YourProduct - Brand Line.md`.
+Brand positioning guidelines use personal pronouns for YourProduct rather than "it". Canon: `Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md`, Pronouns, and `Efforts/YourProduct/Brand/YourProduct - Brand Line.md`.
 
-In every YourProduct ad, script, narration line, subtitle, end card, CTA, headline and primary text: when a pronoun stands for YourProduct, write "they", "them" or "their". Never "it" or "its". "Text them. Email them." not "Text it. Email it." "They email your vendors" not "It emails your vendors". Where a pronoun adds nothing, repeat the name: "Try YourProduct at product.example", not "Try it". Do not force "they" into every sentence: "YourProduct" plus a verb is always fine. "It" for other things (the leak, the work, the email) is unaffected. Before delivery, search the copy for "it" and "its" and check what each one points to. Do not edit the live YourProduct website without explicit approval.
+In every YourProduct ad, script, narration line, subtitle, end card, CTA, headline and primary text: when a pronoun stands for YourProduct, write "they", "them" or "their". Never "it" or "its". "Text them. Email them." not "Text it. Email it." "They email your vendors" not "It emails your vendors". Where a pronoun adds nothing, repeat the name: "Try YourProduct at product.example", not "Try it". Do not force "they" into every sentence: "YourProduct" plus a verb is always fine. "It" for other things (the leak, the work, the email) is unaffected. Before delivery, search the copy for "it" and "its" and check what each one points to. Only update live website copy for pronoun changes when explicitly requested.
 
 ## Approval is never the headline
 
-Approval is a secondary safety setting, not the core value proposition. Position YourProduct as a capable teammate that exercises judgment rather than centering every ad on manual approvals.
+Approval is a minor optional setting, not the core message to highlight in every ad. Position YourProduct as a teammate that knows what needs approval, rather than making approval the headline or subhead of ads.
 
-For any YourProduct ad, video script, headline, subhead, primary text or end card: lead with the work YourProduct does as a teammate. Never make approval the hook, headline, subhead, end card or a pillar. Never show an Approve tap in every scene, and never write slogans such as "nothing sends until you approve" or "YourProduct drafts. You approve." One passing mention is the most, and only when it helps the story. Approvals are an optional per-tool setting; YourProduct judges what needs a person's OK. Canonical: rule `product-approval-not-headline` in rules.yaml; mechanical check `check_product_approval_headline` in `comms/outbound-consistency/scripts/email_qa_gate.py`.
+For any YourProduct ad, video script, headline, subhead, primary text or end card: lead with the work YourProduct does as a teammate. Never make approval the hook, headline, subhead, end card or a pillar. Never show an Approve tap in every scene, and never write slogans such as "nothing sends until you approve" or "YourProduct drafts. You approve." One passing mention is the most, and only when it helps the story. Approvals are an optional per-tool setting; YourProduct judges what needs a person's OK. Canonical: rule `approval-not-headline` in rules.yaml; mechanical check `check_approval_headline` in `comms/outbound-consistency/scripts/email_qa_gate.py`.
 
 ## Variations and the owner's pick
 

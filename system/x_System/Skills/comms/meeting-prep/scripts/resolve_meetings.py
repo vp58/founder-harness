@@ -13,7 +13,7 @@ Usage:
   resolve_meetings.py "Weekly Leadership Sync"   # name search, next 30 days
   resolve_meetings.py                            # = today
 
-Reads calendars via the `gws` CLI (google-calendar-api skill), dual config dirs.
+Reads both calendars through the reviewed `gws-acct` command (work, personal).
 Never uses raw googleapiclient. Output: JSON to stdout.
 """
 
@@ -23,8 +23,12 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-INTERNAL_DOMAINS = {"company.example"}
+# Use the account wrapper for Google access to protect sign-in files.
+GWS_ACCT = str(Path(__file__).resolve().parents[4] / "Scripts/gws-acct")
+
+INTERNAL_DOMAINS = {"company.example", "other.example"}
 INTERNAL_PERSONAL = {"you@personal.example", "you@personal.example"}
 
 # Titles that are holding blocks / not real meetings: skip entirely.
@@ -40,7 +44,7 @@ SUBTYPE_PATTERNS = [
     ("board", ["board meeting", "board call", "board sync"]),
     ("exec", ["exec", "executive", "leadership", "e-team", "eteam", "elt"]),
     ("all-hands", ["all hands", "all-hands", "town hall", "company meeting", "company-wide"]),
-    ("project-review", ["product", "eng sync", "engineering", "sprint", "standup",
+    ("project-review", ["yourproduct", "eng sync", "engineering", "sprint", "standup",
                         "stand-up", "retro", "planning", "project review",
                         "product review", "design review", "demo day"]),
     ("partner", ["partner", "alliance", "advisor", "advisory", "investor",
@@ -50,7 +54,7 @@ SUBTYPE_PATTERNS = [
 ]
 
 
-def _gws_calendar(config_dir, time_min, time_max, q=None):
+def _gws_calendar(account, time_min, time_max, q=None):
     params = {
         "calendarId": "primary",
         "timeMin": time_min,
@@ -61,12 +65,10 @@ def _gws_calendar(config_dir, time_min, time_max, q=None):
     }
     if q:
         params["q"] = q
-    env = os.environ.copy()
-    env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = os.path.expanduser(config_dir)
     try:
         out = subprocess.run(
-            ["__HARNESS_HOME__/x_System/Scripts/gws", "calendar", "events", "list", "--params", json.dumps(params)],
-            capture_output=True, text=True, env=env, timeout=90,
+            [GWS_ACCT, account, "calendar", "events", "list", "--params", json.dumps(params)],
+            capture_output=True, text=True, timeout=90,
         )
         if out.returncode != 0:
             return [], (out.stderr or "non-zero exit").strip()[:300]
@@ -154,8 +156,8 @@ def main():
 
     blocked = []
     events = []
-    for cfg, label in (("~/.config/gws-work", "work"), ("~/.config/gws-personal", "personal")):
-        items, err = _gws_calendar(cfg, time_min, time_max, q=name_q)
+    for label in ("work", "personal"):
+        items, err = _gws_calendar(label, time_min, time_max, q=name_q)
         if err:
             blocked.append(f"calendar({label}): {err}")
         for ev in items:

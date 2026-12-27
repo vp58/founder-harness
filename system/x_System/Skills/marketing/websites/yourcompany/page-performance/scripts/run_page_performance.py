@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from datetime import datetime
@@ -23,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[7]
 GOOGLE_HELPER = ROOT / "x_System/Skills/utilities/api/google-search-performance/scripts/fetch_page_metrics.py"
 AHREFS_HELPER = ROOT / "x_System/Skills/marketing/websites/yourcompany/page-performance/scripts/fetch_ahrefs_keywords.py"
 REPORT_ROOT = ROOT / "x_System/Assistant/reports/yourcompany-page-performance"
-GWS_CONFIG_DIR = os.path.expanduser("~/.config/gws-work")
+# Use the reviewed Google route to protect sign-in files.
+GWS_ACCT = str(Path(__file__).resolve().parents[6] / "Scripts/gws-acct")
 
 
 def parse_args() -> argparse.Namespace:
@@ -34,18 +34,12 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def gws_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = GWS_CONFIG_DIR
-    return env
-
-
 def read_tab(sheet_id: str, tab: str) -> list[list[str]]:
     proc = subprocess.run(
-        ["__HARNESS_HOME__/x_System/Scripts/gws", "sheets", "+read", "--spreadsheet", sheet_id, "--range", f"{tab}!1:2000"],
+        [GWS_ACCT, "work", "sheets", "spreadsheets", "values", "get", "--params",
+         json.dumps({"spreadsheetId": sheet_id, "range": f"{tab}!1:2000"})],
         capture_output=True,
         text=True,
-        env=gws_env(),
         timeout=90,
     )
     if proc.returncode != 0:

@@ -6,8 +6,8 @@ into a JSON state file and keeps any status/draft fields already in it, so it
 can be re-run to pick up new engagement without losing tracker progress.
 
 Usage:
-  python3 engagement_pull.py --post-id 100000000006473729 \
-      --state x_System/Assistant/state/yourproduct-engagement-x.json
+  python3 engagement_pull.py --post-id 12345 \
+      --state x_System/Assistant/state/launch-engagement-x.json
 
 Costs: $0.005 per post returned; respects READ_DAILY_CAP in x_client.
 """

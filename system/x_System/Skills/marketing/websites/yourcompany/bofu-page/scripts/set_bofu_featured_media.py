@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Set featured_media on a BOFU child via the YourCompany WordPress MCP server.
 
-Calls https://wp-mcp.company.example/mcp directly via HTTPS (JSON-RPC + SSE),
+Calls https://your-service.onrender.com/mcp directly via HTTPS (JSON-RPC + SSE),
 the same transport pattern used by generate_hero_bofu.py. The MCP server
 performs a wp_update_post() under the hood, which fires save_post and
 triggers WP Rocket and Cloudflare cache invalidation. The thinner
@@ -10,7 +10,7 @@ must not be used for image updates.
 
 Usage:
     set_bofu_featured_media.py --post-id 12345 --featured-media-url <url>
-    set_bofu_featured_media.py --post-id 12345 --featured-media-id 23456
+    set_bofu_featured_media.py --post-id 12345 --featured-media-id 12345
 
 The featured_media argument accepts either a remote URL (the MCP sideloads
 it into the WP media library) or a numeric attachment id.
@@ -31,7 +31,7 @@ from typing import Any
 
 import requests
 
-SERVICE_URL = "https://wp-mcp.company.example/mcp"
+SERVICE_URL = "https://your-service.onrender.com/mcp"
 SECRET_SCRIPT = Path("__HARNESS_HOME__/x_System/Scripts/get-secret.sh")
 WP_USERNAME_SECRET = "yourco-wp-username"
 WP_APP_PASSWORD_SECRET = "yourco-wp-app-password"

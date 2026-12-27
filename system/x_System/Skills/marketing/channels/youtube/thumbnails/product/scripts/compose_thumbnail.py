@@ -29,7 +29,7 @@ def logo(name,s,tile=True):
     if tile:
         ImageDraw.Draw(out).rounded_rectangle((0,0,s-1,s-1),radius=int(s*0.24),fill=(255,255,255,255))
     out.paste(m,((s-m.width)//2,(s-m.height)//2),m); return out
-def build(art,lines,out,colors=None,bubble=None,row=None,scale=0.97,accent=(255,214,10)):
+def build(art,lines,out,colors=None,bubble=None,row=None,scale=0.97,accent=(255,214,10),lead=1.0):
     im=Image.open(art).convert('RGB'); bg,(x0,y0,x1,y1)=product_box(im)
     pad=10; crop=im.crop((max(0,x0-pad),max(0,y0-pad),min(im.width,x1+pad),min(im.height,y1+pad)))
     h=int(H*scale); w=int(crop.width*h/crop.height); crop=crop.resize((w,h),Image.LANCZOS)
@@ -37,10 +37,10 @@ def build(art,lines,out,colors=None,bubble=None,row=None,scale=0.97,accent=(255,
     # headline
     avail=px-60 if not bubble else min(px-40,700)
     top=(bubble['xy'][1]+bubble['xy'][3]+40) if bubble else 0
-    n=len(lines); size=int((H-top-60)/n*1.02)
+    n=len(lines); size=int((H-top-60)/n*1.02/lead)   # lead: line height, more than 1 when a capital carries an accent
     f=ImageFont.truetype(f"{D}/Anton.ttf",size)
     while max(d.textlength(t,font=f) for t in lines)>avail: size-=4; f=ImageFont.truetype(f"{D}/Anton.ttf",size)
-    lh=int(size*1.0); total=lh*n; y=top+(H-top-total)//2-int(size*0.08)
+    lh=int(size*lead); total=lh*n; y=top+(H-top-total)//2-int(size*0.08)
     for i,t in enumerate(lines):
         col=(colors[i] if colors else (255,255,255))
         d.text((48+3,y+5),t,font=f,fill=(0,40,120)); d.text((48,y),t,font=f,fill=col); y+=lh

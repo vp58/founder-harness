@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tool icon lint: every tool a video names must show its real icon at that moment.
 
-Rule from the team lead: "when you mention tools you need to grab the
-icons of those tools and use them in the videos". Rule: videos/yourco-studio-shared/ART-DIRECTION.md
+Whenever a video mentions external tools, it must grab the real
+icons of those tools and display them in the video. Rule: videos/yourco-studio-shared/ART-DIRECTION.md
 "Tools get their real icons". Icon library: videos/yourco-studio-shared/icons (tools.json + ICONS.md).
 
 What it checks, per project (16:9 and 9:16 are separate projects):
@@ -11,7 +11,8 @@ What it checks, per project (16:9 and 9:16 are separate projects):
   on-screen every tool named in visible on-screen text must have its icon visible within 1.5 s of that text
 An icon counts when an <img> whose src is in assets/icons/ (or a toolIcon tile with data-tool) for that tool is
 visible: inside the frame, effective opacity above 0.05, not visibility:hidden. Tools whose names are ordinary
-words ("Make", "Box") are marked "lint": false in tools.json and are not matched. Waive one element on purpose with
+words ("Make", "Box") are marked "lint": false in tools.json and are not matched. The tool's own app window ([data-ui][data-surface="slack"]) counts too.
+Waive one element on purpose with
 data-qa-allow="tool_icon" and say why in the source.
 
 Usage: python3 tool_icon_qa.py <project> [<project> ...] [--rate 10] [--json-out f.json]
@@ -39,12 +40,14 @@ PROBE_JS = r"""
   document.querySelectorAll('img').forEach(im => {
     const src = im.getAttribute('src') || '';
     // The kit's official YourCompany marks (assets/img/yourco-icon-*.svg, yourco-logo-*.svg) are the real yourcompany
-    // icon. Without this, every video that names the company failed once the registry gained a company
+    // icon. Without this, every YourCompany video that says "YourCompany" failed once the registry gained a yourcompany
     // entry, although the official logo was on screen.
     const m = src.match(/assets\/icons\/([^\/.]+)\.\w+$/) || (/assets\/img\/yourco-(icon|logo)[\w-]*\.svg$/.test(src) ? [src, 'yourcompany'] : null); if (!m) return;
     const r = im.getBoundingClientRect(); const o = eff(im);
     if (o > 0.05 && inFrame(r)) icons.push(m[1]);
   });
+  // the tool's own app window on screen shows the tool better than its icon does (feature_surface_qa checks the window)
+  document.querySelectorAll('[data-ui][data-surface]').forEach(w => { if (eff(w) > 0.5 && inFrame(w.getBoundingClientRect())) icons.push(w.getAttribute('data-surface')); });
   const texts = [];
   const walker = document.createTreeWalker(document.getElementById('root') || document.body, NodeFilter.SHOW_TEXT);
   let n; while ((n = walker.nextNode())) {
@@ -67,19 +70,19 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 def load_tools():
     reg = json.load(open(TOOLS))["tools"]
     pats = []
-    # Example: "Jira" matched inside "Jira Service Management". A name never matches where it is only the
+    # Edge case: "Jira" can match inside "Jira Service Management". A name never matches where it is only the
     # start of a LONGER registered tool name; that longer tool is matched (and needs its own icon) on its own.
     allnames = {x for t in reg for x in [t["name"]] + t.get("aliases", []) + t.get("lint_aliases", [])}
     for t in reg:
         if t.get("lint") is False:
             continue
-        # lint_skip_aliases: aliases that are also ordinary words ("Monday" the weekday, a false positive on
+        # lint_skip_aliases: aliases that are also ordinary words ("Monday" the weekday, e.g., a false positive on
         # "Starts Monday"); they still resolve icons elsewhere but never count as a tool mention here
         skip = set(t.get("lint_skip_aliases", []))
         names = [x for x in [t["name"]] + t.get("aliases", []) + t.get("lint_aliases", []) if x not in skip]
         def _alt(x):
             longer = sorted({y[len(x):] for y in allnames if y.startswith(x + " ") and y not in names}, key=len, reverse=True)
-            # Example: "Guru" matched inside "Greenlight Guru". Same rule for a longer registered name that ENDS with this one
+            # Edge case: "Guru" can match inside "Greenlight Guru". Same rule for a longer registered name that ENDS with this one
             pre = sorted({y[:-len(x)].strip() for y in allnames if y.endswith(" " + x) and y not in names})
             lb = "".join("(?<!" + r"\s".join(re.escape(w) for w in q.split()) + r"\s)" for q in pre)
             return lb + r"\s+".join(re.escape(w) for w in x.split()) + "".join("(?!" + r"\s+" + r"\s+".join(re.escape(w) for w in r.split()) + r"(?![A-Za-z0-9]))" for r in longer)   # \s also covers the kit's no-orphan non-breaking space
@@ -161,9 +164,9 @@ def main():
     pats = load_tools()
     res, bad = [], 0
     for pr in a.projects:
-        # Per-project subject waiver: an alternatives post ("Best ToolX Alternatives") names its title subject
+        # Per-project subject waiver: a comparison video (e.g., "Best Tool X Alternatives") names its title subject
         # in the headline and hook but by design never shows it on the shelf. look.json
-        # "tool_icon_subject_waiver" (written by the post generator script from the spec) lists those ids;
+        # "tool_icon_subject_waiver" (written in the project config from the video spec) lists those ids;
         # they are skipped for this project only, every other tool is still linted.
         waive = set()
         lp = os.path.join(os.path.abspath(pr), "look.json")

@@ -1,0 +1,606 @@
+{
+ "jobs": {
+  "agency-admin": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 10,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 7:30 AM agency admin run posts to the Agency Admin Discord thread when it has news"
+  },
+  "aio-outreach-daily-pulse": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 13,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 11:45 AM AIO outreach pulse in the AIO Outreach Discord thread; stays silent on quiet days (quiet_no_move)"
+  },
+  "sample-test-watchdog": {
+   "retired": true,
+   "what": "5-minute watchdog for a one-off test run"
+  },
+  "auto-marketing-loop": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Auto Marketing worker loop, started on demand (no LaunchAgent)"
+  },
+  "cloud-partner-manager": {
+   "_found": "Check for a missing weekly partner pulse when quota defers a run.",
+   "asset_label": "partner weekly pulse in its Discord thread",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000005457592",
+     "contains": "Partner weekly pulse",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 12,
+    "days": "mon",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "weekly partner pulse in the Cloud Partnership Discord thread"
+  },
+  "personal-document-reminder": {
+   "retired": true,
+   "what": "Personal document reminder"
+  },
+  "site-b-alt-video-watchdog": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "8 AM and 8 PM check on site-b alternative-video publishing (internal)"
+  },
+  "site-b-weekly-status-watcher": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "2-minute watcher for site-b weekly status notifications (internal)"
+  },
+  "blog-refresh-measurement": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 9:20 AM blog refresh measurement; posts only when a check result is due"
+  },
+  "site-b-blog-post-research": {
+   "checks": [],
+   "class": "publisher",
+   "expect": {
+    "by_hour": 21,
+    "days": "sun",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Sunday 6 PM site-b blog research, with automatic publishing in #content only if the owner enables it"
+  },
+  "bofu-slack-watcher": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "30-minute watcher that notices YourCompany BOFU page announcements in Slack (internal)"
+  },
+  "buzz-relay": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "5-minute relay watchdog for Buzz (internal)"
+  },
+  "doc-release-verify": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "one-off document release verification, on demand (no LaunchAgent)"
+  },
+  "case-study-launcher": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "days": "mon",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Monday 9 AM case study launcher; posts when it has a candidate"
+  },
+  "codex-voice-watchdog": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "1-minute voice watchdog for the Codex voice orchestrator (internal)"
+  },
+  "content-performance-weekly": {
+   "asset_label": "status post in #content",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000001057723",
+     "contains": "Content performance collection",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 9,
+    "days": "sat",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "Saturday 6 AM content performance collection status in the #content channel"
+  },
+  "cx-chat-healthcheck": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "5-minute CX chat health check (internal, alerts on failure)"
+  },
+  "cx-thread-revival-sweep-dryrun": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "dry run of the thread revival sweep, on demand (no LaunchAgent)"
+  },
+  "daily-nudge": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 23,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "up to 4 nudges a day (2:30, 4:30, 8:30, 10:30 PM ET) in #daily-brief when there is a real ask"
+  },
+  "product-contact-review": {
+   "checks": [],
+   "class": "data",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "15-minute YourProduct contact review lanes over Attio lead lists (internal)"
+  },
+  "product-engagement-x-repull": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "YourProduct X engagement repull, on demand (note says blocked)"
+  },
+  "product-launch-pulse-example": {
+   "retired": true,
+   "what": "Product launch pulse example"
+  },
+  "product-weekly-summary": {
+   "asset_label": "summary post in #daily-brief",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000003674300",
+     "contains": "YourProduct weekly summary",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 11,
+    "days": "tue",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "Tuesday 8 AM YourProduct weekly summary Google Doc linked in Discord"
+  },
+  "discord-marker-watcher": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "always-on send daemon that executes approved cards (internal)"
+  },
+  "draft-desk": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "always-on Draft Desk web server on port 8767 (internal)"
+  },
+  "executive-coach-daily": {
+   "_found": "Check for a missing coaching post when quota or unverified backend availability prevents a run.",
+   "asset_label": "coaching post in the Executive Coach thread",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000004586236",
+     "contains": "Executive coach",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 10,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "daily 8 AM executive coaching post in the Executive Coach Discord thread"
+  },
+  "product-icp-research": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "YourProduct ICP research run, on demand (no LaunchAgent)"
+  },
+  "feed-action-check": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "15-minute action check if the Feed app is configured (internal)"
+  },
+  "feed-history-sync": {
+   "checks": [],
+   "class": "data",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "15-minute Discord history import if the Feed app is configured (internal data sync)"
+  },
+  "founder-harness-daily": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 11,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 8:30 AM Founder Harness growth beat; posts to its Discord thread only when there is a move"
+  },
+  "founder-harness-export": {
+   "checks": [],
+   "class": "maintenance",
+   "expect": {
+    "by_hour": 5,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "nightly 1:40 AM: rebuilds the anonymized Founder Harness package from the vault, gates it and commits it on the local branch next (never pushes)"
+  },
+  "gmail-draft-canary": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 7:20 AM canary that creates and deletes a test Gmail draft in both mailboxes; alerts #errors on failure"
+  },
+  "gtm-ledger-weekly": {
+   "asset_label": "weekly GTM check in its thread",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000006233321",
+     "contains": "Weekly GTM check",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 8,
+    "days": "mon",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "Monday 5:15 AM GTM ledger weekly check in the GTM Discord thread"
+  },
+  "inbox-triage-1pm": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 23,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "triage runs every 4 hours; posts triage cards and drafts in the inbox triage Discord thread"
+  },
+  "site-c-daily": {
+   "_found": "Check for a missing daily post after a timeout (code 124) or quota deferral.",
+   "asset_label": "daily result in the site-c thread",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000003257541",
+     "contains": "site-c",
+     "kind": "discord"
+    }
+   ],
+   "class": "publisher",
+   "expect": {
+    "by_hour": 11,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "daily 8:15 AM site-c publishing run if the owner enables publishing, with the result in its Discord thread"
+  },
+  "external-list-mirror": {
+   "checks": [],
+   "class": "data",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "20-minute mirror of an external tracking list into the vault (internal data sync)"
+  },
+  "launch-ticker": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 11,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 9 AM YourProduct launch ticker; posts one ranked move in the YourProduct Launch Prep thread, stays silent when nothing beats leaving Owner alone"
+  },
+  "marketing-blog-refresh": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "blog refresh orchestrator, on demand; publishes are checked by the per-site blog-refresh jobs"
+  },
+  "midday-ping": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 15,
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 1 PM midday ping in #daily-brief when there is something worth saying"
+  },
+  "product-clips-oneshot": {
+   "retired": true,
+   "what": "one-off YourProduct clips run"
+  },
+  "personal-app-daily": {
+   "_found": "Check for a missing pulse after a nonzero exit or timeout.",
+   "asset_label": "pulse in the configured app thread",
+   "checks": [
+    {
+     "author_bot": true,
+     "channel_id": "100000000000237621",
+     "contains": "PERSONAL APP DAILY",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 12,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "daily 9:30 AM app pulse in its Discord thread if the Feed app is configured"
+  },
+  "podcast-healthcheck": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "9:30 AM and 9 PM podcast feed health check (internal, alerts on failure)"
+  },
+  "primeindexer-offsite": {
+   "asset_label": "run line in the PrimeIndexer run file",
+   "checks": [
+    {
+     "contains": "\"job\": \"offsite\"",
+     "kind": "file",
+     "path": "x_System/Skills/utilities/api/primeindexer-api/state/runs/mac-mini.jsonl"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 19,
+    "min": 1,
+    "per": "day",
+    "start": "2026-12-26"
+   },
+   "what": "daily 1:15 PM offsite URLs submitted to PrimeIndexer; posts nothing, writes one line per run"
+  },
+  "yourco-feature-sweep-discovery": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "YourCompany feature sweep discovery, on demand (no LaunchAgent)"
+  },
+  "yourco-headless-blog": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "YourCompany headless blog run, on demand (no LaunchAgent)"
+  },
+  "pulse-vendor-product-x": {
+   "retired": true,
+   "what": "daily product launch social pulse"
+  },
+  "render-serializer": {
+   "checks": [],
+   "class": "watchdog",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "1-minute render lock adopter that serializes video renders (internal)"
+  },
+  "site-c-lead-sync-watchdog": {
+   "retired": true,
+   "what": "site-c legacy data sync watchdog"
+  },
+  "send-reviewer-weekly": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "days": "mon",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Monday 6:10 AM send reviewer run (replays send checks); posts a report"
+  },
+  "shadow-judge-daily-report": {
+   "_found": "Check whether a stopped report triggers an alert.",
+   "retired": true,
+   "what": "daily shadow judge report (disabled when shadow-judge.disabled is present)"
+  },
+  "suspected-done-audit": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "daily 7:45 AM suspected-done list for Owner"
+  },
+  "team-spark-coach-daily": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "days": "weekdays",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "weekday 11 AM team spark coaching suggestion"
+  },
+  "utilities-api-blotato-api": {
+   "checks": [],
+   "class": "other",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Blotato API helper skill, not a scheduled job"
+  },
+  "wacli-sync": {
+   "checks": [],
+   "class": "data",
+   "expect": {
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "20-minute WhatsApp sync, read-only (internal data sync)"
+  },
+  "weekly-review": {
+   "checks": [],
+   "class": "reporter",
+   "expect": {
+    "days": "sat",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "Saturday 9 AM weekly vault review; no Discord post by design"
+  },
+  "admin-approval-reminder": {
+   "retired": true,
+   "what": "Administrative approval reminder"
+  }
+ }
+}

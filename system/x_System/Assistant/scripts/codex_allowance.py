@@ -7,10 +7,10 @@ paid credits without explicit owner approval, nor automatically fall back
 to a consumption-billed API for any scheduled automation across the vault
 and its processes.
 
-Incident: a host can use 100% of its weekly Codex subscription allowance,
-and Codex then silently drew down the account's paid credit balance
-with no limit error, so every rate-limit check in the
-vault stayed green and Auto Marketing kept running on credits.
+When a host exhausts its weekly subscription allowance,
+further calls may consume paid credits
+without returning a limit error. Check the allowance
+before starting each automation.
 
 How it works: every Codex turn writes a `token_count` event into its session log
 under ~/.codex/sessions. That event carries `rate_limits.primary/secondary`

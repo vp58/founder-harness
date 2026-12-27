@@ -23,6 +23,12 @@ The original system also uses these projects. They are not copied here. Install 
 | [claude-skills](https://github.com/alirezarezvani/claude-skills) | Skill library |
 | [parsedmarc](https://github.com/domainaware/parsedmarc) and [python-email-validator](https://github.com/JoshData/python-email-validator) | Email checks |
 
+## Copied into this repository
+
+| Project | What it is for |
+|---|---|
+| [three.js](https://github.com/mrdoob/three.js) 0.170 | Draws the 3D town. In `founder_harness/town_app/vendor/`, with its [MIT license](founder_harness/town_app/vendor/LICENSE) |
+
 ## Companion projects by the same author
 
 | Project | What it adds |

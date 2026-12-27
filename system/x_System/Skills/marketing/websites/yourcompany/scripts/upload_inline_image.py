@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check a blog picture against its record, then upload it.
+"""Upload a blog inline image to YourCompany WP media library.
 
-The rule is in image_truth.py. The record is <picture>.qa.json, and its alt text
-and caption are stored with the picture.
+Direct WP REST upload for non-demand-page inline images (blog / blog-refresh).
+Sets alt_text, attaches to a post, and prints the verified media JSON.
 
 Usage:
-    upload_inline_image.py --png /tmp/inline_x.png --post-id 12345 [--slug hr-tools-toolname]
+    upload_inline_image.py --png /tmp/inline_x.png --alt "..." --post-id 12345 [--slug hr-tools-toolname]
 """
 import argparse
 import json

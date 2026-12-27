@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Safety-net Slack announce watcher for blog-refresh runs (YourCompany + BM lanes).
+"""Safety-net Slack announce watcher for blog-refresh runs (site-b).
 
 Modeled on the BOFU watcher
 (bofu-page/scripts/slack_announce_watcher.py). Catches any blog refresh that
 COMPLETED (wrapper log says so) but whose Slack root announcement is NOT live
-in the channel (a possible failure mode is that a cleanup process
-deletes the live root after posting, so the wrapper logs success while the
-channel contains no announcement).
+in the channel (a post-integrity check can
+delete the live root after posting, so the wrapper can log success while the
+channel had nothing).
 
-Enable announcements only with the owner's approval and verify the configured channels for both lanes:
-  - YourCompany: run-blog-refresh.sh -> the configured YourCompany refresh channel
-  - site-b:     run-site-b-blog-refresh.sh -> the configured site-b refresh channel
+Covers one lane:
+  - site-b: run-site-b-blog-refresh.sh -> #site-b-website (C0EXMRD000)
+The YourCompany lane is outside this watcher's scope.
+run-blog-refresh.sh posts its own
+announcement, and end_asset_check.py checks the channel.
 
 How it works, per lane:
   1. Parse the wrapper log for "Completed successfully: <url>" lines within
@@ -30,8 +32,8 @@ Guarantees:
   - Idempotent / never double-posts: state file keyed on lane|url|completed-at,
     checked before posting, AND presence is re-verified against the live
     channel in the same run before any post. Max 2 backfills per lane per run.
-  - Fail-open: any error logs + alerts #errors and exits 0. The watcher can
-    never break a refresh run (it is a separate launchd job anyway).
+  - A lane error logs + alerts #errors and exits 0. A failed Slack token read
+    exits 2, so it shows. Neither can break a refresh run (separate launchd job).
   - Never deletes anything, anywhere.
 
 State file: .slack_watcher_state.json next to this skill.
@@ -66,16 +68,9 @@ MAX_BACKFILLS_PER_LANE_PER_RUN = 2
 
 LANES = [
     {
-        "name": "ps",
-        "log": VAULT / "x_System/Assistant/logs/blog-refresh.log",
-        "channel": "C0EXANJ000",  # YourCompany refresh channel
-        "calling_skill": "marketing/websites/yourcompany/blog-refresh",
-        "log_name": "blog-refresh.log",
-    },
-    {
         "name": "site-b",
         "log": VAULT / "x_System/Assistant/logs/site-b-blog-refresh.log",
-        "channel": "C0EXMRD000",  # site-b refresh channel
+        "channel": "C0EXMRD000",  # #site-b-website
         "calling_skill": "marketing/websites/site-b/blog-refresh",
         "log_name": "site-b-blog-refresh.log",
     },
@@ -294,8 +289,8 @@ def main() -> int:
     try:
         token = get_secret(TOKEN_ACCOUNT)
     except Exception as exc:
-        log(f"secret fetch failed, fail-open exit: {exc}")
-        return 0
+        log(f"secret fetch failed, nothing checked: {exc}")
+        return 2
     for lane in LANES:
         try:
             run_lane(lane, token, state, now)

@@ -63,7 +63,7 @@ Anything that requires reading or modifying the **YourCompany n8n workspace**:
 - Diagnosing credential reference errors (e.g. `Node "X" does not have access to the credential`)
 - Finding correct credential IDs after a credential was deleted / replaced
 
-**Building new company workflows** also belongs here (see the routing table above). Use MCP server `n8n-company` once its token is installed; until then use the REST API below (create with `POST /api/v1/workflows`).
+**Building new company workflows** also belongs here (see the routing table above). Use MCP server `n8n-company` when configured, or use the REST API below (create with `POST /api/v1/workflows`).
 
 **NOT for:** personal automations on `your-github-user.app.n8n.cloud`. That one uses the `mcp__n8n__*` tools directly. Different account, different API key, different workflows.
 
@@ -73,7 +73,7 @@ Anything that requires reading or modifying the **YourCompany n8n workspace**:
 - **API key**: macOS Keychain, service `harness-secret`, account `n8n-yourcompany-api-key`
 - **Lookup**: `KEY=$(__HARNESS_HOME__/x_System/Scripts/get-secret.sh n8n-yourcompany-api-key)`
 - **Auth header**: `X-N8N-API-KEY: <key>`
-- **Plan**: paid. Plan-change URL (hard to find): https://app.n8n.cloud/account/change-plan
+- **Plan management**: https://app.n8n.cloud/account/change-plan
 
 The personal workspace key is at account `n8n-api-key`. Do not confuse the two. If a query returns `{"message":"unauthorized"}` against YourCompany, you are using the wrong key.
 

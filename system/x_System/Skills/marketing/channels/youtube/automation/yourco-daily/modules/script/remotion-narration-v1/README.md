@@ -19,16 +19,16 @@ The words themselves are governed by
 rewriting any narration. It is referenced, not copied, so the two cannot drift.
 
 **PAS is no longer the structure.** This contract previously prescribed
-"PAS structure (Hook / Problem / Solution / Proof / CTA)". That template can produce
-generic narration and is
+"PAS structure (Hook / Problem / Solution / Proof / CTA)". That template is the
+likely to produce generic narration and is
 BANNED as a default shape. The idea chooses the shape.
 
 **Staleness gate.** Any turn that re-renders, regenerates, or repairs a video must
 first check the narration JSON against the writing system and against the brand's
 approved reference recipe. A narration that predates the approved recipe is stale by
 definition and must be rewritten BEFORE the render. Never ship a fixed render of an
-unfixed script. (Root cause receipt: a past video was re-rendered to
-fix voice overlap and shipped its untouched older narration.)
+unfixed script.
+
 
 ## To HARD-SWAP
 

@@ -281,7 +281,7 @@ Content System Status ({date})
 
 Ideas by property:
   owner: {inbox} inbox | {backlog} backlog | {next-14} next-14-days | {drafting} drafting
-  yourcompany: {inbox} inbox | ...
+  company: {inbox} inbox | ...
   (one row per active property in registry.md)
 
 Published last 30 days: {N} (across all properties)
@@ -321,14 +321,20 @@ python3 x_System/Skills/content/scripts/content_markdown_tools.py fix-state
 - `_master.md` is the single source of truth. All other idea files are views or mirrors.
 - Migrated legacy CI- IDs are valid. Do not rename them.
 - Every idea must have a hook before moving from inbox to backlog.
-- Multi-property ideas ([yourcompany,owner]) are higher leverage. Bias toward them in surface and weekly.
+- Multi-property ideas ([company,owner]) are higher leverage. Bias toward them in surface and weekly.
 - Run `validate` before selecting ideas for drafting and after every bulk write.
 - Do not manually edit `_state.json` except through a state reconciliation pass derived from `_master.md`.
-- For launched products, surface, select, draft and schedule ideas only for destinations covered by the current release authorization. Publishing gates still apply: nothing posts under the owner's name without their approval of the exact post.
+- Once a product leaves stealth, its ideas may be surfaced, selected, drafted and scheduled for every destination, social included, and ideas tagged `stealth_hold:<product>` are released. Publishing gates still apply: nothing posts under the owner's name without their approval of the exact post.
 
-## Before an idea names your product
+## Product launch release
 
-Check every claim against the live product the same day. If the owner keeps a list of what may and may not be claimed, read it first. Hold ideas about anything that is not public yet until the owner says it may go out.
+Once YourProduct is publicly launched, name it on every surface: AEO and SEO pages, organic social, blog posts, press, video, email, decks and talks.
+
+- Ideas tagged `stealth_hold:<product>` are released for every destination once launched.
+- Existing approved paid ad campaigns stay cleared. Agents still may not raise ad budgets.
+- Never invent a YourProduct feature, number, customer or price. Beyond factual accuracy, evaluate marketing copy on clarity and conversion performance.
+
+Canonical claims source: `Efforts/YourProduct/Handbook/What We Can and Cannot Claim.md`.
 
 ## Idea Presentation Rule
 
@@ -354,7 +360,7 @@ Four mandatory checks that prevent bad ideas from surfacing. Run these during `s
 
 For `property:[owner]`, load `x_System/Skills/personal/content-idea-generation/reference/idea-quality-playbook.md` and enforce the full playbook:
 
-- Idea must map to one of the owner's pillars, read from `x_System/Assistant/content/pillars.md`. If the file holds none, help the owner choose them first, with the questions at the top of the file.
+- Idea must map to one of the owner's pillars defined in your idea-quality playbook.
 - Idea must include one `angle_type` from the 10-angle matrix.
 - Idea must have an `idea_score` from 0-30 using Pain, Urgency, Authority, Novelty, Depth, and Commercial Fit.
 - Ideas scoring 24+ get `quality_gate:pass`.

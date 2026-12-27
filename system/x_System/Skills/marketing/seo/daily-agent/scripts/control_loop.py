@@ -23,9 +23,13 @@ LEDGER = STATE_ROOT / "ledger.jsonl"
 HEALTH = STATE_ROOT / "source-health.json"
 EXPECTED_SITES = ("yourco", "site-b", "site-c")
 EXPECTED_SOURCES = ("gsc", "ga4", "ahrefs", "aio", "tech")
-SITE_SOURCES = {"yourco": ("leads", "search_contacts")}  # sources only one site has
+AI_SOURCES = ("google_ai", "ai_contacts", "ai_answers", "ai_sources")
+SITE_SOURCES = {"ps": ("leads", "search_contacts", *AI_SOURCES), "site-b": ("google_ai",), "site-c": ("google_ai",)}  # sources only one site has
 LEADS_START = dt.date(2026, 12, 23)
 CONTACTS_START = dt.date(2026, 12, 24)
+AI_START = dt.date(2026, 12, 25)
+SPLIT_START = dt.date(2026, 12, 26)
+PRIME_START = dt.date(2026, 12, 28)
 SCHEMA = "seo-control-loop/v1"
 SCHEMA_START = dt.date(2026, 12, 21)
 
@@ -68,6 +72,10 @@ def recovery_for(source: str) -> str:
         "aio": "use the last good AI answer snapshot with its age stated and repair the snapshot producer",
         "leads": "rerun leads.py; until it returns, report no signup or lead count at all",
         "search_contacts": "rerun search_contacts.py; until it returns, report no contact or demo count at all",
+        "google_ai": "rerun ai_visibility.google_ai; until it returns, say the AI answer clicks could not be read",
+        "ai_contacts": "rerun search_contacts.trace with source AI; until it returns, report no AI contact count",
+        "ai_answers": "rerun ai_visibility.answers; if the tracker stopped, use the last weekly snapshot with its age stated",
+        "ai_sources": "check the Claude and Codex routes; earlier answers still stand, with their dates",
         "tech": "repeat the exact page checks at human pace and hold technical conclusions until they return",
     }.get(source, "retry once, use a verified official fallback, and hold unsupported conclusions")
 
@@ -100,7 +108,7 @@ def audit(
         site_sources: dict[str, Any] = {}
         observed = data.get("_sources", {})
         extra = tuple(x for x in SITE_SOURCES.get(site, ())
-                      if today >= (CONTACTS_START if x == "search_contacts" else LEADS_START))
+                      if today >= (AI_START if x in AI_SOURCES else CONTACTS_START if x == "search_contacts" else LEADS_START))
         for source in EXPECTED_SOURCES + extra:
             current = observed.get(source, {"ok": False, "error": "source was not attempted"})
             key = f"{site}:{source}"
@@ -136,13 +144,42 @@ def audit(
             "repair": "copy the lead block from leads.md into report.md and link leads.md",
         })
 
-    # Include demo requests because trial counts alone can miss them.
+    # Include demo requests alongside trials.
     if today >= CONTACTS_START and report.exists() and "search-contacts.md" not in report.read_text():
         repairs.append({
             "kind": "demo_requests_missing",
             "site": "yourco",
             "repair": "lead report.md and the post with the block from search-contacts.md and link it",
         })
+
+    # Track buyers from AI answers separately to capture those missing from search counts.
+    if today >= AI_START and report.exists() and "ai-visibility.md" not in report.read_text():
+        repairs.append({
+            "kind": "ai_visibility_missing",
+            "site": "ps",
+            "repair": "copy the block from ai-visibility.md into report.md and the post, add the next action, and link it",
+        })
+
+    # Include the weekly PrimeIndexer summary on Mondays.
+    if today >= PRIME_START and today.weekday() == 0:
+        if not (run_dir / "primeindexer.md").exists():
+            repairs.append({"kind": "primeindexer_missing", "site": "all",
+                            "repair": "run primeindexer_weekly.py; if it fails twice, say so in the post and in #errors"})
+        elif (run_dir / "discord-post.md").exists() and "PrimeIndexer this week" not in (run_dir / "discord-post.md").read_text():
+            repairs.append({"kind": "primeindexer_not_in_post", "site": "all",
+                            "repair": "end the post with the block from primeindexer.md, word for word"})
+
+    # Never add YourCompany and YourProduct counts together.
+    ps = read_json(run_dir / "ps.json", {})
+    if today >= SPLIT_START and (ps.get("search_contacts") or ps.get("ai_contacts")):
+        import sys
+        sys.path.append(str(HERE))
+        import search_contacts
+        for name in ("report.md", "discord-post.md"):
+            if (run_dir / name).exists():
+                for problem in search_contacts.mixed((run_dir / name).read_text(), ps.get("search_contacts"), ps.get("ai_contacts")):
+                    repairs.append({"kind": "products_mixed", "site": "ps", "file": name, "problem": problem,
+                                    "repair": "copy the people block from search-contacts.md word for word, both blocks"})
 
     rows = read_jsonl(ledger_path)
     measurements = {

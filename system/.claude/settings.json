@@ -291,6 +291,24 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 20",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 21",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -493,6 +511,26 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 20",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 21",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -672,6 +710,24 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 19",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 20",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/x_System/Scripts/hook-python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/userpromptsubmit-rule-modules.py 21",
             "timeout": 10
           }
         ]

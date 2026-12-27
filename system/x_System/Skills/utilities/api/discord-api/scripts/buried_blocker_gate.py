@@ -48,7 +48,7 @@ MIN_CHARS = 250      # shorter than this, the whole reply is its opening
 MAX_REFUSALS = 2
 WINDOW_SEC = 1800
 
-PROMPT = """You check one reply an AI assistant is about to post to Owner, a busy CEO who often reads only
+PROMPT = """You check one reply an AI assistant is about to post to Owner. Focus on
 the opening. Decide whether it buries a blocker or critical gap.
 
 What is at stake: Owner acts (approves, waits, moves on) believing the task is in good shape, when something

@@ -11,7 +11,7 @@ exportable: true
 
 # Value Equation Copy (the default)
 
-Use this system as the default way to write copy for websites and other copywriting tasks, including email copywriting.
+This is the default copywriting system for websites, landing pages, marketing emails, and other persuasive copy.
 
 ```
           Dream outcome x Likelihood it works for me
@@ -38,17 +38,19 @@ Value  =  ------------------------------------------
 
 4. **Fix the weakest lever only.** One line carries one or two levers. The section carries all four. Hormozi's own point: bigger promises are the easy, lazy half. Time and effort are where competitors are weak, so look there first.
 5. **Keep what already wins.** A line that scores 6 or more stays. So does a line the owner picked or wrote, and every customer quote, word for word. Say "keep" and why.
-6. **Prove every claim** (next section).
+6. **Check the line for invention, not for exactness** (next section).
 7. **Fit the slot:** same word count or shorter, same number of lines, same place. A copy job never moves layout.
 8. **Read it cold.** Cover the rest of the page. Can a stranger say what they get? Read it beside its own screenshot: does the picture show the thing the line promises?
 9. **Show before and after per section** with the lever each change moved, plus the lines kept.
 
-## Truth floor (never traded for a stronger line)
+## What we never invent, and what we leave alone
 
-- A number, time or count ships only if the live product, the site or a real customer supports it. No source, no number: use the plain outcome.
-- No "never", "always", "guaranteed" or "every" unless it is literally so. "Get renewal offers ready before leases expire" beats "Never miss a renewal".
+Copy is judged by how well it performs. Between two lines, ship the one that will win. Never weaken, flag or hold a line because a word is loose.
+
+- Never invent a specific number, customer, quote or result. No source, no number: use the strongest plain outcome.
+- Ordinary sales language is fine and is not a finding: "never miss a renewal", "every", "always", "the whole office", "some of the largest", "for a limited time" on an offer we really run.
 - When a count changes on one page, search the whole site for the old count and report every page that now disagrees.
-- No invented urgency or scarcity. No price, guarantee or offer we do not have.
+- Use urgency on a real offer: for example, "For a limited time, get bonus starter credits" when you actually run that promotion. Do not make up an offer, price, refund guarantee, end date or "3 spots left" count.
 - Sample data inside a product mock stays in the mock. It is never the sales line beside it.
 
 ## The nine other lenses
@@ -74,26 +76,26 @@ Start with the Value Equation. Switch when the reader's situation matches. For "
 | Homepage, landing and use case pages | Full method. Headline: outcome plus time or effort. Subhead: how, in one sentence. Proof band: likelihood. Steps and FAQ: effort. Closing ask: time. | Site rules: subheads under 85 characters, headlines 3 lines or fewer, the search phrase in the title and headline where true |
 | Ads | One lever per ad, tested one against another | Platform rules, `create/meta-ad`, YourProduct claims |
 | Marketing emails and newsletters | Subject: outcome or time. Body: one outcome, one proof, one ask. The button names what they get. | The property's email skill |
-| Plain-text outreach emails | **Thinking tool only, never the wording.** See below. | Conversational voice guide |
-| Replies, internal messages, lawyers, family, hiring | Do not use it | Their own rules |
+| Plain-text cold outreach emails | **Thinking tool only, never the wording.** See below. | Plain, direct prose |
+| Personal replies, internal messages, legal, family, hiring | Do not use it | Out of scope for marketing copy |
 | Decks, one-pagers | One lever per slide title. Likelihood gets the most room: buyers check. | The format skill |
 | SEO articles and guides | Title, intro promise and ask only. The body answers the question. | The blog skill |
-| Social posts | Not the default. Use a system from `create/writing-systems`. | Voice first, writing systems |
+| Social posts in the owner's name | Not the default. Use a system from `create/writing-systems`. | Voice first, writing systems |
 | YourCompany feature videos and feature release emails | Not for the title slide, first line or email subject: those name the feature in plain words (`create/video/reference/script-writing-system.md`, "YourCompany feature videos: what, why, how, where"). The "Dream outcome" score applies only to the "why it matters" line. | The feature video framework |
-| Directory listings | Outcome and verified capabilities, in our own plain voice, no hype. | Platform guidelines |
+| Directory listings | Short product overview and key outcomes in plain, factual vendor voice. | Platform listing guidelines |
 
-### Plain-text outreach emails
+### Plain-text cold outreach emails
 
-Plain-text outreach works best when it reads like a brief note rather than an ad. Pasting the equation directly into an email makes it sound promotional. Use the equation only to choose the substance:
+Plain-text outreach works better when it is direct rather than structured like an ad. Use the equation to check the substance, then write concisely:
 
-| Lever | Where it belongs in a plain-text note |
+| Lever | How it fits in plain-text outreach |
 |---|---|
 | Dream outcome | The one light sentence on why it matters to them |
-| Likelihood | Concrete, verifiable relevance or shared context, which carries more weight than a statistic |
-| Time delay | A small first step: "here's a quick 90 second video" |
-| Effort | The offer to do it for them: "Happy to jump on a quick call to get it set up too" |
+| Likelihood | Concrete context or verifiable proof rather than a bare claim |
+| Time delay | A small, concrete first step (such as a short walkthrough) |
+| Effort | Low-friction setup or hands-on onboarding support |
 
-If a lever is missing, add one plain clause in natural wording. Avoid "zero", "10x", "instantly" or stacked benefit lines.
+If a lever is missing, add one plain clause. Avoid hype words like "zero", "10x", "instantly", or stacked benefit lines.
 
 ## Before it ships
 
@@ -111,10 +113,10 @@ If a lever is missing, add one plain clause in natural wording. Avoid "zero", "1
 | Ask, approve, ship | Ask once, get it done | Effort. Three steps for them became one |
 | (body was sample data) "Eleven work orders open across six communities. Oldest is Unit 14..." | YourProduct finds the oldest open work orders and shows who is holding each one up. | Outcome. The sample data was already in the chat beside it |
 | Your property software and every team, working as one. | Stop copying work between your systems. | Effort. A slogan became a chore they lose |
-| "Give the reminders to YourProduct." + button "See YourProduct in action" | "Finish the access review. Stop begging managers." + button "Finish my access review" | Outcome. Handing a chore to the product is not a payoff, and the button names what they get. The owner has not picked it yet |
+| "Give the reminders to YourProduct." + button "See YourProduct in action" | "Finish the access review. Stop begging managers." + button "Finish my access review" | Outcome. Handing a chore to the product is not a payoff, and the button names what they get |
 | More doors, not more hours. | Kept | Outcome and effort in five words, and it landed with real buyers at a trade show |
 
-Fictional examples: [[Moonbeam Umbrellas Homepage Copy Analysis]] and [[Moonbeam Umbrellas Cloud Rental Value Equation Copy]].
+Store full before-and-after copy analyses alongside each target page's notes.
 
 ## Learning
 
@@ -122,7 +124,7 @@ When the owner changes or rejects a line, add the pair to the table above in the
 
 ## Sources
 
-- Hormozi, *$100M Offers*, "The Value Equation": `Atlas/Sources/<author>/Books/<book-summary>.md`
+- Hormozi, *$100M Offers*, "The Value Equation"
 - The other lenses: `../references/copy-canon.md`
 
 [[Work]]

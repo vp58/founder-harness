@@ -7,7 +7,7 @@ deps: [utilities/api/whatsapp-api, triage, comms, comms/outbound-consistency]
 
 # Triage: WhatsApp
 
-WhatsApp is a triage channel. It is not email, so the model is different:
+WhatsApp (when enabled) is not email, so the triage model is different:
 
 - **No archive, no labels.** Nothing on WhatsApp is ever archived, marked read or unread, muted, pinned, reacted to, deleted, left or answered by triage. Triage on WhatsApp is read-only, always, in every mode.
 - **"Handled" means the owner replied, or the chat needs nothing.** The newest real message decides: from the owner means handled (sent means handled).
@@ -45,8 +45,8 @@ and `work` or `personal`. A friend asking a business question is work for that i
 
 ## Runs WhatsApp joined
 
-- **Every scheduled inbox triage run** (`run-shape-triage.py`: the inbox-autopilot schedules) writes the `## WhatsApp` brief section after the email sections. A WhatsApp failure is reported and never blocks email triage.
-- **`/triage` (scope `all`)**: dashboard line `WhatsApp: [X] waiting on you`, and Step 6 runs the sweep (Signal and Telegram stay manual).
+- **Every scheduled inbox triage run** (`run-shape-triage.py`: Morning Pulse Step 4.5 and the 6x daily `com.harness.inbox-triage-1pm` schedule) writes the `## WhatsApp` brief section after the email sections. A WhatsApp failure is reported and never blocks email triage.
+- **`/triage` (scope `all`)**: dashboard line `WhatsApp: [X] waiting on you`, and Step 6 runs the sweep (Signal runs via `triage/signal`; Telegram stays manual).
 - **Daily nudge**: unresponded WhatsApp work asks join the workplace-thread candidates (personal ones never become nudges).
 - **Task helper and every research sweep**: WhatsApp is a source in `prior_context_check.py` (`context_sources.d/whatsapp.py`).
 - **Nightly helper**: does not sweep WhatsApp. It builds work assets, and WhatsApp is mostly personal; work asks from WhatsApp reach it through tasks.

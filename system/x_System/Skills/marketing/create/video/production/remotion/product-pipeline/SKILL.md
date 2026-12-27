@@ -18,11 +18,11 @@ look: product-pipeline
 Before scripting or composing, read `../../../reference/script-writing-system.md`, `../../../reference/format-slate.md` and, for launch/hype/explainer work, `../../../reference/launch-production.md`. The newer canonical guidance resolves older PAS, palette, opening and editorial-cut defaults below. Preserve engine-specific mechanics and QA.
 
 
-> [!important] Product lineup lock: include only currently active products in video scripts, visuals, and narration; check your positioning doc before scripting so deprecated products are excluded.
+> [!important] Product lineup lock: feature the active products specified in the owner's current positioning guidance. Never include deprecated or sunset products in any script, visual, or narration.
 
 Produces branded product marketing videos from a brief or feature description. Outputs ready-to-publish MP4 files for X, YouTube, LinkedIn, and other platforms.
 
-Repo: `<remotion-project-directory>/`
+Repo: `~/Websites/side-project-videos/`
 
 ## Dependencies
 
@@ -86,7 +86,7 @@ Generate voiceover audio using the voice generation script.
 
 **Command:**
 ```bash
-cd <remotion-project-directory>
+cd ~/Websites/side-project-videos
 npx tsx scripts/generate-voice.ts --script scripts/narrations/{slug}.json --out public/audio/{slug}/
 ```
 
@@ -123,9 +123,9 @@ Use `TransitionSeries` from `@remotion/transitions` with:
 - Transition duration: 10-20 frames at 30fps
 - Add 0.5s audio delay on incoming scenes to prevent overlap during transitions
 
-**PERSISTENT-HOST OVERLAY: ONE host node mounted ABOVE the `TransitionSeries`, never per-beat duplicates (P0, locked after video batch review):** any floating host node (the Claude / Codex node, or any floating agent/app presence) that spans multiple beats MUST be rendered as ONE single persistent overlay mounted ABOVE the `TransitionSeries`, at the COMPOSITION level (a single `PersistentFloatingHost` component), with a SINGLE deliberate entrance, smooth eased glides between positions across the beats, and a SINGLE exit. You may NOT mount per-beat duplicate host instances INSIDE separate `TransitionSeries` beats: two duplicate hosts in adjacent beats CROSSFADE into each other at the beat cut, so the host visibly fades from one floating piece to another and clips/pops in and out. Because the persistent overlay lives OUTSIDE the `TransitionSeries`, it never participates in a beat crossfade, so there is only ever one host on screen and it simply glides. Drive its left/top/caption/opacity from the absolute composition frame. Verify frame-by-frame across every beat CUT: exactly one host node, no second copy fading in, no clip/pop at any boundary. Canonical source + reference implementation (`YourCoFeatureDemo60.tsx` in side-project-videos): the "PERSISTENT-HOST OVERLAY" P0 rule in `x_System/Skills/marketing/create/video/production/remotion/product-video/SKILL.md`.
+**PERSISTENT-HOST OVERLAY: ONE host node mounted ABOVE the `TransitionSeries`, never per-beat duplicates (P0):** any floating host node (the Claude / Codex node, or any floating agent/app presence) that spans multiple beats MUST be rendered as ONE single persistent overlay mounted ABOVE the `TransitionSeries`, at the COMPOSITION level (a single `PersistentFloatingHost` component), with a SINGLE deliberate entrance, smooth eased glides between positions across the beats, and a SINGLE exit. You may NOT mount per-beat duplicate host instances INSIDE separate `TransitionSeries` beats: two duplicate hosts in adjacent beats CROSSFADE into each other at the beat cut, so the host visibly fades from one floating piece to another and clips/pops in and out. Because the persistent overlay lives OUTSIDE the `TransitionSeries`, it never participates in a beat crossfade, so there is only ever one host on screen and it simply glides. Drive its left/top/caption/opacity from the absolute composition frame. Verify frame-by-frame across every beat CUT: exactly one host node, no second copy fading in, no clip/pop at any boundary. Canonical source + reference implementation (`YourCoAuditReadyMCP60.tsx` in side-project-videos): the "PERSISTENT-HOST OVERLAY" P0 rule in `x_System/Skills/marketing/create/video/production/remotion/product-video/SKILL.md`.
 
-**SMOOTH MOTION, never jolting or flickering (P0, locked after video batch review):** every transition and every on-screen change must read SMOOTH, never jolting, jumpy, or flickering.
+**SMOOTH MOTION, never jolting or flickering (P0):** every transition and every on-screen change must read SMOOTH, never jolting, jumpy, or flickering.
 - Transitions between scenes/beats are SMOOTH, never abrupt or jarring (eased fades / cross-dissolves, no hard jump cuts that snap the layout).
 - NEVER abruptly change an element's SIZE or LAYOUT between or within beats (e.g. a screen/window UI suddenly getting taller/longer, a panel jumping wider, a card resizing in one frame). An instant size/layout jump reads as a FLICKER. Either animate any size/layout change with an eased tween, or keep the size CONSISTENT (use a fixed height for growing content) so it does not change at all.
 - Keep element sizing CONSISTENT ACROSS BEAT BOUNDARIES: a window/panel/card that appears in two adjacent beats must be the same size on both sides of the cut, so the crossfade does not show it snapping bigger/smaller.
@@ -196,7 +196,7 @@ Never render text smaller than 24px. If it doesn't fit at 24px, remove it or sim
 ### Phase 4: Render (OUTPUT)
 
 ```bash
-cd <remotion-project-directory>
+cd ~/Websites/side-project-videos
 
 # Preview (first 2 seconds)
 npx remotion render src/index.ts {CompositionId} out/preview-{slug}.mp4 --frames=0-60
@@ -225,9 +225,9 @@ ffmpeg -i out/{slug}.mp4 -crf 28 -preset slow out/{slug}-compressed.mp4
 
 After approval, publish via the video-post skill (`x_System/Skills/marketing/channels/social/blotato-post/SKILL.md`).
 
-### Phase 5b: Archive to the owner's approved storage location (external uploads off until enabled)
+### Phase 5b: Archive to the owner's approved destination (Google Drive if configured)
 
-**The final delivery gate applies to Remotion too.** Before any archive upload, catalog update or video post, obtain the owner's approval and run `python3 x_System/Skills/marketing/create/video/_contracts/scripts/final_delivery_gate.py <remotion-project-directory> <master.mp4> --composition <Id> [--discord <copy.mp4>]` and require exit 0. It writes the stamp the upload and post helpers require.
+**The final delivery gate applies to Remotion too.** Before any owner-approved upload, catalog update or video post, run `python3 x_System/Skills/marketing/create/video/_contracts/scripts/final_delivery_gate.py ~/Websites/side-project-videos <master.mp4> --composition <Id> [--discord <copy.mp4>]` and require exit 0. It writes the stamp the upload and post helpers require.
 
 **Every finished YourCompany feature video MUST also be archived to Google Drive so the organized library stays current**. After the render passes QA and is posted to Discord, upload one canonical copy to the `Remotion Videos` folder (root id `GOOGLE_FILE_ID`) in the work (you@company.example) Marketing shared Drive, inside the `YourCompany Feature Videos` subfolder (`GOOGLE_FILE_ID`).
 
@@ -252,19 +252,19 @@ Subfolder map (for reference): YourCompany feature videos -> `YourCompany Featur
 
 YourCompany videos draw background music from the approved Drive-backed library, not ad-hoc local files.
 
-> **Preferred signature track for YourCompany feature/demo videos.** Before standardizing on a viral or commercial song as the signature background track for YourCompany feature/demo videos, verify its licensing status. Document the source reference and identify the rights holder before adopting any clip discovered on social media. Confirm track identity and attribution through official credits rather than relying only on social-platform sound labels. Licensing caveat: a viral TikTok/commercial track is almost certainly not cleared for use in public YourCompany marketing videos, so a licensed/cleared version or a royalty-free soundalike will likely be needed, added as an approved library track (see buckets below) rather than dropped in ad hoc. Do not wire this in until a cleared source is sorted.
+> **Preferred signature track for YourCompany feature/demo videos.** When standardizing on a signature background track for YourCompany feature videos (such as product demo videos), verify commercial rights before adopting it. Trace any reference audio from social clips back to the original recording rather than pulling audio from a third-party post. **Rights check:** confirm the original artist, rights holder, and commercial license terms before approving any reference track. Licensing caveat: a viral TikTok/commercial track is almost certainly not cleared for use in public YourCompany marketing videos, so a licensed/cleared version or a royalty-free alternative is required, added as an approved library track (see buckets below) rather than dropped in ad hoc. Do not wire this in until a cleared source is sorted.
 
-> **Keep separate YourProduct and YourCompany music libraries isolated when configured (P0).** This YourCompany library is for YOURCOMPANY videos ONLY. The YourProduct demo videos (the `product-video` skill, `src/product-concepts/`) use their OWN separate YourProduct fun rotation (`PRODUCT_BGM` / `productRotationTrack` in `src/themes/product.ts`). A YourCompany composition must NEVER import or reference `PRODUCT_BGM` / `productRotationTrack`, and a YourProduct composition must never pull from this YourCompany library. The YourCompany music constants are also encoded as `YOURCO_BGM` in `src/themes/yourco.ts`. Whichever family, the music must cover the FULL video duration with no silent gap: use `loop` and trim any dead fade-out tail at source with `endAt` (see `YOURCO_BGM` for which tracks sustain energy vs which to avoid), then verify continuity with per-segment `volumedetect` + `silencedetect`.
+> **Keep YourProduct and YourCompany music separate when using distinct brand libraries (P0).** This YourCompany library is for YOURCOMPANY videos ONLY. The YourProduct demo videos (the `product-video` skill, `src/yourproduct-concepts/`) use their OWN separate YourProduct fun rotation (`PRODUCT_BGM` / `productRotationTrack` in `src/themes/yourproduct.ts`). A YourCompany composition must NEVER import or reference `PRODUCT_BGM` / `productRotationTrack`, and a YourProduct composition must never pull from this YourCompany library. The YourCompany music constants are also encoded as `YOURCO_BGM` in `src/themes/yourco.ts`. Whichever family, the music must cover the FULL video duration with no silent gap: use `loop` and trim any dead fade-out tail at source with `endAt` (see `YOURCO_BGM` for which tracks sustain energy vs which to avoid), then verify continuity with per-segment `volumedetect` + `silencedetect`.
 
 **Library location:**
 - Drive folder: `Marketing (shared drive) / Video Music Library /` with bucket subfolders `Upbeat`, `Demo`, `Calm`, `Cinematic`
 - Folder URL: https://drive.google.com/drive/folders/GOOGLE_FILE_ID
 - Metadata sheet (single source of truth): `YourCompany Video Music Library Index`, ID `GOOGLE_FILE_ID`
-- Local mirror of MP3s: `<remotion-project-directory>/public/audio/music/NN-<slug>.mp3` (already on disk)
+- Local mirror of MP3s: `~/Websites/side-project-videos/public/audio/music/NN-<slug>.mp3` (already on disk)
 
-Use the current music library to determine which tracks the owner has approved in each category (Upbeat, Demo, Calm and Cinematic).
+**Music library:** Use the owner's current approved tracks and their assigned buckets.
 
-**Selection helper:** `<remotion-project-directory>/scripts/select-music.py`
+**Selection helper:** `~/Websites/side-project-videos/scripts/select-music.py`
 
 **Workflow per video:**
 
@@ -281,12 +281,12 @@ Use the current music library to determine which tracks the owner has approved i
 
 ```bash
 # Pick a track
-python3 <remotion-project-directory>/scripts/select-music.py \
+python3 ~/Websites/side-project-videos/scripts/select-music.py \
   --bucket upbeat --bpm 120 --duration 60 \
   --video-slug yourco-mcp-launch --top 3 --manifest
 
 # Commit the chosen track after rendering
-python3 <remotion-project-directory>/scripts/select-music.py \
+python3 ~/Websites/side-project-videos/scripts/select-music.py \
   --commit --video-slug yourco-mcp-launch --track-slug citylights-synth
 ```
 
@@ -366,7 +366,7 @@ Theme file: `src/themes/yourco.ts` in the side-project-videos repo. All YourComp
 
 ## Theme constants and advanced motion techniques
 
-Source of truth: `<remotion-project-directory>/src/themes/yourco.ts`.
+Source of truth: `~/Websites/side-project-videos/src/themes/yourco.ts`.
 
 The theme file exports two tiers of constants:
 
@@ -378,9 +378,9 @@ The theme file exports two tiers of constants:
 - `TEMPO_CURVE` (idea #11): engineered 4-act tempo map (hook 0-2s, problem 2-8s, demo 8-18s, callback 18-24s) with per-act `cutBeatSec` and `ease` properties. Calibrated against a 24s base; call `.scale(totalSec)` to remap to any duration.
 - `JCUT_AUDIO_BUFFER` (idea #12): audio crossfade at cut boundaries. Pre-roll 0.18s (5 frames at 30fps), post-roll 0.12s (4 frames). Apply at every scene boundary where both scenes have non-music audio.
 
-Use the full set of 20 advanced techniques from the video ideation guide if available, or the examples below.
+Use the advanced techniques in the project's video ideation guide, if available.
 
-**Reference composition:** `<remotion-project-directory>/src/compositions/YourCoCommentsAPI/v2-themed.tsx` is the canonical example of all three Phase 1 constants applied to a real video. Use it as the template for new YourCompany feature videos.
+**Reference composition:** `~/Websites/side-project-videos/src/compositions/YourCoCommentsAPI/v2-themed.tsx` is the canonical example of all three Phase 1 constants applied to a real video. Use it as the template for new YourCompany feature videos.
 
 ### Advanced techniques per render (mandatory)
 
@@ -390,7 +390,7 @@ Every new YourCompany feature video MUST satisfy the following three requirement
 
 2. **Music selected via `select-music.py`.** Run the picker (see Music Selection section), commit usage via `--commit` after rendering. Never drop in an ad-hoc local MP3.
 
-3. **Use at least one advanced technique from the ideation guide or the examples below.** Examples by tier:
+3. **Use at least one advanced technique.** Examples by tier:
    - Tier 1 (always pick at least one of these for any feature video): #4 status-pill stamp-and-settle, #11 engineered tempo curve, #12 J-cut audio bleed. All three are encoded as theme constants and require zero extra design work.
    - Tier 2 (signature differentiators, pick when the video gets external promotion): #1 live cursor recording with stylized post, #6 one headline metric morph, #8 workflow as a living circuit, #20 before/after split screen.
    - Tier 3 (cadence breakers, rotate across the series): #3 spotlight-and-blur focus pulls, #5 connector lines as living wires, #9 ticking-clock cost-of-inaction open, #10 hand-drawn texture overlay, #13 pattern interrupt every 7s, #14 color-pacing as pattern interrupt.
@@ -405,11 +405,11 @@ Every calendar quarter, audit the most-recent batch of YourCompany feature video
 - Which new techniques from the latest motion-design research should be added to the 20-idea library.
 - Lock the patterns that worked into a v2 of the ideation doc.
 
-With the owner's approval, schedule a `Quarterly YourCompany video pattern review` task at the start of each calendar quarter (Jan 1, Apr 1, Jul 1, Oct 1).
+Calendar trigger: only with the owner's approval, schedule a `Quarterly YourCompany video pattern review` task at the start of each calendar quarter (Jan 1, Apr 1, Jul 1, Oct 1).
 
 ## YourCompany Illustrated Extension (yourco-illustrations + Veo)
 
-If the owner uses the yourco-illustrations MCP and Veo, integrate approved YourCompany brand illustrations and image-to-video clips into Remotion compositions. Proof composition: `YourCoIllustratedDemo` (src/compositions/YourCoIllustratedDemo/). For seamless integration, match the illustration background to the scene background in both modes.
+If you use the yourco-illustrations MCP and Veo, integrate YourCompany brand illustrations and image-to-video clips into Remotion compositions as follows. Proof composition: `YourCoIllustratedDemo` (src/compositions/YourCoIllustratedDemo/). For a white/snow theme, use illustrations with a matching white background.
 
 **Two integration modes:**
 - INSIDE a scene: `src/components/gen/IllustrationScene.tsx` (stills with spring entrance + Ken Burns, variants full/split/inset) and `GenClipScene mode="inset"` (clip inside a `YOURCO_UI` card next to text).
@@ -427,14 +427,14 @@ Theme constants: `YOURCO_GEN` in `src/themes/yourco.ts` (entrance spring, Ken Bu
 
 **Asset pipeline (per video):**
 1. Create `public/gen/<video-slug>/manifest.json`: one entry per asset with `id`, `role` (`static`|`animate`), `concept_description`, `industry`, `supporting_copy`, `guidance`, `size` (1792x1024 for 16:9), `motion_prompt` (animate only), `status: pending`.
-2. `python3 scripts/yourco_illu_generate.py --slug <slug>` generates pending stills via the yourco-illustrations MCP over HTTP (token `yourco-illustrations-mcp-token` from the configured secret store, or service `harness-secret` if using Keychain) and downloads PNGs to `public/gen/<slug>/images/`.
-3. HARD QA GATE: view every PNG via the Read tool before animating or compositing. Check the background, shape count, brand colors, text restrictions and subject composition against the approved illustration brief. Regenerate on failure; never post-process.
+2. `python3 scripts/yourco_illu_generate.py --slug <slug>` generates pending stills via the yourco-illustrations MCP over HTTP (token: Keychain `yourco-illustrations-mcp-token`, service `harness-secret`) and downloads PNGs to `public/gen/<slug>/images/`.
+3. HARD QA GATE: view every PNG via the Read tool before animating or compositing. Check subject composition and the owner's illustration guidelines. For the white-background style, check pure white bg, max 2 brand-color flat shapes and no text. Regenerate on failure; never post-process.
 4. CRITICAL: rewrite each `motion_prompt` to describe the shapes ACTUALLY in the generated still, not the shapes requested in the concept. The illustration server rotates colors/shapes freely; a mismatched motion prompt makes Veo morph the image toward the prompt.
-5. `python3 scripts/animate_image.py --slug <slug> [--dry-run]` animates `role: animate` stills via Veo on the Gemini API (key `gemini-api-key` from the configured secret store). For the 8s, 1080p, 16:9 format, strip audio and verify that the selected model supports the requested settings. Do not run `animate_image.py` until `VEO_MODEL` is set to a live id confirmed by `_contracts/scripts/list_veo_models.py` and the owner approves the paid-generation preflight. See `_contracts/veo-model-status.md` and `_contracts/paid-generation-preflight.md`. Brand-integrity constraints are auto-appended to every prompt. Check the script's estimate against current metered rates before each run. Include expected re-rolls in the cost estimate and stay within the owner's approval.
-6. HARD QA GATE: extract first/middle/last frames of each clip via ffmpeg and view them. Reject clips with background drift, shape/color morphing or new elements. Tighten the motion prompt and re-roll with `--only <id> --force` only within the owner's approved budget.
+5. `python3 scripts/animate_image.py --slug <slug> [--dry-run]` animates `role: animate` stills via Veo on the Gemini API (key: Keychain `gemini-api-key`). Use a live model that supports the required clip settings (8s, 1080p, 16:9, audio stripped). Do not run `animate_image.py` until `VEO_MODEL` is set to a live id confirmed by `_contracts/scripts/list_veo_models.py` and a paid-generation preflight is approved. See `_contracts/veo-model-status.md` and `_contracts/paid-generation-preflight.md`. Brand-integrity constraints are auto-appended to every prompt. METERED COST. Check current pricing and the script's estimate before each run. Include 1-2 re-rolls per clip in the estimate and obtain the owner's approval before spending.
+6. HARD QA GATE: extract first/middle/last frames of each clip via ffmpeg and view them. Reject on white-bg drift, shape/color morphing, or new elements; tighten the motion prompt and re-roll with `--only <id> --force`.
 7. Compose: reference assets via `staticFile("gen/<slug>/...")`. Clips are 24fps; OffthreadVideo handles the 30fps mismatch. Record QA verdicts and clip provenance in the manifest (the scripts write back urls, feed ids, models).
 
-**Optional multi-machine setup:** If development and rendering use separate computers, keep the project copies in sync. When syncing, use `rsync -av` excluding `node_modules`/`out`, NEVER `--delete`. Run generation scripts where the required credentials (`gemini-api-key`, `yourco-illustrations-mcp-token`) are available through the configured secret store.
+**Optional multi-computer setup:** If you maintain separate development and rendering copies, sync with `rsync -av` excluding `node_modules`/`out`, NEVER `--delete`. Generation scripts run on whichever machine has the needed Keychain items (`gemini-api-key`, `yourco-illustrations-mcp-token` are per-machine).
 
 ## Rules
 
@@ -469,6 +469,6 @@ Theme constants: `YOURCO_GEN` in `src/themes/yourco.ts` (entrance spring, Ken Bu
 - [[Content Skill]] - Idea capture and pipeline management
 
 
-## Optional Video Lab catalog
+## Video Lab catalog (P0, if enabled)
 
-Cataloging and posting are off until the owner enables them. On delivery, use the approved storage and catalog to save the master (never in git or on page hosting), add a video row and record the skill, model, tools, changes and session link. Post the video and links only to an owner-approved destination with the owner's approval. Steps: `__HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/video-lab-catalog.md`.
+If the owner enables the Video Lab catalog, record each new video on delivery using the configured destinations. Upload or post only with the owner's approval. For example, use a master in Google Drive (never git or owner-pages hosting), a row in the Videos tab, an entry on the configured Video Lab page with skill, model, tools, what changed and the session link, then a post in the approved delivery thread with the video and the Drive and Video Lab links. Steps: `__HARNESS_HOME__/x_System/Skills/marketing/create/video/_contracts/video-lab-catalog.md`.

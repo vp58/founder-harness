@@ -30,6 +30,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Optional
 
@@ -121,8 +122,8 @@ def drain_one(conn: Any) -> Optional[dict[str, Any]]:
     queue has nothing claimable. The listener then supplies a title (if
     top-level and needed) and calls dispatch_claimed + spawns the worker.
     """
-    # Release lanes whose worker already delivered. If workers never
-    # call mark-done, a delivered 'spawned' row can hold its thread lane until the
+    # Release lanes whose worker already delivered. Workers never
+    # call mark-done, so a delivered 'spawned' row can hold its thread lane until the
     # monitor's 2h reaper. The delivery proof (transcript's last turn is the
     # claude reply) is the same one reap_spawned uses; only the age floor is
     # short. A row whose worker has not replied yet is never touched.
@@ -148,7 +149,7 @@ def drain_one(conn: Any) -> Optional[dict[str, Any]]:
 def claim_message(conn: Any, message_id: str) -> Optional[Any]:
     """Claim one named row for a deterministic caller.
 
-    Used by application buttons that initiate chat actions: the caller
+    Use when the caller
     posted its own message, enqueued it with intake, and now dispatches that
     exact row without waiting for the listener to wake. Same fast release of
     delivered lanes as drain_one, then mq.claim_specific. Returns the claimed
@@ -178,12 +179,16 @@ def mark_errored(conn: Any, message_id: str, error: str) -> None:
 
 
 def worker_live(row: Any) -> bool:
-    """A recorded worker is still running on this row's thread. A
-    restarted listener must avoid replaying messages assigned to live workers."""
+    """A recorded worker is still running this row's message. A
+    dead listener restarts beside live workers, so it must not redo their messages."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import dispatch_headless
     ids = {str(row[k]) for k in ("thread_id", "session_id") if row[k]}
+    # Only a worker started after this message was dispatched can hold it. An older
+    # one never saw it and must not block a follow-up.
+    since = float(row["dispatched_at"] or 0) - 1
     return any(ids & {str(w.get("thread_id")), str(w.get("session_id"))}
+               and float(w.get("started_epoch") or time.time()) >= since
                for w in dispatch_headless.live_workers())
 
 
@@ -194,6 +199,7 @@ def startup_replay(conn: Any) -> dict[str, Any]:
     Returns {"rearmed": [ids], "pending": [{message_id,state,chat_id,worker_live}...]}.
     """
     rearmed = mq.recover_stale(conn)
+    rearmed += mq.requeue_unlaunched(conn, min_age=60)
     pend = mq.pending(conn)
     return {
         "rearmed": rearmed,
@@ -216,7 +222,7 @@ def _main(argv: list[str]) -> int:
     sub.add_parser("metrics")
     cm = sub.add_parser(
         "claim-message",
-        help="claim one named row (deterministic callers, e.g. application chat buttons)")
+        help="claim one named row for a deterministic caller")
     cm.add_argument("--message-id", required=True)
     dd = sub.add_parser("dispatch-claimed")
     dd.add_argument("--message-id", required=True)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generic stdio bridge to a hosted HTTP MCP server, with its bearer token read from Keychain at startup.
 
-Why: export-mcp-env.sh deliberately stopped exporting MCP credentials
-from shell startup (no Keychain reads in shell init). The yourproduct, n8n and yourco-illustrations HTTP MCP entries
-still used "Authorization: Bearer ${VAR}" headers, so every session sent an empty token and got HTTP 401.
+Design rationale: avoid exporting MCP credentials
+from shell startup to avoid Keychain reads during initialization. HTTP MCP entries that
+use "Authorization: Bearer ${VAR}" headers can send empty tokens when the variable is unset.
 This bridge follows the gamma_mcp_bridge.py pattern instead: the launcher resolves its own credential through
 get-secret.sh (noninteractive, System-only, no prompt, never printed or written to disk) and forwards stdio
 JSON-RPC to the hosted endpoint.
@@ -19,22 +19,23 @@ import subprocess
 import sys
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 
 GET_SECRET = (_HARNESS + "/x_System/Scripts/get-secret.sh")
 SERVERS = {
     "yourproduct": ("https://product.example/mcp/platform", "yourproduct-mcp-key"),
-    "n8n": ("https://personal-n8n.example/mcp-server/http", "n8n-mcp-bearer-token"),  # personal instance only
-    # Rule: company workflows go on the YourCompany n8n instance, never a personal instance.
-    "n8n-company": ("https://company-n8n.example/mcp-server/http", "n8n-yourcompany-mcp-bearer-token"),
-    "yourco-illustrations": ("https://yourco-illustrations.example/mcp", "yourco-illustrations-mcp-token"),
-    # The yourco-wordpress configuration uses WordPress app-password headers for authentication.
-    # Reading the password from Keychain avoids stale plaintext credentials in config files; the Keychain
-    # copy stays in sync across tools. The hosted MCP itself limits callers to content tools.
-    "yourco-wordpress": ("https://yourco-wp-mcp.example/mcp", "yourco-wp-app-password",
+    "n8n": ("https://your-github-user.app.n8n.cloud/mcp-server/http", "n8n-mcp-bearer-token"),  # personal instance only
+    # Keep company workflows on the company n8n instance and personal workflows on the personal instance.
+    "n8n-ps": ("https://yourcompany.app.n8n.cloud/mcp-server/http", "n8n-yourcompany-mcp-bearer-token"),
+    "yourco-illustrations": ("https://your-service.onrender.com/mcp", "yourco-illustrations-mcp-token"),
+    # The WordPress MCP uses application-password headers instead of bearer authentication.
+    # Avoid storing duplicate passwords in configuration files. Use the same Keychain
+    # entry across authorized clients and limit the MCP to content tools.
+    "yourco-wordpress": ("https://your-service.onrender.com/mcp", "yourco-wp-app-password",
                      {"X-WP-Username": "owner", "X-WP-App-Password": "{key}"}),
-    # Use the same WordPress app-password header pattern for site-b and retrieve the configured credential from Keychain.
-    "site-b-wordpress": ("https://site-b-wp-mcp.example/mcp", "site-b-wp-app-password",
+    # Resolve the second site's application password from its own Keychain entry.
+    "site-b-wordpress": ("https://wordpress-mcp.site-b.example/mcp", "site-b-wp-app-password",
                      {"X-WP-Username": "owner", "X-WP-App-Password": "{key}"}),
 }
 NAME = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -43,8 +44,8 @@ URL, SECRET_NAME = _ENTRY[0], _ENTRY[1]
 AUTH_HEADERS = _ENTRY[2] if len(_ENTRY) > 2 else {"Authorization": "Bearer {key}"}
 UA = f"harness-{NAME}-mcp-bridge/1.0"
 
-# Content-only scope guard: when a WordPress bridge uses a broadly scoped Keychain
-# credential, restrict it here to granted content-type edits only. Only content tools pass;
+# Content-only scope guard: restrict WordPress operations independently of the underlying
+# credential's permissions. Allow only explicitly granted content edits. Only content tools pass;
 # any other tool (site-level: themes, plugins, settings, redirects, users, help centre, or anything new the
 # hosted MCP adds) is hidden from tools/list and refused on tools/call. Deletes stay behind the live-page hook.
 CONTENT_ONLY = {"yourco-wordpress", "site-b-wordpress"}
@@ -125,6 +126,60 @@ LOCAL_CONTENT_TOOLS = {
         },
     ]
 }
+# Read-only fallback: when the hosted server is unavailable, use the site's authorized
+# content API for supported look-ups. The bridge answers these requests from the
+# site's own content endpoints instead. LOOK-UPS ONLY: saving keeps its reviewed route (site-b/SKILL.md).
+_ID = {"id": {"type": "integer", "minimum": 1}}
+DIRECT_READS = {
+    "search_ai_content": ("ai-search", "Search site-b posts and pages by title.",
+                          {"query": {"type": "string"}, "type": {"type": "string", "description": "post, page or both"},
+                           "status": {"type": "string"}, "per_page": {"type": "integer"}, "page": {"type": "integer"}}, ["query"]),
+    "get_ai_post_draft": ("ai-posts/{id}", "Read one site-b post, live or draft.", _ID, ["id"]),
+    "get_ai_page_draft": ("ai-pages/{id}", "Read one site-b page, live or draft.", _ID, ["id"]),
+    "get_ai_post_schema": ("ai-posts/schema", "The fields a site-b post accepts.", {}, []),
+    "get_ai_page_schema": ("ai-pages/schema", "The fields a site-b page accepts.", {}, []),
+    "list_categories": ("ai-categories", "List site-b categories.", {}, []),
+    "list_tags": ("ai-tags", "List site-b tags.", {}, []),
+}
+_direct = False
+
+
+def direct_reply(msg, key):
+    """Answer one message from the site-b site itself. Only GET requests ever leave this function."""
+    msg_id, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+    if msg_id is None:
+        return None
+    if method == "initialize":
+        result = {"protocolVersion": params.get("protocolVersion") or "2025-06-18", "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "site-b-wordpress-direct", "version": "1.0"},
+                  "instructions": "Read-only access through the site's content API while the hosted server is unavailable. "
+                                  "To save, follow site-b/SKILL.md (save_site_b_post.py)."}
+    elif method == "tools/list":
+        result = {"tools": [{"name": n, "description": d, "annotations": {"readOnlyHint": True},
+                             "inputSchema": {"type": "object", "properties": p, "required": r}}
+                            for n, (_, d, p, r) in DIRECT_READS.items()]}
+    elif method == "ping":
+        result = {}
+    elif method == "tools/call" and params.get("name") in DIRECT_READS:
+        path, _, props, required = DIRECT_READS[params["name"]]
+        args = {k: v for k, v in (params.get("arguments") or {}).items() if k in props}
+        if any(k not in args for k in required):
+            return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32602, "message": f"needs {required}"}}
+        if "id" in args:
+            path = path.format(id=int(args.pop("id")))
+        if "query" in args:
+            args["q"] = args.pop("query")
+        url = f"https://site-b.example/wp-json/site/v1/{path}" + ("?" + urllib.parse.urlencode(args) if args else "")
+        login = base64.b64encode(f"owner:{key}".encode()).decode()
+        req = urllib.request.Request(url, headers={"Authorization": f"Basic {login}", "User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            result = {"content": [{"type": "text", "text": r.read().decode("utf-8", "replace")}]}
+    else:
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32601, "message": "site-b-wordpress: only look-ups work "
+                "while the hosted server is down. To save, follow site-b/SKILL.md (save_site_b_post.py)."}}
+    return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+
 CONTENT_TOOL_RE = re.compile(
     r"^((get|list|search|validate|create|update|publish|delete)_ai_[a-z_]+"
     r"|get_ai_[a-z_]+_schema|list_ai_bofu_(children|hubs)"
@@ -291,8 +346,8 @@ GATE_PY = "/opt/homebrew/bin/python3" if __import__("os").path.exists("/opt/home
 
 
 def yourco_blog_gate(tool, args):
-    """Full blog-skill gate on the one path every agent uses to write company.example posts, ensuring
-    every post follows every step in the blog skill. Returns a refusal or None.
+    """Apply the full blog-skill gate to the shared post-writing path.
+    Require every applicable step for each post. Returns a refusal or None.
     Fails closed: a gate crash or timeout refuses the write."""
     if NAME != "yourco-wordpress" or not isinstance(args, dict):
         return None
@@ -310,8 +365,8 @@ def yourco_blog_gate(tool, args):
         missing = [f for f in ("categories", "featured_media", "seo") if f not in args]
         if missing:
             return lead + "an update must carry forward " + ", ".join(missing) + " or WordPress wipes them (Hard Rules)."
-    # Exactly 2 categories on every new post and every write that sets them
-    # (enforce the two-category rule). Checked here, before the network, so no path can skip it.
+    # Require exactly 2 categories on every new post and every write that sets them.
+    # Check before the network request so every write path enforces the rule.
     if tool in {"create_ai_post_draft", "update_ai_post_draft"} and (tool == "create_ai_post_draft" or "categories" in args):
         cats = args.get("categories")
         cats = cats if isinstance(cats, list) else []
@@ -337,18 +392,28 @@ def yourco_blog_gate(tool, args):
 
 
 def forward(line, key):
-    global _session_id
+    global _session_id, _direct
     try:
         msg = json.loads(line)
     except json.JSONDecodeError:
         return
     msg_id = msg.get("id") if isinstance(msg, dict) else None
+    if _direct and isinstance(msg, dict):
+        try:
+            reply = direct_reply(msg, key)
+        except Exception as e:
+            code = f" HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else ""
+            reply = {"jsonrpc": "2.0", "id": msg_id, "error": {
+                "code": -32603, "message": f"site-b-wordpress direct look-up failed: {type(e).__name__}{code}"}}
+        if reply:
+            emit(reply)
+        return
     if isinstance(msg, dict) and msg.get("method") == "tools/call":
         tool = (msg.get("params") or {}).get("name", "")
         if not tool_allowed(tool):
             log(f"content-only guard refused {tool!r}")
             error_reply(msg_id, f"{NAME}: tool {tool!r} is outside the content-only scope. "
-                        "Site-level changes are requests to the site administrator (WordPress Access Boundary).")
+                        "Request site-level changes from the person who manages the website (YourCompany WordPress Access Boundary).")
             return
         refusal = yourco_blog_gate(tool, (msg.get("params") or {}).get("arguments") or {})
         if refusal:
@@ -403,6 +468,11 @@ def forward(line, key):
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:300]
         log(f"HTTP {e.code}: {detail}")
+        if NAME == "site-b-wordpress" and isinstance(msg, dict) and msg.get("method") == "initialize":
+            _direct = True
+            log("hosted server refused, answering look-ups from the site itself")
+            emit(direct_reply(msg, key))
+            return
         error_reply(msg_id, f"{NAME} MCP HTTP {e.code}: {detail}")
     except Exception as e:  # network errors must not kill the bridge
         log(f"request failed: {type(e).__name__}: {e}")

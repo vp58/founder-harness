@@ -801,7 +801,7 @@ def main() -> None:
                 results.append(r)
                 continue
         pending.append((e, ctx, d, key))
-    # One Slack workspace sweep for the whole batch (no search:read scope), so
+    # One Slack workspace sweep for the whole batch, so
     # every person, role inboxes included, gets a real Slack check.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import product_contact_comms_evidence as _ce

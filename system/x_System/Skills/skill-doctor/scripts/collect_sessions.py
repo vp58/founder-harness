@@ -222,6 +222,8 @@ def parse_claude_session(path: Path, skill_names, include_subagents: bool):
         raw = path.read_text(errors="replace")
     except OSError:
         return None
+    if "PRIVATE-THREAD-DO-NOT-MINE" in raw:   # conversations/scripts/private_threads.py
+        return None
     if len(raw) > MAX_FILE_BYTES:
         raw = raw[:MAX_FILE_BYTES]
 
@@ -375,6 +377,8 @@ def parse_codex_session(path: Path, skill_names, include_subagents: bool):
     try:
         raw = path.read_text(errors="replace")
     except OSError:
+        return None
+    if "PRIVATE-THREAD-DO-NOT-MINE" in raw:   # conversations/scripts/private_threads.py
         return None
     if len(raw) > MAX_FILE_BYTES:
         raw = raw[:MAX_FILE_BYTES]

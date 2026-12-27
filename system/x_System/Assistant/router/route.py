@@ -60,7 +60,7 @@ except Exception:  # keep routing alive even if the quota helper moves
     parse_reset_time = lambda text, ref_now=None: (None, None)
 
 # Extra limit signals for non-Claude CLIs (Antigravity quota, Cursor, generic 429).
-BLOCK = re.compile(r"IneligibleTierError|no longer supported|not available (on|for) your (plan|tier)|not included in your weekly usage|plugins? (are )?blocked|org(anization)? policy|not entitled", re.I)
+BLOCK = re.compile(r"IneligibleTierError|no longer supported|not available (on|for) your (plan|tier)|not included in your weekly usage", re.I)
 EXTRA_LIMIT = re.compile(r"quota exceeded|resource.?exhausted|rate.?limit(ed)?|too many requests|\b429\b|usage cap|weekly usage limit reached|ActionRequiredError|claude (?:ai )?usage limit reached", re.I)
 
 

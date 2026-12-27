@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Choreography QA gate for HTML video compositions (HyperFrames and the YourCompany Studio kit).
 
-Why this exists: animation timing errors can cause the wrong object to move
-first, especially in short videos where dense sampling matters. The motion QA gate
+Why this exists: animations can break when the wrong object moves
+first, especially in short videos, so sub-second frame sampling is needed. The motion QA gate
 (motion_qa_gate.py) samples at 10 fps and checks layout (text overflow, collisions, paint order). It never
 asks WHEN each thing starts moving relative to the things it belongs to. This gate does.
 
@@ -19,7 +19,8 @@ How it works
      [mid_motion_reveal]    error  an element's tween starts while its scene or parent is still hidden, so
                                    it first appears already mid-move (the move "starts before the object").
      [label_before_object]  error  a label, pill or badge that sits ON an object (not its DOM child)
-                                   appears before that object does.
+                                   appears before that object does. In one app window ([data-ui]), a pop-up or page
+                                   drawn over the text is not an object it sits on.
      [line_before_source]   error  a connector or stroke starts drawing before the object it leaves from
                                    is visible.
      [effect_before_cause]  error  the object a connector points at appears or reacts before the line
@@ -93,6 +94,7 @@ SETUP_JS = r"""
   const scenes = [...root.querySelectorAll(sceneSel)];
   const sIdx = new Map(scenes.map((s, i) => [s, i]));
   const keyOf = (e) => { const parts = []; let n = e; while (n && n.nodeType === 1 && n !== root) { if (n.id) { parts.unshift('#' + n.id); break; } const p = n.parentElement; if (!p) break; parts.unshift(n.tagName.toLowerCase() + ':' + [...p.children].indexOf(n)); n = p; } return parts.join('>'); };
+  const order = new Map([...root.querySelectorAll('*')].map((e, i) => [e, i]));
   const info = els.map((e) => {
     const tag = e.tagName.toLowerCase();
     const c = cs(e);
@@ -106,7 +108,7 @@ SETUP_JS = r"""
     const allow = aw ? aw.getAttribute('data-qa-allow').split(',').map(s => s.trim()) : [];
     const beatEl = e.closest('[data-beat]');
     return {
-      key: keyOf(e), tag, par, scene: sc ? (sc.id || keyOf(sc)) : '', sceneIdx: sc ? sIdx.get(sc) : -1,
+      key: keyOf(e), tag, par, ord: order.get(e), win: order.has(e.closest('[data-ui]')) ? order.get(e.closest('[data-ui]')) : -1, scene: sc ? (sc.id || keyOf(sc)) : '', sceneIdx: sc ? sIdx.get(sc) : -1,
       text: ownText(e).slice(0, 50), hasContent: !!(e.children.length > 0 || tx.length > 0),
       desc: ownText(e) ? ownText(e).slice(0, 50) : (tx && tx.length <= 50) ? tx : (tx && e.children.length > 0 && [...e.children].every(ch => ch.tagName === 'SPAN')) ? tx.slice(0, 50) : (tag === 'img' ? 'image ' + (e.getAttribute('src') || '').split('/').pop() : shape),
       isText: ownText(e).length >= 2 || (e.children.length > 0 && [...e.children].every(ch => ch.tagName === 'SPAN') && tx.length >= 2),
@@ -315,8 +317,14 @@ def analyse(meta, times, setup, frames, ends, beats, rate):
             so = scene_on(o)
             if so is not None and VON[o] <= so + 1:
                 continue
+            # inside one app window: a pop-up or next page drawn over the text covers it, the text does not sit on it
+            same = info[t]["win"] >= 0 and info[t]["win"] == info[o]["win"]
+            if same and info[t]["ord"] < info[o]["ord"]:
+                continue
             f = min(T - 1, VON[o] + int(0.6 * rate))
             if not (visible(t, f) and visible(o, f)):
+                if same:  # the old page leaves as the new one arrives
+                    continue
                 f = VON[o]
                 if not visible(t, f):
                     continue
@@ -509,11 +517,11 @@ def main():
     sys.exit(2 if any(r.get("tool_error") for r in reports) else (1 if bad else 0))
 
 
-# Batch rendering: cap concurrent headless-Chrome QA runs at 3 while the run's render.py exists.
+# Batch render throttle: cap concurrent headless-Chrome QA at 3 while a batch render's render.py exists.
 # Delete this block and the _m5_hold() call to revert.
 def _m5_hold():
     import os as _o, importlib.util as _u
-    f = "__HOME__/VideoWork/batch-run/render.py"
+    f = "__HOME__/VideoWork/batch-render/render.py"
     if not _o.path.exists(f) or _o.environ.get("RENDER_FLEET") == "0":
         return None
     sp = _u.spec_from_file_location("fleet_render", f); m = _u.module_from_spec(sp); sp.loader.exec_module(m)

@@ -1,0 +1,11 @@
+{
+ "schema_version": 1,
+ "jobs": {
+  "signal-sync": {
+   "class": "data",
+   "what": "20-minute Signal sync, read-only (internal data sync; runs if you link Signal)",
+   "checks": [],
+   "noop_ok": true
+  }
+ }
+}

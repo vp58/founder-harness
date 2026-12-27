@@ -21,7 +21,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from founder_harness import network
+from founder_harness import models, network
 from founder_harness.network import linked, put
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -47,10 +47,12 @@ OWNER_QUESTIONS = (
     ("time_label", "A fixed label for times, or blank to use your time zone's own (CET in winter, CEST in summer)", "blank"),
     ("sign_off", "How you close an email (several allowed, split with |)", "Thanks,|Best,"),
     ("signature_title", "Your title line under your name, or blank", "CEO, Acme Freight"),
+    ("ai", "Which AI runs it: " + ", ".join(models.APPS) + ". You can switch at any time", "codex"),
 )
 OWNER_ORDER = ("name", "sign_off", "signature_title", "time_zone", "time_label", "work_hours", "work_email", "personal_email",
-               "company", "product", "domain", "approval", "approver_id", "discord_server", "slack_user_id", "assistant", "packs")
-OWNER_NOTES = {"approval": "where messages to you go: chat, or discord with the discord-bridge pack", "approver_id": "your own Discord user id",
+               "company", "product", "domain", "approval", "approver_id", "discord_server", "slack_user_id", "assistant", "ai", "ai_model", "packs")
+OWNER_NOTES = {"ai": "which AI runs this folder and its jobs. Change it with: harness model", "ai_model": "blank means the model that app picks itself",
+               "approval": "where messages to you go: chat, or discord with the discord-bridge pack", "approver_id": "your own Discord user id",
                "discord_server": "the id of your own Discord server; messages to you go nowhere else",
                "slack_user_id": "your own Slack member id, so your own messages are not taken for a reply"}
 # Owner settings that replace a stand-in everywhere in the files.
@@ -708,7 +710,7 @@ def _ask_owner(target: Path) -> dict:
     print("A few questions so the rules use your choices, not ours. Press Enter to skip any; change them later with: .harness/bin/harness owner\n")
     out = {}
     for key, question, example in OWNER_QUESTIONS:
-        default = _time_zone() if key == "time_zone" else ""
+        default = _time_zone() if key == "time_zone" else next((n for n in models.APPS if shutil.which(n)), "") if key == "ai" else ""
         hint = f" [{default}]" if default else f" (for example {example})"
         while True:      # a typo is asked again, so it never costs the other answers
             try:
@@ -727,12 +729,12 @@ def _ask_owner(target: Path) -> dict:
 def _check_owner(values: dict) -> dict:
     checks = {"work_email": r"[\w.+'-]+@[\w-]+(\.[\w-]+)+", "personal_email": r"[\w.+'-]+@[\w-]+(\.[\w-]+)+",
               "domain": r"[\w-]+(\.[\w-]+)+", "approver_id": r"\d{15,20}", "discord_server": r"\d{15,20}", "slack_user_id": r"[UW][A-Z0-9]{6,}", "time_zone": r"[A-Za-z_]+(/[A-Za-z0-9_+-]+)+|UTC",
-              "approval": r"chat|discord", "work_hours": r"\d{1,2}:\d{2}-\d{1,2}:\d{2}"}
+              "approval": r"chat|discord", "ai": "|".join(models.NAMES), "ai_model": models.MODEL, "work_hours": r"\d{1,2}:\d{2}-\d{1,2}:\d{2}"}
     for key, val in values.items():
         if key not in OWNER_ORDER:
             raise ValueError(f"no setting called {key}. Settings: {', '.join(OWNER_ORDER)}")
         if key != "packs" and not re.fullmatch(checks.get(key, r"[^\n\"]{0,120}"), str(val)):
-            raise ValueError(f"{val} does not look like a {key}")
+            raise ValueError(f"{val} is not one of {', '.join(models.NAMES)}" if key == "ai" else f"{val} does not look like a {key}")
         if key == "time_zone" and val:
             network._zone(str(val))      # a typo such as America/NewYork would stop every job
     return values
@@ -752,9 +754,13 @@ def run_owner(folder: Path, sets: list[str] | None = None) -> int:
     new = _check_owner(dict(s.split("=", 1) for s in sets if "=" in s))
     if "packs" in new:
         raise ValueError("turn packs on or off with: .harness/bin/harness packs --enable <name>")
+    if new.get("ai", current.get("ai")) != current.get("ai"):      # a model name of one app means nothing to another
+        new.setdefault("ai_model", "")
     was = [str(current[key]) for key in OWNER_FILLS if key in new and current.get(key) and current[key] != new[key]]
     result = init_brain(root, update=True, owner=new)
     network.apply(root, _zone_of(root))      # a new time zone moves the jobs too
+    if new.get("ai") and (why := models.problem(root, network.local(root), new["ai"], network._job_env(root))):
+        print(f"{_ai_name(root, new['ai'])} cannot run this folder yet: {why}. See: .harness/bin/harness model")
     print(f"Saved. {len(result.updated)} files picked up the change; {len(result.pending)} you edited wait in {PENDING}/ for a merge.")
     if was:      # a corrected address: what you wrote or edited is yours, so those files are named and not changed
         skip, left = {*network.APART, "node_modules"}, []
@@ -768,6 +774,86 @@ def run_owner(folder: Path, sets: list[str] | None = None) -> int:
         if left:
             print(f"{len(left)} files still say {' or '.join(was)}. They are yours or you edited them, so check which should change: {', '.join(sorted(left)[:10])}{' and more' if len(left) > 10 else ''}")
     return 0
+
+
+def _ai_name(root: Path, name: str) -> str:
+    label = models.APPS[name].label if name in models.APPS else "Your own AI command"
+    model = models.setting(root, "ai_model") if models.setting(root, "ai") else ""
+    return label + (f" ({model})" if model else "")
+
+
+def run_model(folder: Path, name: str | None = None, model: str | None = None, login: str | None = None, command: str | None = None) -> int:
+    """Show or change which AI runs this folder: its chats and every scheduled job, from the next run on."""
+    root = folder.expanduser().resolve()
+    if not (root / RECORD).is_file():
+        raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
+    mine = network.local(root)
+    if not name and model is None and login is None and command is None:
+        now, chosen = models.picked(root, mine)
+        print(f"{_ai_name(root, now)} runs this folder and its jobs" + ("" if chosen else ", because it is the first one found here. You have not picked one yet") if now else "No AI app was found on this computer")
+        for key, app in models.APPS.items():
+            why = models.problem(root, mine, key, network._job_env(root))
+            where = (mine.get("ai_login") or {}).get(key)
+            print(f"  {'*' if key == now else ' '} {key:8} {app.label:12} {why or ('ready' if app.signed_in else 'installed. Whether it is signed in cannot be checked from here')}" + (f", signed in from {where}" if where and where != "default" else "") + ("" if app.guarded else ". Its jobs cannot run commands, because the safety hooks do not run in it yet"))
+        print(f"  {'*' if now == models.CUSTOM else ' '} {models.CUSTOM:8} any other AI you can start with one command")
+        print("\nSwitch:             .harness/bin/harness model codex")
+        print("Pick the model:     .harness/bin/harness model claude --model <its name>")
+        print("Another login:      .harness/bin/harness model codex --login ~/.codex-work")
+        print("Something else:     .harness/bin/harness model custom --command 'my-agent --prompt {prompt}'")
+        return 0
+    name = name or models.picked(root, mine)[0]
+    if name not in models.NAMES:
+        raise ValueError(f"no AI called {name or 'that'}. Pick one of {', '.join(models.NAMES)}")
+    if name == models.CUSTOM and command is None and not mine.get("ai_command"):
+        raise ValueError("custom needs --command, such as: --command 'my-agent --prompt {prompt}'")
+    if name != models.CUSTOM and command is not None:
+        raise ValueError("--command goes with custom: harness model custom --command '...'")
+    if login is not None and name == models.CUSTOM:
+        raise ValueError("--login is for " + ", ".join(models.APPS) + ". Put the login of your own command in the command")
+    trial = json.loads(json.dumps(mine))      # tried first, so a choice that cannot work changes nothing
+    if command is not None:
+        try:
+            words = shlex.split(command)
+        except ValueError as exc:
+            raise ValueError(f"the command cannot be read: {exc}") from None
+        if not any("{prompt}" in w for w in words[1:]):
+            raise ValueError("the command needs {prompt} where the job's text goes")
+        trial["ai_command"] = words
+    if login is not None:
+        place = Path(login).expanduser().resolve() if login and login != "default" else None
+        if place and not place.is_dir():
+            raise ValueError(f"there is no login folder at {place}. Sign in there first: {models.APPS[name].login_env}={shlex.quote(str(place))} {name}")
+        trial.setdefault("ai_login", {})[name] = str(place) if place else "default"
+    if name in models.APPS and (found := shutil.which(name)):
+        trial.setdefault("ai_bin", {})[name] = found
+    if why := models.problem(root, trial, name, models.env(root, trial, network._job_env(root))):
+        raise ValueError(f"{models.APPS[name].label if name in models.APPS else 'your own command'} cannot run this folder yet: {why}. Nothing was changed")
+    same = models.setting(root, "ai") == name
+    want = {"ai": name, "ai_model": model if model is not None else models.setting(root, "ai_model") if same else ""}      # a model name of one app means nothing to another
+    _check_owner(want)
+    init_brain(root, update=True, owner=want)      # first, because this is the step that can refuse
+    with network._edit_local(root) as d:
+        d.update({k: trial[k] for k in ("ai_login", "ai_bin", "ai_command") if k in trial})
+    print(f"{_ai_name(root, name)} runs this folder now: its chats, and every scheduled job from its next run on.")
+    if name in models.APPS and not models.APPS[name].guarded:
+        print(f"The safety hooks do not run in {models.APPS[name].label} yet, so jobs that need commands stop and say so.")
+    if name == models.CUSTOM:
+        print("The safety hooks do not run in your own command, and nothing here limits what it does. A job runs with it only after --allow-commands.")
+    if network.shared(root) and network.roster(root):
+        print("Your other computers switch too once they take in this change. Pick the login on each: .harness/bin/harness model")
+    return 0
+
+
+def run_chat(folder: Path) -> int:
+    """Open the AI you picked in this folder, on the subscription you picked."""
+    root = folder.expanduser().resolve()
+    if not (root / RECORD).is_file():
+        raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
+    network._looked(root)
+    run = models.chat_command(root, network.local(root))
+    os.chdir(root)
+    sys.stdout.flush()
+    os.execvpe(run[0], run, network._job_env(root))
 
 
 def run_packs(folder: Path, enable: str | None = None, disable: str | None = None) -> int:
@@ -827,6 +913,10 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
     given = _check_owner(dict(s.split("=", 1) for s in owner or [] if "=" in s))
     asked = {} if update or given else _ask_owner(root)
     settings = {**asked, **given}
+    here = [n for n in models.APPS if shutil.which(n)]
+    unset = not update and not settings.get("ai") and not models.setting(root, "ai")
+    if unset and len(here) == 1:      # only one can run it, so there is nothing to ask
+        settings["ai"] = here[0]
     if packs:
         settings["packs"] = sorted(set(_owner_read(root / OWNER).get("packs") or []) | set(packs))
     result = init_brain(target, update=update, owner=settings or None)
@@ -849,6 +939,10 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
     if result.withdrawn:
         print(f"  {len(result.withdrawn)} files are no longer shipped, but you edited them, so they stay. Delete them if you do not need them:")
         print("\n".join(f"    {rel}" for rel in result.withdrawn[:20]))
+    if (ai := settings.get("ai")) and (why := models.problem(root, network.local(root), ai, network._job_env(root))):
+        print(f"  {_ai_name(root, ai)} cannot run this folder yet: {why}. See: .harness/bin/harness model")
+    if unset and len(here) > 1:
+        print(f"  Not picked yet: which AI runs it. Found here: {', '.join(models.APPS[n].label for n in here)}. Pick one: .harness/bin/harness model {'|'.join(here)}")
     print("\nNext:")
     print(f"  cd {shlex.quote(str(root))}")
     if not (root / VENV).exists():
@@ -857,7 +951,8 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
         print("  .harness/bin/harness owner    (your name, sign-off, time zone and other choices)")
         print("  .harness/bin/harness packs    (optional packs: marketing, video, CRM, team chat and more)")
     print("  .harness/bin/harness fill     (puts your email into the files, and keeps your company name in owner.yaml)")
-    print("  claude   (or codex, or gemini)")
+    print("  .harness/bin/harness model    (which AI runs it, and which subscription: change it any time)")
+    print("  .harness/bin/harness chat     (opens that AI in this folder)")
     print('  Say: "Interview me and fill in USER.md and SOUL.md."')
     print("\nNothing runs on a schedule until you turn it on: .harness/bin/harness schedules")
     print("More than one computer, or a server? .harness/bin/harness network")
@@ -1050,8 +1145,11 @@ def run_doctor(folder: Path) -> int:
         me = network.my_name(root)
         say(me in net["computers"], f"this computer is {me}, one of {len(net['computers'])}", f"this computer ({me}) is not on the list of computers. Join it from your clone: python3 -m founder_harness join")
         say(network.SYNC in network.installed(root), "it syncs with the others", "it does not sync on its own. Run .harness/bin/harness network sync now and then, or join again without --no-auto-sync")
-    apps = [a for a in ("claude", "codex", "gemini") if shutil.which(a)]
-    say(bool(apps), "agent found: " + ", ".join(apps), "no agent found. Install Claude Code, Codex or Gemini CLI")
+    mine = network.local(root)
+    ai, chosen = models.picked(root, mine)
+    why = models.problem(root, mine, ai, network._job_env(root)) if ai else ""
+    say(bool(ai) and not why, f"{_ai_name(root, ai)} runs this folder and its jobs" + ("" if chosen else " (you have not picked one yet: .harness/bin/harness model)"),
+        f"{_ai_name(root, ai)} cannot run this folder: {why}. Or pick another: .harness/bin/harness model" if ai else "no AI app was found. Install one of " + ", ".join(a.label for a in models.APPS.values()) + ", then pick it: .harness/bin/harness model")
     files = root / "x_System/Attachments"
     linked = [p.name for p in files.iterdir() if p.is_symlink() and p.is_dir()] if files.is_dir() else []
     print("  ok    files saved under x_System/Attachments/" + ", ".join(linked) + " go to a folder you linked. The rest stay on this computer" if linked

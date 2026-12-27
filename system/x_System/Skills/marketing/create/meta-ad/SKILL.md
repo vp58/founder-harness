@@ -13,13 +13,13 @@ exportable: true
 
 > **Copy default:** pick the lever each ad pulls (outcome, likelihood, time or effort) with `marketing/create/copy/value-equation/SKILL.md`, one lever per ad.
 
-> **The creative is the targeting (P0, rules `meta-ads-never-narrow-audience` and `meta-ads-recommendation-safety`).** When the approved campaign uses broad targeting (Advantage+ audience on, country, minimum age), the copy, on-screen text and spoken lines guide who Meta finds. Name the buyer and their desk-side job in the hook. Never pair a brief with interest, job-title or lookalike suggestions, and never propose swapping creative into a launched ad set: reserve new creative for the next approved test ad set. Copy that leads the landing page somewhere the page does not follow hurts lead quality, so match the ad promise to the page headline. Full checks: "Recommendation safety gate" in `marketing/meta-ads/SKILL.md`.
+> **The creative is the targeting (P0, rules `meta-ads-never-narrow-audience` and `meta-ads-recommendation-safety`).** Ad sets run broad (Advantage+ audience on, country, minimum age), so the copy, on-screen text and spoken lines decide who Meta finds. Name the buyer and their desk-side job in the hook. Never pair a brief with interest, job-title or lookalike suggestions, and never propose swapping creative into a launched ad set: new creative goes in next week's new test ad set. Copy that leads the landing page somewhere the page does not follow hurts lead quality, so match the ad promise to the page headline. Full checks: "Recommendation safety gate" in `marketing/meta-ads/SKILL.md`.
 
 Generates Meta Ads copy and creative briefs. Always produce 3-5 variants for A/B testing. Load product voice and positioning before writing.
 
 ## Before Writing
 
-- Judge paid Meta copy and taglines by results within the owner's approved brand guidelines. Test retired or off-message wording only with the owner's approval. See `marketing/meta-ads/SKILL.md` "Ad copy and taglines".
+- Paid Meta copy and taglines are test variables judged by results, never held back over retired or off-message wording. See `marketing/meta-ads/SKILL.md` "Ad copy and taglines".
 
 **Review recent content first:**
 - Scan `Efforts/Work/Create/meta-ad/` for the last 10 days of ad sets. Read them. Note hooks, angles, and copy patterns to avoid repeating.
@@ -137,8 +137,8 @@ The first line of primary text is everything. It determines if users stop scroll
 4. **Contrarian**: "You don't need more project management tools."
 5. **Before/after**: "Before YourCompany: 40-hour audit prep. After: 4 hours."
 
-**Base-rate shapes to test.** These opener patterns come from observational research on organic X posts. Treat them as hypotheses for testing. They are not proven on Meta. Each new test ad set carries at least one of them as a hook variant, placed after the target audience callout. Use the campaign's hook rate and cost per proven signup to decide which variants to keep. Full table: `writing_systems.py hooks`.
-- **Hidden price:** "Property managers: paying the plumber fast feels cheaper than digging up the warranty. It isn't."
+**Base-rate shapes to test.** From a 6,187-post X study: these openers beat the 16 percent base rate of viral posts in organic X data. They are not proven on Meta. Each new test ad set carries at least one of them as a hook variant, kept after your target-audience callout, and your own hook rate and conversion metrics decide. Full table: `writing_systems.py hooks`.
+- **Hidden price:** "[Audience]: [quick workaround] feels cheaper than [proper fix]. It isn't."
 - **Everybody wants, nobody wants:** "Everybody wants a tidy garden. Nobody wants to pull the weeds." Best fit for YourProduct: the boring part is the work YourProduct does.
 - **Don't, fact, instead:** "Don't spend the ninth writing late notices one by one. The replies are where the money is. Instead, send YourProduct the list."
 - **Stat shock:** only with a sourced number read that day. Never invent one.
@@ -182,12 +182,12 @@ Image Brief:
 
 ### YourProduct ad creative uses Character Bible v2
 
-When YourProduct has an approved character design, use the owner's current character guide and reference assets for every Meta ad image that shows it. Use the approved version consistently and avoid superseded visual styles.
+If YourProduct has an approved visual style guide or brand assets, follow the current approved version defined in your brand files rather than older or experimental variants.
 
 - **Look:** copy the colours, body shape, face and line style from the approved character guide word for word into the prompt.
 - **Image-to-image, always:** convert `bible-v2--turnaround-reference.webp` to PNG and pass it as `--reference`, and pass a fitting bible v2 scene (for office ads `bible-v2--d01-office-desk-working.webp`) as `--style-reference` to `image/character/scripts/generate_character.py` with `--body-plan biped --expected-paws 4`. The default style reference is not bible v2, so never leave it on default for ads.
 - **Keep all four paws visible.** A tablet held in both paws hides one and fails the paw check. Hold props in one paw.
-- **Reference run:** `x_System/Attachments/yourproduct-meta-ad-sample/bible-v2/` (1:1 and 9:16), shown on the YourProduct gallery under Meta ad creative samples.
+- **Reference run:** `x_System/Attachments/product-meta-ad-sample/bible-v2/` (1:1 and 9:16), shown on the YourProduct gallery under Meta ad creative samples.
 
 ## Output Format
 
@@ -225,7 +225,7 @@ Before handing off ad variants, verify:
 - [ ] Primary text, headline, and description all fit inside recommended limits, not merely the hard maximums
 - [ ] The core message lands before truncation in feed placements
 - [ ] CTA button choice matches the objective and the destination page intent
-- [ ] No claim, metric, or social proof exceeds what the loaded facts can support
+- [ ] No invented number, customer, quote, result, price or offer. Small inexact wording is not a finding: keep the version that will perform best (rule `marketing-copy-performance-first`)
 - [ ] No em dashes (---) anywhere in ad copy or image text. Zero exceptions.
 - [ ] The image brief names one clear focal idea and does not require overcrowded overlays
 - [ ] Design audit passed on ad creative images (run `x_System/Skills/utilities/design-auditor/SKILL.md` quick audit; no critical issues)
@@ -259,15 +259,15 @@ Rules:
 
 ## YourProduct is "they" and "them", never "it"
 
-Follow the product's documented pronoun rules consistently. Canon: `Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md`, Pronouns, and `Efforts/YourProduct/Brand/YourProduct - Brand Line.md`.
+Brand positioning requires gendered pronouns ("they"/"them"), not "it", for YourProduct. Canon: `Efforts/YourProduct/Brand/YourProduct - Voice and Tone.md`, Pronouns, and `Efforts/YourProduct/Brand/YourProduct - Brand Line.md`.
 
-Use the owner's approved YourProduct pronouns in ads, scripts, narration, subtitles, end cards, CTAs, headlines and primary text. If the brand uses they/them, follow these examples. Never "it" or "its". "Text them. Email them." not "Text it. Email it." "They email your vendors" not "It emails your vendors". Where a pronoun adds nothing, repeat the name: "Try YourProduct at product.example", not "Try it". Do not force "they" into every sentence: "YourProduct" plus a verb is always fine. "It" for other things (the leak, the work, the email) is unaffected. Before delivery, search the copy for "it" and "its" and check what each one refers to. Edit the live YourProduct website only with the owner's approval.
+In every YourProduct ad, script, narration line, subtitle, end card, CTA, headline and primary text, follow any product naming, pronoun, and style rules defined in your brand files, and verify compliance before delivery. Do not edit the live YourProduct website without the owner's explicit approval.
 
 ## Approval is never the headline
 
-Lead with the primary customer benefit and describe approval controls accurately when relevant. Give secondary features space in proportion to their importance to the buyer.
+Positioning rule: approvals are a minor supporting feature, not the lead message. YourProduct operates as an autonomous teammate that judges when human sign-off is needed, so approvals should not lead ads or subheadlines.
 
-For any YourProduct ad, video script, headline, subhead, primary text or end card: lead with the work YourProduct does as a teammate. Never make approval the hook, headline, subhead, end card or a pillar. Never show an Approve tap in every scene, and never write slogans such as "nothing sends until you approve" or "YourProduct drafts. You approve." One passing mention is the most, and only when it helps the story. Verify approval behavior against current public product documentation before making any claim. Canonical: rule `product-approval-not-headline` in rules.yaml; mechanical check `check_product_approval_headline` in `comms/outbound-consistency/scripts/email_qa_gate.py`.
+For any YourProduct ad, video script, headline, subhead, primary text or end card: lead with the work YourProduct does as a teammate. Never make approval the hook, headline, subhead, end card or a pillar. Never show an Approve tap in every scene, and never write slogans such as "nothing sends until you approve" or "YourProduct drafts. You approve." One passing mention is the most, and only when it helps the story. Approvals are an optional per-tool setting; YourProduct judges what needs a person's OK. Canonical: the approval-not-headline rule in rules.yaml and its mechanical check in `comms/outbound-consistency/scripts/email_qa_gate.py`.
 
 ## Taste checkpoint
 

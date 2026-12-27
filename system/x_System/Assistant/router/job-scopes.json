@@ -1,157 +1,15 @@
 {
- "_about": "Which subscription lane each scheduled job may use. The scheduler reads JOB_SCOPE from the job's own schedule file first, then this list by job name. company = business work, may use every configured account. personal = the owner's own tasks, wellness, personal email and this system itself, never uses a company-only account. unscoped or unknown = treated as personal. task_type is optional and names the router lane, for example video. Add a line for each job you turn on.",
+ "_about": "Which subscription lane each scheduled job may use. The scheduler reads JOB_SCOPE from the job's own schedule file first, then this file by job name. company = company business work; personal = personal tasks and vault maintenance; unscoped = treated like personal (fail closed). Add your own schedules here as you turn packs on.",
  "schema_version": 1,
  "jobs": {
   "accountability-coach-weekly": {
    "scope": "personal"
   },
-  "agency-admin": {
-
-   "scope": "company"
-  },
-  "aio-outreach-daily-cadence": {
-   "scope": "company"
-  },
-  "aio-outreach-daily-pulse": {
-   "scope": "company"
-  },
-  "aio-outreach-daily-send": {
-   "scope": "company"
-  },
-  "all-hands-prep": {
-   "scope": "company"
-  },
-  "auto-marketing-daily-slack": {
-   "scope": "company"
-  },
-  "auto-marketing-loop": {
-   "scope": "company"
-  },
-  "auto-marketing-report": {
-   "scope": "company"
-  },
-  "auto-marketing-research": {
-
-   "scope": "company"
-  },
-  "aws-partner-manager": {
-   "scope": "company"
-  },
-  "better-friend": {
-   "scope": "personal"
-  },
-  "personal-admin-followup": {
-   "scope": "personal"
-  },
-  "biz-explainer-weekly": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "site-b-aeo-page": {
-   "scope": "company"
-  },
-  "site-b-blog-post-publish": {
-   "scope": "company"
-  },
-  "site-b-blog-post-research": {
-   "scope": "company"
-  },
-  "site-b-blog-refresh": {
-   "scope": "company"
-  },
-  "site-b-weekly-email": {
-   "scope": "company"
-  },
-  "site-b-performance": {
-   "scope": "company"
-  },
-  "blog-refresh": {
-   "scope": "company"
-  },
-  "blog-refresh-measurement": {
-   "scope": "company"
-  },
-  "bofu-drift-sweep": {
-   "scope": "company"
-  },
   "call-prep": {
-   "scope": "unscoped",
-   "why": "covers every calendar, personal and work calls"
+   "scope": "company"
   },
-  "call-prep-qa": {
-   "scope": "unscoped",
-   "why": "QA of call-prep notes, same mix"
-  },
-  "content-admin-daily": {
-   "scope": "personal",
-   "why": "orchestrates company properties and Owner personal brand content together"
-  },
-  "content-candidate-builder": {
-   "scope": "personal"
-  },
-  "content-performance": {
-   "scope": "unscoped",
-   "why": "covers company sites and Owner's own channels"
-  },
-  "content-performance-weekly": {
-   "scope": "unscoped",
-   "why": "covers company sites and Owner's own channels"
-  },
-  "cx-chat-archive-sync": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "cx-chat-codex": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "cx-chat-coverage": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "cx-chat-reconciler": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "cx-thread-revival-sweep": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-
   "daily-nudge": {
-   "scope": "unscoped",
-   "why": "scans every system, personal and company"
-
-  },
-  "product-bd-pulse": {
-   "scope": "company"
-  },
-  "cfo-daily": {
-   "scope": "company"
-  },
-  "product-contact-review": {
-   "scope": "company"
-  },
-  "product-crm-audit": {
-   "scope": "company"
-  },
-  "product-daily-summary": {
-   "scope": "company"
-  },
-
-  "product-test-healthcheck": {
-   "scope": "company"
-  },
-  "product-weekly-summary": {
-   "scope": "company"
-  },
-  "demand-page-refresh": {
-
-   "scope": "company"
-  },
-  "disk-watchdog": {
-   "scope": "personal",
-   "group": "vault-system"
+   "scope": "personal"
   },
   "evening-recap": {
    "scope": "personal"
@@ -159,154 +17,16 @@
   "executive-coach-daily": {
    "scope": "personal"
   },
-  "executive-coach-weekly": {
-   "scope": "personal"
-  },
-
-  "founder-harness-daily": {
-   "scope": "personal"
-  },
-  "founder-harness-export": {
-   "scope": "personal"
-
-  },
-  "host-parity-check": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "inbox-triage-1pm": {
-   "scope": "personal"
-  },
-  "inbox-triage-learn": {
-   "scope": "personal"
-  },
-  "site-c-daily": {
-   "scope": "company"
-  },
-  "launch-ticker": {
-   "scope": "company"
-  },
-  "live-page-guard": {
-
-   "scope": "company"
-  },
-  "meeting-mining": {
-   "scope": "unscoped",
-   "why": "mines every meeting transcript source"
-  },
-  "midday-ping": {
-   "scope": "personal"
-  },
   "morning-pulse": {
    "scope": "personal"
   },
   "nightly-helper": {
-   "scope": "unscoped",
-   "why": "builds assets from personal and company sources"
-  },
-  "paid-ads-daily": {
-   "scope": "company"
-  },
-  "personal-app-daily": {
-   "scope": "personal"
-  },
-  "personality-entry-weekly": {
-   "scope": "personal"
-  },
-  "press-release-weekly": {
-
-   "scope": "company"
-  },
-  "yourco-bofu-page": {
-   "scope": "company"
-  },
-  "yourco-demand-page": {
-   "scope": "company"
-  },
-  "yourco-feature-sweep-discovery": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "yourco-feature-video-build": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "yourco-feature-video-sweep": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "yourco-video-daily": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "yourco-video-distribution-checkin": {
-   "scope": "company"
-  },
-  "yourco-youtube-thumbnail-check": {
-   "scope": "company"
-  },
-  "quota-reprobe": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "router-headroom-probe": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "second-brain-export": {
-   "scope": "unscoped",
-   "why": "exports the whole vault"
-
-  },
-  "seo-daily-agent": {
-   "scope": "company"
-  },
-  "seo-monthly-report": {
-   "scope": "company"
-  },
-  "speaking-slots-daily": {
-   "scope": "personal"
-  },
-  "speech-coach-weekly": {
    "scope": "personal"
   },
   "task-helper": {
    "scope": "personal"
   },
-  "team-spark-coach-daily": {
-   "scope": "company"
-  },
-  "vault-sync": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "routine-governor-weekly": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "video-system-weekly": {
-   "scope": "company",
-   "task_type": "video"
-  },
-  "voice-lab-weekly": {
-   "scope": "personal"
-  },
-  "weekly-catchup": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "weekly-podcast": {
-   "scope": "personal"
-  },
   "weekly-review": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "weekly-system-health": {
-   "scope": "personal",
-   "group": "vault-system"
-  },
-  "wellness-morning-prompt": {
    "scope": "personal"
   }
  }

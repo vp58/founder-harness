@@ -53,6 +53,8 @@ def tracked_skill_files() -> list[Path]:
         parts = Path(rel).parts
         if "gstack" in parts and parts.index("gstack") < len(parts) - 2:
             continue  # gstack sub-skills: top-level entry only
+        if "public_system" in parts:
+            continue  # Exclude package copies so they do not crowd the original skill out of the results.
         if (rs.VAULT / rel).is_file():
             files.append(rs.VAULT / rel)
     return sorted(files)
@@ -214,13 +216,13 @@ def render_resolver(recs: list[dict]) -> str:
 
 
 def register_missing_subjects(recs: list[dict], path: Path | None = None) -> list[str]:
-    """Register each active skill missing an entry in skill_subjects.yaml with
-
-
+    """Register new active skills missing from skill_subjects.yaml
+    to keep the subjects registry consistent with resolver lint.
+    Register each such skill with
     the default `[]` (not an entity skill) so the build itself closes the gap. Entity
     skills still set real subjects; unknown subjects still fail lint.
     Use the same "active" test as resolver lint (status not in INACTIVE).
-    Include free-text statuses such as "built, not scheduled" in both lint and registration,
+    A free-text status such as "built, not scheduled" requires both linting and registration,
     so education-video-weekly failed the Skill resolver Action 29 times in a row."""
     p = path or Path(__file__).with_name("skill_subjects.yaml")
     if not p.exists():

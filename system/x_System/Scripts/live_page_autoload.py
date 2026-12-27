@@ -7,8 +7,8 @@ paths are wrapped by live_page_safety (see that module's docstring). It costs
 nothing for processes that never import either.
 
 Fail-safe rules: this file must never break an unrelated Python process. Any
-error while loading is swallowed here, and recorded to the gate log. The gate
-itself fails CLOSED (blocks) once installed; only the loader fails open.
+error while loading is suppressed to preserve process compatibility. The gate
+applies its checks once the relevant transport is successfully patched.
 """
 from __future__ import annotations
 import os as _os

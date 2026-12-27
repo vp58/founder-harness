@@ -34,8 +34,10 @@ from pathlib import Path
 VAULT = next((p for p in Path(__file__).resolve().parents if (p / "x_System").is_dir()), Path("__HARNESS_HOME__"))      # this folder, wherever it is
 GET_SECRET = VAULT / "x_System" / "Scripts" / "get-secret.sh"
 SKILLS = VAULT / "x_System" / "Skills"
+# Use the account wrapper for Google access to protect sign-in files.
+GWS_ACCT = str(VAULT / "x_System/Scripts/gws-acct")
 
-INTERNAL_DOMAINS = {"company.example"}
+INTERNAL_DOMAINS = {"company.example", "other.example"}
 INTERNAL_PERSONAL = {"you@personal.example", "you@personal.example"}
 
 
@@ -71,13 +73,10 @@ def pull_gmail(attendees):
     results = {}
     any_hit = False
     blocked = []
-    for cfg, label in (("~/.config/gws-work", "work"), ("~/.config/gws-personal", "personal")):
-        env = os.environ.copy()
-        env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = os.path.expanduser(cfg)
+    for label in ("work", "personal"):
         params = {"userId": "me", "q": names_q, "maxResults": 5}
         code, out, err = _run(
-            ["__HARNESS_HOME__/x_System/Scripts/gws", "gmail", "users", "messages", "list", "--params", json.dumps(params)],
-            env=env)
+            [GWS_ACCT, label, "gmail", "users", "messages", "list", "--params", json.dumps(params)])
         if code != 0:
             blocked.append(f"{label}: {(err or 'error').strip()[:120]}")
             continue
@@ -106,13 +105,11 @@ def pull_drive(attendees, company):
     results = {}
     any_hit = False
     blocked = []
-    for cfg, label in (("~/.config/gws-work", "work"), ("~/.config/gws-personal", "personal")):
-        env = os.environ.copy()
-        env["GOOGLE_WORKSPACE_CLI_CONFIG_DIR"] = os.path.expanduser(cfg)
+    for label in ("work", "personal"):
         params = {"q": q, "pageSize": 5,
                   "fields": "files(id,name,mimeType,modifiedTime,webViewLink)"}
         code, out, err = _run(
-            ["__HARNESS_HOME__/x_System/Scripts/gws", "drive", "files", "list", "--params", json.dumps(params)], env=env)
+            [GWS_ACCT, label, "drive", "files", "list", "--params", json.dumps(params)])
         if code != 0:
             blocked.append(f"{label}: {(err or 'error').strip()[:120]}")
             continue
@@ -131,7 +128,7 @@ def pull_drive(attendees, company):
             "data": {"by_account": results, "blocked": blocked}}
 
 
-# ---------- Wispr Flow notetaker (local SQLite, read-only, if configured) ----------
+# ---------- Wispr Flow notetaker (local SQLite, read-only) ----------
 def pull_wispr_meetings(meeting_title, company, names):
     """Search local Wispr Flow meeting notes (read-only SQLite via wispr_meetings.py)
     for meetings matching title tokens, company, or attendee names. Source: wispr."""
@@ -276,7 +273,7 @@ def pull_github(subtype, attendees):
     if code != 0:
         if "404" in (err or out):
             return {"status": "unavailable",
-                    "error": "yourcompany/yourproduct 404 = wrong GitHub account. Switch: gh auth switch --user <account>"}
+                    "error": "yourcompany/yourproduct 404 = wrong GitHub account. Switch: gh auth switch --user owner"}
         return {"status": "unavailable", "error": (err or "gh api error").strip()[:200]}
     # recent PRs
     code, out, _ = _run([

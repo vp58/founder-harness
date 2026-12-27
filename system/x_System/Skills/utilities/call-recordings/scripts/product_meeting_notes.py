@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """Read one YourProduct notetaker meeting (summary plus full transcript), read-only.
 
-YourProduct ("YourProduct (AI notetaker)") joins Owner's calls, including calls hosted on other
-people's Zoom, and DMs them a short recap with a "Full notes" link:
+YourProduct ("YourProduct (AI notetaker)") can join meetings, including calls hosted on other
+people's Zoom, and send the participant a short recap with a "Full notes" link:
   https://product.example/workspace/meetings/<id>
-Find the link with slack_search.py (your notetaker DM channel), then run:
+Find the link with slack_search.py (the notetaker's DM channel), then run:
   product_meeting_notes.py <id or url> --out <file.txt>
 
 Signs in through "Continue with email" as you@company.example in a throwaway headless
-browser (only after the owner has allowed this sign-in). Each run
+browser (requires authorization under browser-access SKILL.md). Each run
 sends one sign-in email to that inbox, so run it once per meeting. The sign-in link
 is never printed. The page is only read: Export, Delete and sharing are never used.
 """
-import argparse, base64, html, json, os, re, subprocess, sys, time
+import argparse, base64, html, json, re, subprocess, sys, time
+from pathlib import Path
 
-ENV = dict(os.environ, GOOGLE_WORKSPACE_CLI_CONFIG_DIR=os.path.expanduser("~/.config/gws-work"))
+# Use the reviewed Google wrapper to protect existing sign-in files.
+GWS_ACCT = str(Path(__file__).resolve().parents[4] / "Scripts/gws-acct")
 ACCOUNT = "you@company.example"
 BASE = "https://product.example/workspace/meetings/"
 
 
 def gmail(verb, params):
-    r = subprocess.run(["__HARNESS_HOME__/x_System/Scripts/gws", "gmail", "users", "messages", verb, "--params", json.dumps(params)],
-                       capture_output=True, text=True, env=ENV, timeout=30).stdout
+    r = subprocess.run([GWS_ACCT, "work", "gmail", "users", "messages", verb, "--params", json.dumps(params)],
+                       capture_output=True, text=True, timeout=45).stdout
     return json.loads(r[r.index("{"):]) if "{" in r else {}
 
 
@@ -52,7 +54,7 @@ def clean(text):
     head = head.split("\nNotes\nSummary\n", 1)[-1]
     tr = tr.split("\nDash's voice\n", 1)[0]
     names = {n for n in re.findall(r"^\d\d:\d\d(?::\d\d)?\n+([A-Z][\w.'-]*(?: \([\w.]+\)| [A-Z][\w'-]+)?) ", tr, re.M)}
-    # "Name We ..." also matches as a two-word name: keep the shorter repeated form.
+    # "Speaker We ..." also matches as a two-word name: keep the shorter repeated form.
     names = {n for n in names if not any(n != m and n.startswith(m + " ") and "(" not in n for m in names)}
     out, ts = [], ""
     for l in (x.strip() for x in tr.split("\n")):

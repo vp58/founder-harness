@@ -1,0 +1,498 @@
+{
+ "jobs": {
+  "ai-search-digest-weekly": {
+   "asset_label": "weekly digest in the ChatSEO thread",
+   "checks": [
+    {
+     "channel_id": "100000000008751378",
+     "contains": "YourProduct in \\d+ of \\d+",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "what": "Monday 9 AM AI-search digest (which AI answers cite YourProduct) posted to the configured AI-search thread if the owner enables delivery"
+  },
+  "all-hands-prep": {
+   "checks": [],
+   "class": "reporter",
+   "noop_ok": true,
+   "what": "monthly all-hands slide prep and daily countdown nudges in the all-hands Discord thread; quiet outside the all-hands window"
+  },
+  "auto-marketing-hourly": {
+   "asset_label": "listing results in the Auto Marketing thread",
+   "checks": [
+    {
+     "channel_id": "100000000007156602",
+     "contains": ".",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 12,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "noop_ok": true,
+   "what": "standby Auto Marketing worker, daily at 10 AM in the configured time zone: works one row only when the primary loop is confirmed stopped, otherwise reports standby"
+  },
+  "auto-marketing-research": {
+   "retired": true,
+   "what": "use auto-marketing-hourly for scheduled marketing research"
+  },
+  "batch-content-publish": {
+   "_note": "publishes only slots the approval flow marked due; 'No slots due for publishing' is normal; skip the daily destination check when the queue is empty",
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "daily 8:55 AM publish of the approved content batch to LinkedIn, X and owner-blog, announced in the Discord content channel"
+  },
+  "site-b-explainer-weekly": {
+   "asset_label": "WEEKLY EXPLAINER post in the site-b video thread",
+   "checks": [
+    {
+     "channel_id": "100000000003221297",
+     "contains": "WEEKLY EXPLAINER|Auto-published to YouTube",
+     "kind": "discord"
+    }
+   ],
+   "class": "publisher",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "what": "weekly site-b explainer video published to YouTube and announced in the configured video thread only with the owner's approval"
+  },
+  "site-b-day2-check": {
+   "checks": [],
+   "class": "other",
+   "noop_ok": true,
+   "what": "one-time day-2 check for the configured site-b email campaign"
+  },
+  "site-b-verify-new-signups": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "daily at 9:20 AM, verify and stamp new site-b signups in HubSpot if the owner enables this integration"
+  },
+  "blog-llms-full-generator": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "generate the llms-full text for the blogs; second computer"
+  },
+  "site-b-aeo-page": {
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "site-b daily alternatives page; off until the owner enables it"
+  },
+  "site-b-product-video": {
+   "asset_label": "Auto-published notices in the site-b video thread",
+   "checks": [
+    {
+     "channel_id": "100000000003221297",
+     "contains": "Auto-published to YouTube",
+     "kind": "discord"
+    }
+   ],
+   "class": "publisher",
+   "expect": {
+    "by_hour": 9,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "build a site-b product video 3 times daily; automatic YouTube publishing and announcements in the configured video thread are off until the owner enables them"
+  },
+  "bootstrap-lint": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "3:15 AM check that the rule bootstrap builds, its tests pass, local instruction paths exist, and changed instructions do not clash"
+  },
+  "call-prep": {
+   "asset_label": "Call Prep post in the call prep channel",
+   "checks": [
+    {
+     "channel_id": "100000000006173581",
+     "contains": "Call Prep|external call",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 5,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "2 AM daily prep of external calls, including a notice when there are no calls; post to the configured call prep channel only if the owner enables delivery"
+  },
+  "card-readiness-recheck": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "every 15 minutes recheck that staged Approve cards are still ready"
+  },
+  "codex-discord-bridge": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "always-on bridge between Discord and Codex"
+  },
+  "content-candidate-builder": {
+   "_found": "Verify that an approval-ready draft reaches the content channel even when the run exits successfully. Check for blocked context checks if the draft is missing.",
+   "asset_label": "candidate post in the content channel",
+   "checks": [
+    {
+     "channel_id": "100000000001057723",
+     "contains": "candidate ready for your approval|Approval ready|LinkedIn draft for your review|LinkedIn candidate",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 20,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "build a daily LinkedIn post candidate at 6 PM and send it for approval in the configured content channel if the owner enables delivery"
+  },
+  "cx-chat-codex": {
+   "retired": true,
+   "what": "use cx-chat-coverage for chat coverage"
+  },
+  "cx-chat-reconciler": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "every 5 minutes reconcile cx-chat conversation queue state"
+  },
+  "daily-content-driver": {
+   "_found": "Check for quota deferrals or unverified backend availability when post variations are missing. Verify that the owner receives a failure alert.",
+   "asset_label": "post variations in the content driver thread",
+   "checks": [
+    {
+     "channel_id": "100000000000820359",
+     "contains": "Default pick|Passing variation|System:",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 11,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "8:15 AM daily social content system: writes the day's post variations and sends them to the configured content thread if the owner enables delivery"
+  },
+  "product-ai-answers-fanout": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "Monday 5 AM fan-out of YourProduct AI-answer questions; writes the AI answers data"
+  },
+  "product-crm-audit-catchup": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "hourly morning catch-up that reruns the YourProduct Daily 20 outreach audit if today's batch has not landed"
+  },
+  "product-experiment-sync": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "7:15 AM sync of the YourProduct ad experiments ledger; posts to the paid ads thread only at a decision point"
+  },
+  "product-marketing-tracker-sync": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "5:37 AM sync of the YourProduct marketing projects tracker"
+  },
+  "deploy-drift-check": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "8:20 AM check that deployed sites match their repos"
+  },
+  "disk-watchdog-mini": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "hourly disk space watch; alerts #errors only when low"
+  },
+  "filing-watch-example": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "one-off watch on an external filing; last runs interrupted, no plist"
+  },
+  "experiments-hub-sync": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "7:25 AM sync of the experiments hub"
+  },
+  "retired-icp-run": {
+   "retired": true,
+   "what": "one-off ICP run; check state availability if the run exits with code 74"
+  },
+  "feed-calendar-enrich": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "every 30 minutes, enrich calendar entries with matching CRM contacts if the owner enables this integration"
+  },
+  "feed-nightly-review": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "2:30 AM nightly review of the configured feed, if used"
+  },
+  "gamma-deck-publisher": {
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "Gamma deck publisher every 10 minutes; publishing is off until the owner enables it"
+  },
+  "google-ads-pulse": {
+   "asset_label": "Google Ads pulse in the Paid Ads Reporting thread",
+   "checks": [
+    {
+     "channel_id": "100000000007960898",
+     "contains": "Google Ads",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 9,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "7:35 AM Google Ads pulse posted to the Paid Ads Reporting Discord thread"
+  },
+  "campaign-send-watch": {
+   "asset_label": "send watch posts in the campaign thread",
+   "checks": [
+    {
+     "channel_id": "100000000005611493",
+     "contains": "Send Watch|Press Send|Sent:|Not scheduled|Holiday|holiday",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "noop_ok": true,
+   "what": "3x daily watch on an email campaign, posted to its Discord thread while the campaign runs"
+  },
+  "index-verify": {
+   "retired": true,
+   "what": "index verification is off until the owner enables it"
+  },
+  "email-db-backup": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "hourly backup of the internal email database"
+  },
+  "launch-calendar-daily": {
+   "checks": [],
+   "class": "reporter",
+   "noop_ok": true,
+   "what": "8:15 AM launch calendar daily update (launch ticker)"
+  },
+  "live-page-guard": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "every 30 minutes check that live pages are still up and not taken offline"
+  },
+  "meeting-mining": {
+   "checks": [],
+   "class": "data",
+   "noop_ok": true,
+   "what": "2:15 AM mining of meeting transcripts into vault notes and tasks"
+  },
+  "morning-pulse": {
+   "_found": "Verify that each daily brief finishes and reaches its destination. Check for backend quota deferrals if a brief is missing.",
+   "asset_label": "daily brief post in #daily-brief",
+   "checks": [
+    {
+     "channel_id": "100000000003674300",
+     "contains": "Daily Brief|\\*\\*(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, \\w+ \\d+",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "by_hour": 9,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "6:45 AM daily brief posted to the configured daily brief channel if the owner enables delivery"
+  },
+  "nightly-session-maintenance": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "4 AM cleanup of session state"
+  },
+  "personality-entry-weekly": {
+   "retired": true,
+   "what": "use accountability-coach-weekly for weekly personality entries"
+  },
+  "press-release-daily-ping": {
+   "checks": [],
+   "class": "reporter",
+   "noop_ok": true,
+   "what": "daily press release ping if enabled by the owner; check for interruption if the run exits with code 143"
+  },
+  "yourco-bofu-page": {
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "YourCompany bottom-of-funnel page build; second computer, announced in Slack #marketing-landing-pages (the check lives on marketing-websites-yourcompany-bofu-page)"
+  },
+  "yourco-feature-video-build-markdown": {
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "YourCompany feature video build; second computer"
+  },
+  "yourco-video-distribution-checkin": {
+   "asset_label": "YourCompany video project check-in in its thread",
+   "checks": [
+    {
+     "channel_id": "100000000003729042",
+     "contains": "YourCompany video project",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "what": "Monday 8:40 AM YourCompany video project check-in posted to the configured project thread if the owner enables delivery"
+  },
+  "quota-reprobe": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "hourly reprobe of agent subscription quota"
+  },
+  "router-headroom-probe": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "every 15 minutes probe of router headroom"
+  },
+  "second-brain-export": {
+   "checks": [],
+   "class": "publisher",
+   "noop_ok": true,
+   "what": "Saturday 5 AM legacy export: the older bundle on Cloudflare R2 and its hash on the company.example page (the Founder Harness repo is founder-harness-export)"
+  },
+  "seo-monthly-report": {
+   "checks": [],
+   "class": "reporter",
+   "noop_ok": true,
+   "what": "monthly (3rd, 9 AM) SEO report posted to the configured AI-search thread if the owner enables delivery"
+  },
+  "speaking-slots-daily": {
+   "asset_label": "speaking slots posts in its thread",
+   "checks": [
+    {
+     "channel_id": "100000000004656504",
+     "contains": ".",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "noop_ok": true,
+   "what": "9:30 AM daily speaking slots sweep; posts to its Discord thread only when there is news"
+  },
+  "task-helper-watchdog": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "every 30 minutes check that the task helper is alive"
+  },
+  "ultra-repair": {
+   "asset_label": "repair status in its thread",
+   "checks": [
+    {
+     "channel_id": "100000000009421060",
+     "contains": ".",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "noop_ok": true,
+   "what": "10:17 AM daily repair pass for Flow and Colab; at most one status a day in its Discord thread"
+  },
+  "video-system-weekly": {
+   "asset_label": "video system digest in its thread",
+   "checks": [
+    {
+     "channel_id": "100000000002999410",
+     "contains": ".",
+     "kind": "discord"
+    }
+   ],
+   "class": "reporter",
+   "expect": {
+    "min": 1,
+    "per": "week"
+   },
+   "what": "Friday 10 AM video system digest posted to the configured video system thread if the owner enables delivery"
+  },
+  "weekly-catchup": {
+   "checks": [],
+   "class": "watchdog",
+   "noop_ok": true,
+   "what": "five times daily re-fires weekly jobs whose calendar slot was missed"
+  },
+  "wellness-morning-prompt": {
+   "asset_label": "Good morning prompt in the Wellness thread",
+   "checks": [
+    {
+     "channel_id": "100000000002774536",
+     "contains": "Good morning",
+     "kind": "discord"
+    }
+   ],
+   "class": "sender_no_tap",
+   "expect": {
+    "by_hour": 7,
+    "days": "all",
+    "min": 1,
+    "per": "day"
+   },
+   "what": "5 AM daily wellness check-in prompt posted to the configured wellness thread if the owner enables delivery"
+  }
+ }
+}

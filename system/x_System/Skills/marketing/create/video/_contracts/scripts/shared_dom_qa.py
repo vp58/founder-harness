@@ -103,7 +103,7 @@ def run_shared_dom(project, json_outs=None):
     vl_agg, vl_heavy, vl_bars, vl_end_sig = {}, [], [], []
     vl_cf = vl.ZONES["content_fill"]
     tc_agg = {}
-    lg_runs = {}
+    lg_runs, lg_best = {}, {}
     ty_runs = {}
     tr_events, tr_cur = [], None
 
@@ -153,6 +153,8 @@ def run_shared_dom(project, json_outs=None):
 
                 if "legibility" in which:
                     for r in pg.evaluate(lg.SCAN_JS, [phone_w]):
+                        if r.get("win"):  # whole app window, see legibility_qa.py point 7
+                            lg.window_note(lg_best, r); continue
                         if r["phone"] >= (6.8 if r.get("quiet") else leg_floor):  # quiet app text, see legibility_qa.py point 6
                             continue
                         k = r["text"]
@@ -260,7 +262,7 @@ def run_shared_dom(project, json_outs=None):
     results.append({"gate": "text_clip", "rc": 0 if tc_res["pass"] else 1, "secs": per_secs, "tail": tc_lines[-6:]})
 
     # 3. legibility
-    lg_findings = []
+    lg_findings = lg.window_findings(lg_best, W, H)
     for txt, e in lg_runs.items():
         held = (e["t1"] - e["t0"]) + 0.5
         if held < 1.0:

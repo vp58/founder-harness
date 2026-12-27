@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for the voice-first system (motivation: "not using the actual voice guide seems like
-the root of the problem"). Offline: no model calls.
+"""Tests for the voice-first system, ensuring drafts always load and follow the actual voice
+guide. Offline: no model calls.
 
 Run: python3 x_System/Skills/marketing/voice-lab/scripts/test_voice_first.py
 """
@@ -13,8 +13,8 @@ vl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vl)
 
 SEP = "━" * 10
-POST = ("I wanted to make AI tools easier to use at YourCompany. "
-        "I started by looking at how many apps a single task required, and then I cut every step that did not need a person.")
+POST = ("Sample post about shipping work: teams often adopt new tools without checking daily habits. "
+        "Keeping workflows inside existing tools lowers friction and makes consistent adoption much easier.")
 
 
 class Base(unittest.TestCase):
@@ -79,6 +79,46 @@ class Receipts(Base):
         rid = self._voice("linkedin")
         self.assertIsNotNone(vl.voice_receipt(rid, "x"))
         self.assertIsNone(vl.voice_receipt(rid, "email"))
+
+    def test_same_run_retries_only_reuse_fresh_double_pass(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        draft = self.tmp / "draft"
+        draft.write_text(POST)
+        args = SimpleNamespace(file=str(draft), channel="blog", voice_receipt="a", locked=None)
+        receipt = {"family": "longform", "id": "a"}
+        def run(code=0):
+            with self.assertRaises(SystemExit) as cm:
+                vl.cmd_slop(args)
+            self.assertEqual(cm.exception.code, code)
+        with patch.object(vl, "voice_receipt", return_value=receipt), \
+             patch.object(vl, "voice_pack", return_value=(None,None,"guide",None)) as pack, \
+             patch.object(vl, "run_claude", return_value='{"verdict":"PASS"}') as judge, \
+             patch("builtins.print"):
+            run()
+            run()
+            self.assertEqual(judge.call_count, 2)
+            self.assertEqual(json.loads(vl.LEDGER.read_text().splitlines()[-1])["calls_avoided"], 2)
+            pack.return_value = (None,None,"new guide",None)
+            run()
+            receipt["locked"] = ["new lock"]
+            run()
+            receipt["id"] = "b"
+            run()
+            draft.write_text(POST + " ")
+            run()
+            self.assertEqual(judge.call_count, 10)
+            args.fresh = True
+            judge.return_value = '{"verdict":"FAIL"}'
+            run(3)
+            args.fresh = False
+            run(3)
+            self.assertEqual(judge.call_count, 14)
+            judge.return_value = '{"verdict":"PASS"}'
+            with patch.object(vl, "now", return_value="2000-01-01T00:00:00+00:00"):
+                run()
+            run()
+            self.assertEqual(judge.call_count, 18)
 
     def test_slop_holds_without_voice_receipt(self):
         f = self.tmp / "d.txt"; f.write_text(POST)

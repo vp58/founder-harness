@@ -1,0 +1,185 @@
+{
+ "about": "Which app the user is in, for feature_surface_qa.py decide. Expected answers were written from each feature's evidence before the model ran. Text is the evidence as decide reads it. Run test_feature_surface.py --judge. Never change an expected answer to make it pass; fix the reasoning.",
+ "words": "A Slack app feature lives on the Slack surface and must be shown inside Slack.",
+ "viewer_cases": [
+  {
+   "id": "slack-cut-rejected",
+   "video": "~/VideoWork/masters/yourco-feat-slack-app-whatsnew/r7/Task management in Slack - next task, comments and My Work in the YourCompany app - 16x9.mp4",
+   "surface": [
+    "slack"
+   ],
+   "seconds": [
+    2.1,
+    35.7,
+    39.9,
+    44.1,
+    48.3
+   ],
+   "expect": "fail",
+   "why": "A rejected review cut: pop-ups titled YourCompany float alone, with no Slack window."
+  },
+  {
+   "id": "slack-window-drawn",
+   "video": "~/VideoWork/scratch/yourco-feat-slack-app-updates-std/r6/raw-yourco-feat-slack-app-updates-std.mp4",
+   "surface": [
+    "slack"
+   ],
+   "seconds": [
+    5.8,
+    9.7,
+    29.2,
+    40.9,
+    48.7
+   ],
+   "expect": "pass",
+   "why": "An earlier cut: the same pop-ups over a full Slack window."
+  }
+ ],
+ "cases": [
+  {
+   "id": "slack-app",
+   "source": "videos/yourco-feat-slack-app-whatsnew",
+   "expect": {
+    "main": "slack",
+    "must": [
+     "slack",
+     "web"
+    ],
+    "never": [
+     "chatgpt",
+     "api",
+     "mobile",
+     "teams"
+    ]
+   },
+   "why": "Home tab, next task and Add comment are all in Slack. The comment is saved as a normal YourCompany comment, so its result also shows on the web run.",
+   "text": "Feature: Next task, comments and My Work in the YourCompany Slack app\nBefore this release: Product code prior to this release (baseline snapshot before the update)\n- Complete a task from Slack, answers included | before: Complete Task button in Slack since January 2021 | now: Same\n- Approve or reject from Slack | before: Approve and Reject buttons since November 2020 | now: Same\n- Get a Slack message when work is assigned or due, and open it | before: One message for each assignment, due task and approval since November 2020 | now: Same, and now kept up to date (see sync)\n- Read a comment that mentions you, replies to you or is on your task, as a Slack message | before: The message quoted the comment since November 2020 | now: Same, with formatting fixed\n- Open a run's task list in Slack | before: Since February 2021 | now: Same\n- Completing a task opens the next open task | before: Completing a task went back to the run's task list | now: The next open task opens by itself, when the task was opened from the run's list\n- Previous and Next buttons, with your place in the run | before: No such buttons and no position | now: Previous, Next and Task 3 of 6\n- Buttons read Complete and next, and All tasks | before: Complete Task and Close | now: Complete and next, and All tasks\n- See a task's comments inside the task | before: The task in Slack showed no comments. You opened the web app to read them | now: The 5 newest comments show under the task\n- Write a comment from Slack | before: Only in the web app. The Slack app had no comment button | now: Add comment, then Post. It is saved as a normal YourCompany comment\n- My Work in the app's Home tab, grouped by due date | before: No Home tab. Work reached Slack only as separate messages | now: One list of up to 20 items, with View on each\n- Messages about finished work are crossed out | before: Crossed out when you completed the work in Slack yourself or clicked View | now: Crossed out when anyone finishes it, anywhere\n- On all plans, connected by an administrator | before: Same | now: Same. Live for every organization, with nothing to reinstall\n# Claims: what changed in the YourCompany Slack app\nFeature: \"Next task, comments and My Work in the YourCompany Slack app\". Title: \"Task management in Slack: next task, comments and My Work in the YourCompany app\". Title slide: \"Slack app update: next task, comments and My Work\".\n\n`BEFORE-AFTER.json` is the source for every claim: each ability, whether it is new, improved or already there, the proof, and which script and screen line uses it. An ability marked \"already\" is only ever spoken of as something you could already do.\n\nEditorial rule: never present already-existing capabilities as newly launched features.\n\n| Ability | Status | Before | Now | Since |\n|---|---|---|---|---|\n| Complete a task from Slack, answers included | already | Complete Task button in Slack since January 2021 | Same | 2021-01-22 |\n| Approve or reject from Slack | already | Approve and Reject buttons since November 2020 | Same | 2020-11-25 |\n| Get a Slack message when work is assigned or due, and open it | already | One message for each assignment, due task and approval since November 2020 | Same, and now kept up to date (see sync) | 2020-11-20 |\n| Read a comment that mentions you, replies to you or is on your task, as a Slack message | already | The message quoted the comment since November 2020 | Same, with formatting fixed | 2020-11-23 |\n| Open a run's task list in Slack | already | Since February 2021 | Same | 2021-02-12 |\n| Completing a task opens the next open task | new | Completing a task went back to the run's task list | The next open task opens by itself, when the task was opened from the run's list | 2026-10-27 |\n| Previous and Next buttons, with your place in the run | new | No such buttons and no position | Previous, Next and Task 3 of 6 | 2026-10-27 |\n| Buttons read Complete and next, and All tasks | improved | Complete Task and Close | Complete and next, and All tasks | 2026-12-21 |\n| See a task's comments inside the task | new | The task in Slack showed no comments. You opened the web app to read them | The 5 newest comments show under the task | 2026-10-28 |\n| Write a comment from Slack | new | Only in the web app. The Slack app had no comment button | Add comment, then Post. It is saved as a normal YourCompany comment | 2026-10-28 |\n| My Work in the app's Home tab, grouped by due date | new | No Home tab. Work reached Slack only as separate messages | One list of up to 20 items, with View on each | 2026-11-05 |\n| Messages about finished work are crossed out | improved | Crossed out when you completed the work in Slack yourself or clicked View | Crossed out when anyone finishes it, anywhere | 2026-10-28 |\n| On all plans, connected by an administrator | already | Same | Same. Live for every organization, with nothing to reinstall | 2026-11-05 |\n\nSources read 2026-12-24: product code and its history, issue tracker tickets, the engineering release posts in Slack, the [release article](https://company.example/help/navigate-comment-and-complete-tasks-without-leaving-slack/) and the [Slack app doc](https://company.example/help/docs/slack-app/).\nNot checked: Microsoft Teams, external directory listings, archived help pages, or historical launch emails.\n\nApp windows are redrawn from real screenshots of the Slack app in the brand's own type and colors. Names, runs, tasks, answers and comments are illustrative. The people are generated images, not real people, customers or staff (`REFERENCES.md`). The Allow step is a simplified form of Slack's permission page.\nClosing line: the brand's standard call to action. Voice: approved narrator, one take. Music: approved library bed."
+  },
+  {
+   "id": "chatgpt-plugin",
+   "source": "videos/yourco-feat-chatgpt-plugin-ui",
+   "expect": {
+    "main": "chatgpt",
+    "must": [
+     "chatgpt",
+     "web"
+    ],
+    "never": [
+     "slack",
+     "teams",
+     "mobile"
+    ]
+   },
+   "why": "The person types in a ChatGPT chat. The Approve page and the run it starts or completes are in YourCompany.",
+   "text": "Feature: Start runs and complete tasks from ChatGPT with the YourCompany plugin\n# Claims\n\nSources read fresh on 2026-12-23:\n- SLACK: https://link.example/removed (launch announcement)\n- HELP: https://company.example/help/yourcompany-now-available-as-a-chatgpt-plugin/ (Nov 24, 2026)\n- DOC: https://company.example/help/docs/mcp-server/\n- TRACKER: release tracking tickets (all Done)\n- CODE: the YourCompany permission screen source\n\n| Line or picture | Source |\n|---|---|\n| Start runs and complete tasks from ChatGPT with the YourCompany plugin | SLACK, HELP |\n| A plugin connects ChatGPT to another app | Plain definition |\n| Before: do it in YourCompany, or set up a custom connection yourself | DOC (custom app set up in ChatGPT) |\n| Open the plugin, connect it, sign in with your YourCompany login, click Approve | HELP, SLACK |\n| Ask what is assigned to you, ChatGPT lists your tasks | HELP, SLACK |\n| It can fill in form fields and complete tasks | HELP, SLACK, TRACKER |\n| Ask for a new run of a workflow you can access | HELP |\n| All plans, for Admins, Builders and Users | HELP |\n| It only sees and changes what you are allowed to | HELP |\n| \"Varies by ChatGPT plan\" (on screen): plugin access also depends on your ChatGPT plan | DOC |\n\n## Left out on purpose\n- Action-confirmation details are left out of the short overview.\n- Guests cannot connect, and it will not connect when AI features are turned off (HELP). The video names the three roles that can."
+  },
+  {
+   "id": "mobile-sign-in",
+   "source": "https://company.example/help/smoother-sign-in-on-the-mobile-app-with-sso-and-browser-auth/",
+   "expect": {
+    "main": "mobile",
+    "must": [
+     "mobile"
+    ],
+    "never": [
+     "slack",
+     "chatgpt",
+     "teams",
+     "api"
+    ]
+   },
+   "why": "The person opens the phone app and taps sign in. The phone's browser opens in the middle.",
+   "text": "Help center: Smoother sign-in on the mobile app with SSO and browser auth (https://company.example/help/smoother-sign-in-on-the-mobile-app-with-sso-and-browser-auth/)\nSigning in to the YourCompany mobile app on iPhone and Android just got smoother. The app now uses your phone’s browser for authentication, which can make signing in faster. Your password manager works there too, and so do passkeys if your sign-in provider supports them.\nWhat changed\nTwo improvements to mobile sign-in:\nPersistent sessions.  The app keeps you signed in between sessions, so you won’t need to sign in again often.\nBrowser-based authentication.  When you sign in with Google, Microsoft, or your company’s SSO provider, the app opens your phone’s browser (Safari on iPhone, Chrome on Android). If you’re already signed in to your identity provider there, signing in to YourCompany is often just a tap or two.\nHow it works\nOpen the YourCompany app on your iPhone or Android device.\nTap  Google ,  Microsoft , or  Sign-in with SSO . For SSO, enter your work email and tap  Sign-in .\nYour phone’s browser opens to your identity provider. Finish signing in there; if you’re already signed in, confirm your account with a tap.\nThe browser returns you to the app, signed in and ready to go.\nBecause the sign-in happens in your phone’s browser, your saved passwords and browser-based SSO sessions are available there. Your password manager works too, and so do passkeys if your sign-in provider supports them.\nWho benefits\nBrowser sign-in with Google and Microsoft is available on  all plans , on both iPhone and Android. SSO sign-in works for organizations that have SSO set up. There’s nothing to update or configure on your phone: it’s already live in the app.\nFor more details on the mobile apps, see the  YourCompany iOS App for iPhone  and  YourCompany Android App  help articles."
+  },
+  {
+   "id": "android-run-workflow",
+   "source": "https://company.example/help/docs/android-app/",
+   "expect": {
+    "main": "mobile",
+    "must": [
+     "mobile"
+    ],
+    "never": [
+     "web",
+     "slack",
+     "chatgpt",
+     "api"
+    ]
+   },
+   "why": "Second mobile case, from the help center. Every step is a tap in the Android app.",
+   "text": "Feature: Run a workflow and complete its tasks in the YourCompany Android app\nHelp center: YourCompany Android App (https://company.example/help/docs/android-app/)\nRun workflows\nTo  run a workflow  tap on the + button in the top right corner and select Run a workflow.\nHere you can see the list of all the workflows in your organization. Scroll or use the search box to find the one you want to run.\nOnce you’ve selected a workflow, give your workflow run a name.\nOptional:  Assign someone (or a group) and give it a due date.\nClick  Run Workflow  at the bottom of your screen and you’re all set, your workflow run has been created.\nCreating Pages, Forms and Folders\nYou can create and edit  Pages ,  Forms  and  Folders  by clicking the  + button  in the top right corner\nNotifications\nSince they are push notifications, you’ll receive them to alert you to important tasks that need to be dealt with right away. If you tap the notification, it will take you straight to the workflow run in question.\nIf someone @mentions in a comment you’ll also get a notification. This works in the same way as  email notifications  in the browser version.\nNote:  You will only receive push notifications when you are not actively working on the browser and are away from your desk.\nSettings\nClick your profile icon in the top right corner for additional settings and actions.\nHere you will have access to:\nOrganization Settings\nManage and Switch Organizations\nUser Profile settings\nUser Guide (Where you can search our  Knowledge Base  for help)\nContact Support\nLogout\nAdditional actions\nYou can access your  Private Library ,  Scheduled workflows , and tags by expanding the left panel in your Library.\nThe mobile app covers most day-to-day tasks. To do any of the following, log in to the browser version of YourCompany:\nView or change billing details, or change plans\nIf you come across any challenges, get in touch with our  support team .\nNote  that the app only works in online mode.\nDownload the app\nDownload the app now from the   Google Play Store!"
+  },
+  {
+   "id": "schedule-disable",
+   "source": "videos/yourco-feat-schedule-disable",
+   "expect": {
+    "main": "web",
+    "must": [
+     "web"
+    ],
+    "never": [
+     "slack",
+     "api",
+     "mobile",
+     "chatgpt",
+     "email"
+    ]
+   },
+   "why": "Disable, Enable and Run history are buttons in the YourCompany web app.",
+   "text": "Feature: Pause a scheduled workflow and see every run it started\n# Claims: Pause (disable) a scheduled workflow and see every run it started\nFeature: \"Pause a scheduled workflow and see every run it started\" (this is also the title slide on the first frame).\nTitle: \"Recurring task management: pause a scheduled workflow and see every run it started\" (title selected from keyword volume and difficulty research). Drive file names: the title with \" - \" for \":\", then \" - 16x9.mp4\" and \" - 9x16.mp4\".\nBuilt on the what, why, how, where framework (script-writing-system.md section 7).\n\nJudge verdict: FEATURE (auditor upheld).\n\nSources, read 2026-12-07 and re-verified 2026-12-22:\n- Help center, published 2026-12-07, all plans, re-read live 2026-12-22: https://company.example/help/pause-scheduled-workflows-and-view-their-full-run-history/\n  - Open any scheduled workflow and click Disable, right next to the Update button. The schedule stops starting new runs immediately, and a \"Disabled since\" banner confirms it is paused.\n  - Everything stays as you left it: the workflow itself, assignees, due dates, and repeat rules are all preserved. You can still edit the schedule while it is disabled, and saving will not trigger any runs.\n  - When ready to resume, click Enable. The schedule picks up at its next run from the current time. Runs it would have started while it was off are skipped, so there is no catch-up stampede filling your inbox with overdue work.\n  - Copying a disabled schedule gives you a disabled copy, so nobody accidentally restarts what someone else paused.\n  - Anyone who can edit the schedule can disable or enable it.\n  - Under each scheduled workflow there is now a Run history that lists every run the schedule has started, newest first. Each entry links to the run. If the run has since been completed, archived, or deleted, the entry shows when, and who did it when that person's account is still available.\n  - The history goes back as far as 2018, paginated with Newer and Older buttons. If you can view all of the workflow's runs, you see the full history.\n  - The Scheduled view in the Library is now sortable and filterable too. Sort by name, workflow, repetition, start date, or due date, and filter by schedule name, workflow, assignee, repetition, start date, or due date to find the schedule you need.\n- Internal launch announcement: https://link.example/removed  - Thread update verified: the new sortable, filterable Scheduled view is live.\n  - Scope check: The \"Disabled since\" banner shows the date, not who disabled it, so the script and visuals never claim the banner shows who disabled it.\n- Internal release readiness check: https://link.example/removed\n  - Support thread verified as clear.\n  - Engineering issue tracker verified: no blocking regressions reported.\n  - Support channels reviewed: no new customer issues affecting this feature.\n\n| Claim (VO or screen) | Source line |\n|---|---|\n| YourCompany now lets you pause a scheduled workflow and see every run it has started | Help Center article title and opening; launch post |\n| A scheduled workflow starts its own runs, every day, week or month | Help docs, scheduled workflow runs: https://company.example/help/docs/scheduled-workflow-runs/ |\n| Until now, pausing one meant changing its timing, or deleting it and rebuilding it later | Launch post and Help Center opening (what people did before Disable existed) |\n| Turn it off and back on, and keep every setting (workflow, assignees, due dates, repeat rules) | Help Center: \"Everything stays exactly as you left it: the workflow itself, assignees, due dates, and repeat rules are all preserved.\" |\n| Click Disable, right next to Update | Help Center: \"Open any scheduled workflow and click Disable, right next to the Update button.\" |\n| New runs stop right away; a banner shows the date it was turned off | Help Center: \"The schedule stops starting new runs immediately, and a 'Disabled since' banner confirms it's paused.\" (Date only, never who disabled it.) |\n| It stays in the Library's Scheduled view, where you can sort and filter | Help Center: \"The Scheduled view in the Library is now sortable and filterable too...\" and the launch announcement |\n| Click Enable; it picks up at the next run from now, missed runs are skipped, nothing piles up | Help Center: \"The schedule picks up at its next run from the current time. Runs it would have started while it was off are skipped...\" |\n| Run history lists every run it has started, newest first, with a link to each one | Help Center: \"...lists every run the schedule has started, newest first. Each entry links to the run.\" |\n| See when each was completed, archived or deleted, as far back as 2018 | Help Center: \"If the run has since been completed, archived, or deleted, the entry shows when... The history goes back as far as 2018, paginated with Newer and Older buttons.\" |\n| On all plans, in every scheduled workflow | Help Center plan line (all plans); \"Under each scheduled workflow there's now a Run history\" |\n| Close: the brand's standard call to action | Brand closing line |\n\nLeft out on purpose: API and MCP edge cases, advanced recurrence details, copying a disabled schedule, editing while off, and audit fields not shown in the UI. No middleware named. No customer, person or company is shown or implied.\n\nOn-screen data is illustrative: schedules \"Monthly invoice\", \"Opening checks\", \"Safety walk\", \"Stock count\", \"Access review\"; workflow \"Create an Invoice\"; \"Disabled since Dec 7\"; \"Started 9:00 AM\"; run history names, dates and states. The app screens are motion recreations based on the Help Center screenshots, not captures.\nGenerated image used: `closing` only (ceramic paused desk calendar, made for this video). Log: `REFERENCES.md`.\nVoice: approved narrator, one new take for this script. Music: original instrumental bed made for this video.\nOn-screen site text: \"company.example\" on the \"On all plans\" scene. The closing scene carries the YourCompany logo."
+  },
+  {
+   "id": "page-comments",
+   "source": "videos/yourco-feat-page-comments-std",
+   "expect": {
+    "main": "web",
+    "must": [
+     "web"
+    ],
+    "never": [
+     "api",
+     "chatgpt"
+    ]
+   },
+   "why": "Other direction: Slack, Teams, email and phone alerts are named in the evidence, but the comment is written on the page in the web app.",
+   "text": "Feature: Comment on any page and mention a teammate\n# Claims\n\nSources read fresh on 2026-12-23:\n- SLACK: https://link.example/removed (Nov 13, 2026, launch announcement)\n- HELP: https://company.example/help/comment-on-pages-with-mentions/ (Nov 17, 2026)\n- COMMENTS: https://company.example/help/docs/comments/ (Dec 17, 2026)\n- PAGES: https://company.example/help/docs/pages/\n- LINEAR: https://link.example/removed and https://link.example/removed (Done)\n\n| Line or picture | Source |\n|---|---|\n| You can now comment on any page and mention a teammate | SLACK, HELP |\n| A page is a document your team reads, like a policy, a handbook or a how-to guide | PAGES. Plain definition |\n| Until now, a page had no place to ask a question | SLACK, HELP (comments existed on workflow runs, not on pages) |\n| You ask under the page and the answer stays there | HELP (comments sit under the page content) |\n| Open any page you can view, scroll down to Comments, type | HELP |\n| Type the at sign, pick a name, click Send | HELP, COMMENTS |\n| The page owner and anyone you mention are notified, in their inbox and by email, Slack or Microsoft Teams | HELP, COMMENTS |\n| The link opens the page at your comment | HELP, LINEAR |\n| Click Reply in the inbox, and the reply shows under the page | HELP |\n| All plans, on every page you can view | HELP |\n\n## Left out on purpose\n- Replying to the email itself does not post a comment, so the video only shows Reply in the inbox.\n- UI tab names subject to change and ambiguous @-mention scoping details are left unspecified rather than over-claimed.\n- No paper clip: page comments do not take files."
+  },
+  {
+   "id": "page-markdown-api",
+   "source": "videos/yourco-feat-page-markdown-api",
+   "expect": {
+    "main": "api",
+    "must": [
+     "api",
+     "web"
+    ],
+    "never": [
+     "slack",
+     "mobile",
+     "email",
+     "chatgpt"
+    ]
+   },
+   "why": "The caller sends Markdown from code or an AI agent. The published page shows in YourCompany.",
+   "text": "Feature: Edit YourCompany Pages with Markdown through the API\n# Claims\n\nSources read fresh on 2026-12-22:\n- HELP: https://company.example/help/edit-pages-with-markdown-through-the-api-and-mcp/ (Dec 17, 2026)\n- SLACK: https://link.example/removed API: https://public-api.company.example/api/v1.1/docs/index.html#tag/page-revisions/PUT/pages/{pageId}/revisions/{revisionId}/markdown\n- LINEAR: release tracking ticket (Done)\n- MCP: https://company.example/help/connect-any-mcp-client-to-yourcompany-no-setup-required/ (Nov 11, 2026)\n\n| Line or picture | Source |\n|---|---|\n| You can now edit a YourCompany page by sending it Markdown through the API | HELP, SLACK, API |\n| Markdown is plain text with simple marks for things like headings and lists | HELP lists headings, lists, tables, links and code. Common definition of Markdown |\n| The API is how other software talks to YourCompany | API. Plain definition |\n| Until now, software could read a page as Markdown but could not write one back | HELP and SLACK (writing Markdown was added alongside existing read support). The claim is limited to Markdown: other page edits through the API existed before |\n| Your AI agent, or your own code, can update a whole page in one go | LINEAR (full-page update in one call), HELP (AI assistants and custom integrations) |\n| Start a draft, read it as Markdown, send the whole document back, publish | HELP steps, API (create revision, get Markdown, put Markdown, publish) |\n| Only the blocks you changed are rewritten, everything else keeps its formatting | HELP |\n| Publishing makes the draft the new version | API (published revision becomes Finished, the earlier one Revised) |\n| On all plans, through the API and MCP | HELP, MCP |\n| MCP is how AI agents connect to other tools | MCP. Plain definition |"
+  },
+  {
+   "id": "forms-api",
+   "source": "videos/yourco-feat-forms-api-std",
+   "expect": {
+    "main": "api",
+    "must": [
+     "api",
+     "web"
+    ],
+    "never": [
+     "slack",
+     "mobile",
+     "chatgpt"
+    ]
+   },
+   "why": "Code or an AI agent creates and publishes the form. The live form and its responses show in YourCompany.",
+   "text": "Feature: Create and publish forms through the public API\n# Claims: Create and publish forms through the public API\nFeature: \"Create and publish forms through the public API\" (also the title slide on the first frame).\nTitle: \"AI form builder: create and publish forms through the public API\" (title chosen from keyword research matching the launch example of an AI agent building and publishing a form; related search terms compared). Drive file names: the title with \" - \" for \":\", then \" - 16x9.mp4\" and \" - 9x16.mp4\".\nBuilt from scratch 2026-12-23 on the what, why, how, where standard. It replaces the older cut in `videos/yourco-feat-forms-api`, whose script and scenes were not used.\n\nSources, all re-read 2026-12-23:\n- Launch post, Slack `#announcements`, 2026-11-16, no replies in the thread: https://link.example/removed Help center release article, published 2026-11-17: https://company.example/help/build-and-manage-forms-through-the-public-api/\n- API docs: https://public-api.company.example/api/v1.1/docs/index.html (Forms, Form Revisions, Form Widgets, Form Responses)\n- Help center forms docs: https://company.example/help/docs/forms/ (updated 2026-12-04) and https://company.example/help/docs/sharing-your-forms/ (updated 2026-12-17)\n- Help center MCP doc, updated 2026-12-16: https://company.example/help/docs/mcp-server/\n- Pricing page: https://company.example/pricing/\n- Linear: feature and follow-up tickets (all Done)\n- Status: live, expanded since launch, verified against the launch announcement, help center, and issue tracker.\n\n| Claim (voice or screen) | Source |\n|---|---|\n| You can now create and publish forms through the public API | Launch post, release article, API docs |\n| The API is how other software talks to YourCompany | Plain definition |\n| Until now, every form had to be built by hand in the app | Launch post: forms were not in the public API before |\n| Your own code or your AI agent can build and publish a form | Launch post and its example prompt |\n| All a new form needs is a name and a folder | API docs: `name` and `folderId` are the only required values |\n| Add a name, an email, a rating from one to five and a comments box | Launch post example (Customer Feedback form in the Marketing folder). The rating is shown as a dropdown with 1 to 5 |\n| Dates, dropdowns and file uploads work too | Launch post, API docs field types |\n| Publish it, and the form is live | Launch post, API docs (publish a form revision) |\n| Every form has its own link, so an agent can hand it to you | Launch post |\n| Only your organization by default, or anyone with the link | Launch post, API docs, form settings panel wording |\n| List the responses, with who sent each one and when | Release article (status, who submitted and when) |\n| On all plans, through the API and MCP | Pricing page lists the public API and unlimited forms on every plan; MCP doc |\n| \"Ask us about a free AI consultation today.\" | Fixed line, YourCompany feature video rule |\n\nLimits, not claimed: API scope boundaries, plan-based quotas, and subscription eligibility rules are left out of the short overview.\nOn-screen data is illustrative: the \"Customer Feedback\" form, the \"Marketing\" folder, its other forms and the response rows. People are shown by role only. The screens are motion recreations of the real form editor, settings and responses screens, drawn from the help center screenshots, not captures. No customer or other company is shown except the four AI agent icons (YourProduct, Claude, Codex, Grok Bot).\nGenerated image: `closing` only (ceramic form, made for this video). Log: `REFERENCES.md`.\nVoice: approved narrator, one new take. Music: approved library bed.\nOn-screen site text: \"company.example\" on the \"On all plans\" scene. The closing scene carries the YourCompany logo."
+  }
+ ]
+}

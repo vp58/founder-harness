@@ -1,0 +1,36 @@
+{
+ "choice": 2,
+ "plans": {
+  "1": {
+   "name": "cheap",
+   "every_minutes": 1440,
+   "at_hour": 18,
+   "rounds": 2,
+   "most_per_run": 15,
+   "judges": 1,
+   "brake_per_day": 50
+  },
+  "2": {
+   "name": "balanced",
+   "every_minutes": 60,
+   "rounds": 2,
+   "most_per_run": 12,
+   "judges": 1,
+   "brake_per_day": 250
+  },
+  "3": {
+   "name": "thorough",
+   "every_minutes": 10,
+   "rounds": 2,
+   "most_per_run": 12,
+   "judges": 2,
+   "brake_per_day": 500
+  }
+ },
+ "hours": [
+  7,
+  23
+ ],
+ "look_back_hours": 24,
+ "leave_percent": 10
+}

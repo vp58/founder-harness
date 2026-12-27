@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "jobs": {
+  "work-checker": {
+   "class": "watchdog",
+   "what": "Starts every 10 minutes, 7 AM to 11 PM local time, and does a round when the chosen plan is due (balanced: every hour). Opens the real things behind finished posts from every agent and job in the owner's Discord server, most important first, on whichever model backend the router selects. A confirmed fault goes to that thread's own agent, or to the checker's own thread when no worker owns it, and every catch is listed on your configured status page (if enabled)",
+   "checks": [
+    {
+     "kind": "file",
+     "path": "x_System/Skills/automations/work-checker/state/last.json",
+     "contains": "\"finished_at\""
+    }
+   ],
+   "noop_ok": true
+  }
+ }
+}

@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -50,7 +51,7 @@ REQUIRED_EXPERIMENT_FIELDS = (
 
 # Hard-rule violation phrases that always fail premise verification.
 FORBIDDEN_MOVE_PATTERNS = (
-    ("dash launch video", "YourProduct launch videos are P0 hands-off"),
+    ("dash launch video", "Protected launch assets require explicit approval"),
     ("utm_source", "Social posts and profile bios cannot carry UTM parameters"),
     ("utm_medium", "Social posts and profile bios cannot carry UTM parameters"),
     ("launch a paid ad", "Paid ad campaigns cannot be proposed unprompted"),
@@ -176,6 +177,65 @@ def audit_experiments(rows: list[dict[str, Any]], today: dt.date) -> dict[str, A
     }
 
 
+WEEKDAY_MAP = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
+
+
+def _should_hold_sparse_schedule_streak(
+    schedule: str,
+    today_str: str,
+    old: dict[str, Any],
+    err: str,
+    run_ts: str | None,
+) -> bool:
+    """Hold failure_streak on idle days for weekly/monthly schedules without hiding ok=False."""
+    prev_streak = int(old.get("failure_streak", 0))
+    if prev_streak < 1 or not schedule:
+        return False
+    sched = str(schedule).strip()
+    m_week = re.match(r"^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+\d{2}:\d{2}\s+ET$", sched)
+    m_month = re.match(r"^day\s+(\d{1,2})\s+\d{2}:\d{2}\s+ET$", sched)
+    if not m_week and not m_month:
+        return False
+
+    # A new run timestamp or changed error means a real execution occurred.
+    prev_run_ts = old.get("last_run_ts")
+    if run_ts and run_ts != prev_run_ts:
+        return False
+    if old.get("last_error") and err != old.get("last_error"):
+        return False
+
+    try:
+        today = dt.date.fromisoformat(today_str)
+    except ValueError:
+        return False
+
+    prev_checked_raw = str(old.get("last_checked") or "")
+    try:
+        prev_checked = dt.date.fromisoformat(prev_checked_raw)
+    except ValueError:
+        prev_checked = None
+
+    if m_week:
+        target_wd = WEEKDAY_MAP[m_week.group(1)]
+        if prev_checked and prev_checked < today:
+            span = (today - prev_checked).days
+            for delta in range(1, min(span, 7) + 1):
+                if (prev_checked + dt.timedelta(days=delta)).weekday() == target_wd:
+                    return False
+            return True
+        return today.weekday() != target_wd
+
+    assert m_month is not None
+    target_day = int(m_month.group(1))
+    if prev_checked and prev_checked < today:
+        span = (today - prev_checked).days
+        for delta in range(1, min(span, 31) + 1):
+            if (prev_checked + dt.timedelta(days=delta)).day == target_day:
+                return False
+        return True
+    return today.day != target_day
+
+
 def update_health(
     snapshot: dict[str, Any],
     prior_health: dict[str, Any],
@@ -206,16 +266,20 @@ def update_health(
                 "repair": f"Retry {src_name} once; if streak >= 2 hold steering decisions on it and alert #errors.",
             })
 
+    active_sids: set[str] = set()
     for s in snapshot.get("streams") or []:
         sid = s["stream_id"]
+        active_sids.add(sid)
         old = streams_health.get(sid) or {}
+        run_ts = (s.get("last_run") or {}).get("ts")
+        schedule = str(s.get("schedule") or old.get("schedule") or "")
         # Delivery proof resets failure streak, NEVER bare exit code 0 alone.
         delivery_ok = bool(s.get("delivery_verified")) and s.get("discovery_status") == "verified"
         if delivery_ok:
             streak = 0
             err = None
+            held_idle = False
         else:
-            streak = int(old.get("failure_streak", 0)) + 1
             if s.get("discovery_status") == "unverified_retained":
                 err = s.get("retention_reason") or "host unreachable, retained"
             elif s.get("discovery_status") == "missing_unretired":
@@ -226,6 +290,8 @@ def update_health(
                 err = "plist installed but not loaded in launchctl"
             else:
                 err = "delivery not verified"
+            held_idle = _should_hold_sparse_schedule_streak(schedule, today_str, old, err, run_ts)
+            streak = int(old.get("failure_streak", 0)) if held_idle else int(old.get("failure_streak", 0)) + 1
         entry = {
             "ok": delivery_ok,
             "failure_streak": streak,
@@ -234,6 +300,14 @@ def update_health(
             "property": s.get("property"),
             "host": s.get("host"),
         }
+        if schedule:
+            entry["schedule"] = schedule
+        if run_ts:
+            entry["last_run_ts"] = run_ts
+        elif old.get("last_run_ts") and not delivery_ok:
+            entry["last_run_ts"] = old.get("last_run_ts")
+        if held_idle:
+            entry["streak_held_idle_day"] = True
         streams_health[sid] = entry
         if not delivery_ok:
             repairs.append({
@@ -246,6 +320,12 @@ def update_health(
                 "error": err,
                 "repair": f"Verify logs and end-asset delivery for {s.get('label')} on {str(s.get('host', '')).upper()}.",
             })
+
+    # Prune retired or removed streams no longer in snapshot["streams"].
+    # Unreachable host streams are retained inside snapshot["streams"] by collect_streams.py, so they stay tracked.
+    for sid in list(streams_health.keys()):
+        if sid not in active_sids:
+            streams_health.pop(sid, None)
 
     new_health = {
         "schema": SCHEMA,
@@ -289,7 +369,7 @@ def build_candidate_moves(
     }
     raw_candidates: list[dict[str, Any]] = []
 
-    # Candidate A: Repair failing content publishers before increasing publishing volume
+    # Candidate A: Failing SEO and blog publishers that may affect qualified leads
     failing_streams = [r for r in repairs if r["kind"] == "stream_failure" and "exit code" in str(r.get("error", ""))]
     if failing_streams:
         names = ", ".join(r["target"].split(":")[-1].removeprefix("com.harness.") for r in failing_streams[:4])
@@ -301,13 +381,13 @@ def build_candidate_moves(
             "destination": "Discord Content Admin Agent thread",
             "suggestion": f"Repair {len(failing_streams)} failing content publishers ({names}) before adding new queue volume.",
             "action_line": f"Approve repair pass on {len(failing_streams)} failing content jobs ({names}) today.",
-            "why_line": "Publishing failures and missing measurement receipts can undermine lead generation.",
+            "why_line": "Broken publishers and missing measurement receipts can hinder lead growth.",
             "copy_block": f"Run repair pass on {names}: inspect error logs, clear stuck handoffs, verify one live HTTP 200 output per job, and leave all live pages online.",
             "link": DASHBOARD_URL,
             "premises": [
                 {
                     "claim": f"{len(failing_streams)} content LaunchAgents currently show nonzero exit codes in live launchctl",
-                    "source": f"state/runs/{today_str}/snapshot.json (host launchctl snapshots)",
+                    "source": f"state/runs/{today_str}/snapshot.json (publisher host service reports)",
                     "holds": True,
                 },
                 {
@@ -330,7 +410,7 @@ def build_candidate_moves(
             "suggestion": "Sync live X and LinkedIn publishes into the content tracker so writing-system winners can be ranked.",
             "action_line": "Activate automated post-publish receipt sync from daily-content-driver into the content tracker.",
             "why_line": f"Zero new posts reached the tracker since {pc.get('last_published_date_in_master')}, leaving performance guidance stuck.",
-            "copy_block": "Approve EXP-CA-001: log every live personal X and LinkedIn URL via record_publication.py so 7-day and 14-day view cohorts rank the writing systems under evaluation.",
+            "copy_block": "Approve publication tracking: log every live personal X and LinkedIn URL via record_publication.py so 7-day and 14-day view cohorts rank writing approaches.",
             "link": DASHBOARD_URL,
             "premises": [
                 {
@@ -369,7 +449,7 @@ def build_candidate_moves(
             ],
         })
 
-    # Candidate D: Built content job awaiting activation
+    # Candidate D: Built content job awaiting scheduling
     snoozed_blocks: list[dict[str, Any]] = []
     unloaded = [u for u in (snapshot.get("unloaded_built_plists") or []) if "education-video" in u.get("label", "")]
     if unloaded:
@@ -388,8 +468,8 @@ def build_candidate_moves(
                 "property": "owner-personal",
                 "destination": "Discord Content Admin Agent thread",
                 "suggestion": f"Load or retire {u['label']} ({u['schedule']}), which is built in the vault but not scheduled.",
-                "action_line": "Load or retire the pending content job today.",
-                "why_line": "The job cannot deliver scheduled content until it is loaded.",
+                "action_line": "Load or retire the unscheduled content job today.",
+                "why_line": "The job is built but cannot deliver content until it is loaded.",
                 "copy_block": "Reply Load to activate the scheduled draft job, or Retire to archive its plist.",
                 "link": DASHBOARD_URL,
                 "premises": [

@@ -5,11 +5,11 @@ Mirrors the YourCompany demand-page ensure_page_live.py guarantee. A
 blog-refresh wrapper may revert a post to status=draft on failure.
 Without a restore path, a crash, a SIGKILL, or an exhausted retry loop could
 leave a previously live post unavailable indefinitely.
-Check the original publication status before attempting recovery
-and verify the result.
+Always check the original publication status before attempting
+a recovery.
 
 Usage:
-  python3 ensure_post_live.py --post-id <post_id> --was-status publish
+  python3 ensure_post_live.py --post-id 12345 --was-status publish
 Exits 0 when the post is live (or was never live), 1 when it could not be fixed.
 """
 from __future__ import annotations
@@ -50,10 +50,10 @@ def main() -> int:
         print(f"post {args.post_id} already live: {cur.get('link')}")
         return 0
 
-    # Timezone offsets can cause status=future when publishing without an explicit
-    # past date schedules the post instead of publishing it.
+    # A timezone offset can cause status=future when publishing without an explicit
+    # past date, leaving the post scheduled instead of live.
     # Restore with the ORIGINAL publish date (live page guard
-    # snapshot). Using "now minus a day" can silently re-date established
+    # snapshot), never "now minus a day", which can silently re-date established
     # articles. With no known date it stops.
     body = {"status": "publish"}
     orig = None

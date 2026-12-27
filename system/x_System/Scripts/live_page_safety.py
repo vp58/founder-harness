@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live page safety: the hard, fail-closed gate that keeps live pages live.
+"""Live page safety: runtime checks intended to prevent unauthorized changes to live pages.
 
 P0 policy (Owner). No agent, worker, script, cron, Codex run or MCP call may
 take a live page offline without Owner's explicit approval of THAT ONE PAGE.
@@ -102,7 +102,7 @@ class LivePageGateBlocked(RuntimeError):
 
 # ---------------------------------------------------------------------------
 # Grants: only live_page_gate.py creates them, after verifying Owner's
-# single-use Discord approval for exactly one item and one transition.
+# single-use Discord approval. The runtime matches grants by host, kind and item ID.
 # They live in this process only and are consumed on first use.
 # ---------------------------------------------------------------------------
 _GRANTS: list[dict] = []

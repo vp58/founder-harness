@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Final delivery gate: the last check between a rendered video and anyone seeing it (fail closed).
 
-Why this exists: Prevents cuts from shipping with broken animations, small transition defects,
-and wrong portrait dimensions when required QA checks are bypassed. The audit found two earlier feature
-cuts shipped with only two of
+Why this exists: early renders shipped with animation glitches, small transition defects, and incorrect
+portrait dimensions because QA gates were only enforced by worker briefs. An audit found that earlier
+feature cuts shipped with only two of
 the six QA gates (motion and choreography): the polish, vision, on-screen URL and tool icon gates were added to
 the contract while those jobs were already running, and the briefs said they applied "from your next
 round". Nothing checked the delivered file's dimensions against the cut it claims to be. This gate closes both
@@ -19,16 +19,16 @@ entry):
      within 0.25 s of the composition's data-duration.
   3. Full bleed: cropdetect over the whole file must report the full frame (no letterbox or pillarbox bars).
   4. The full gate suite on the source, every one exit 0: motion_qa_gate, choreography_qa, polish_qa (0 HIGH),
-     polish_vision (0 HIGH, claude -p), onscreen_url_qa, tool_icon_qa, audio_qa (checks SFX and music levels:
-     music-to-VO gap at least 18 dB,
+     polish_vision (0 HIGH, claude -p), onscreen_url_qa, tool_icon_qa, audio_qa (checks SFX and
+     intro music levels: music-to-VO gap at least 18 dB,
      a real fade-in on the bed, and per-sfx sanity/peak-position checks; skips cleanly on projects with no
      src/audio.json).
   5. On pass, writes <master>.gate.json (md5 of the master and the Discord copy, every gate's result). The
      upload and post helpers (drive_replace_in_place.py, the Video Lab catalog steps) refuse a file with no
      matching pass stamp.
 
-Remotion projects (supported alongside HyperFrames so a separate
-Remotion repo does not fail this gate with exit 2 on "no
+Remotion projects (added after an onboarding video, built in a separate
+Remotion repo, could not be delivered because this gate only understood HyperFrames and exited 2 on "no
 index.html"). The engine is detected from the project directory: index.html with a #root composition is
 HyperFrames (unchanged behavior, it wins when both are present); remotion.config.* or a package.json that depends
 on remotion / @remotion/cli is Remotion. For Remotion:
@@ -58,15 +58,15 @@ if HERE not in sys.path:
 ASPECTS = {"16:9": (1920, 1080), "9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080)}
 TAGS = {"16x9": "16:9", "9x16": "9:16", "4x5": "4:5", "1x1": "1:1"}
 
-# Tiered execution waves:
+# Phase 4 tiered execution waves:
 #   - Wave A: shared single-browser DOM pass (vertical_layout, text_clip, legibility, typography, transitions)
 #     + independent fast deterministic checks in parallel.
 #   - Wave B: heavy deterministic DOM/motion checks (motion, choreography, polish) in parallel.
-#   - Wave C1: Sonnet vision checks (still_space, device_screens) in parallel (skipped if Wave A/B failed).
+#   - Wave C1: Sonnet vision checks (still_space, device_screens, surface_view) in parallel (skipped if Wave A/B failed).
 #   - Wave C2: Opus vision checks (design, vision) in parallel ONLY after Waves A, B, and C1 pass.
 SHARED_DOM_NAMES = {"vertical_layout", "text_clip", "legibility", "typography", "transitions"}
 WAVE_B_NAMES = {"motion", "choreography", "polish"}
-WAVE_C1_SONNET_NAMES = {"still_space", "device_screens"}
+WAVE_C1_SONNET_NAMES = {"still_space", "device_screens", "surface_view"}
 WAVE_C2_OPUS_NAMES = {"design", "vision"}
 
 
@@ -215,7 +215,7 @@ def pick_composition(comps, master, wanted=None):
     if len(comps) == 1:
         return next(iter(comps.values()))
     base = _norm(os.path.splitext(os.path.basename(master))[0])
-    # longest matching id wins, so FeatureDemo30 beats FeatureDemo for "FeatureDemo30 9x16.mp4"
+    # longest matching id wins, so YourCoApprovals30 beats YourCoApprovals for "YourCoApprovals30 9x16.mp4"
     hits = sorted((c for cid, c in comps.items() if _norm(cid) and _norm(cid) in base), key=lambda c: -len(_norm(c["id"])))
     if len(hits) == 1 or (len(hits) > 1 and len(_norm(hits[0]["id"])) > len(_norm(hits[1]["id"]))):
         return hits[0]
@@ -318,8 +318,8 @@ def geometry(p, W, H, dur, label, errs):
 def apply_choreography_rate(gates, fps):
     """Pass the master's frame rate to choreography_qa by gate name (never positional index).
 
-    Note: do not rely on positional indices into gates (such as gates[1]), because inserting a gate
-    shifts subsequent positions and risks accidentally running motion_qa_gate.py
+    Identify gates by name because inserting a gate at gates[0] can change which gate
+    gates[1] selects, potentially running motion_qa_gate.py
     at 60 samples/sec (7 to 50 min per cut) instead of its 10/s design rate.
     """
     if not fps or fps <= 0:
@@ -386,18 +386,18 @@ def main():
     p = os.path.basename(os.path.normpath(a.project))
     t = a.tmp
     py = sys.executable
-    # Unique evidence directory per run: concurrent final_delivery_gate.py runs for different
-    # projects on the same host can otherwise produce cross-contaminated vision evidence.
-    # Always include a per-run ID rather than keying by project name alone; paths like
-    # "%s/fg-vision-%s" % (tmp, project_basename) are unique per project but not per run, so two concurrent
+    # Use a unique evidence directory for each run to keep concurrent
+    # projects on the same host from mixing vision evidence.
+    # Include the run ID in evidence paths. Paths based only on the project name
+    # are unique per PROJECT but not per RUN, so two concurrent
     # runs of gates for two DIFFERENT projects should not have collided on project basename alone, but the
     # underlying capture/ask pipeline showed cross-talk regardless (root cause inside the render/CLI layer not
     # fully isolated to its own out-dir). Closed at this layer by keying every path on project + master file
     # hash + a random run id, so no two runs, same project or different, ever share a directory or filename.
     run_id = "%s-%s-%d-%s" % (p, md5(a.master)[:10], os.getpid(), uuid.uuid4().hex[:8])
     gates = [
-        # 9:16 pre-render gate: catches layout issues that
-        # a DOM check sees before render: copy in the Reels/Shorts/TikTok bands, cards past the frame, a
+        # Vertical layout gate: most 9:16 gate failures happen on
+        # layout a DOM check sees before render: copy in the Reels/Shorts/TikTok bands, cards past the frame, a
         # top-heavy unrecomposed frame, a static end hold. Zones: ../vertical-safe-zones.json. Skips 16:9.
         ("vertical_layout", [py, os.path.join(HERE, "vertical_layout_lint.py"), a.project, "--json-out", "%s/fg-vlayout-%s.json" % (t, run_id)]),
         ("motion", [py, os.path.join(HERE, "motion_qa_gate.py"), a.project, "--json-out", "%s/fg-motion-%s.json" % (t, run_id), "--quiet"]),
@@ -405,68 +405,74 @@ def main():
         ("polish", [py, os.path.join(HERE, "polish_qa.py"), a.project, "--out-dir", "%s/fg-polish-%s" % (t, run_id), "--json-out", "%s/fg-polish-%s.json" % (t, run_id), "--quiet"]),
         ("vision", [py, os.path.join(HERE, "polish_vision.py"), a.project, "--polish-json", "%s/fg-polish-%s.json" % (t, run_id), "--out-dir", "%s/fg-vision-%s" % (t, run_id), "--json-out", "%s/fg-vision-%s.json" % (t, run_id)]),
         ("onscreen_url", [py, os.path.join(HERE, "onscreen_url_qa.py"), a.project, "--quiet"]),
-        # Enforces Apple HIG spacing and visual design best practices across every video:
-        # checks every UI mock in every settled frame, 8 pt grid, centring, row rhythm, type, contrast,
+        # Design QA (Apple HIG spacing and layout standards across the video): checks
+        # every UI mock in every settled frame, 8 pt grid, centring, row rhythm, type, contrast,
         # plus a HIG vision review of every mock.
         ("design", [py, os.path.join(HERE, "design_qa.py"), a.project, "--json-out", "%s/fg-design-%s.json" % (t, run_id), "--out-dir", "%s/fg-design-%s" % (t, run_id)]),
         ("tool_icon", [py, os.path.join(HERE, "tool_icon_qa.py"), a.project]),
-        # Prevents generic checklist-style UI mocks: listicle tool scenes must be different, product-true interfaces
+        # UI variety gate (avoid repeating identical layouts): listicle tool scenes must be different, product-true interfaces
         ("ui_variety", [py, os.path.join(HERE, "ui_variety_qa.py"), a.project]),
         ("audio", [py, os.path.join(HERE, "audio_qa.py"), a.project, "--json-out", "%s/fg-audio-%s.json" % (t, run_id)]),
-        # Rendered audio QA:
+        # Audio glitch detection (catches mid-clip artifacts):
         # P0 glitch scan of the rendered mix: clicks, clipping, dropouts, slam-ins and silence gaps.
-        # Audio track parity check: every aspect cut must carry
+        # Audio source check (prevents mismatched narration across aspect cuts): every aspect cut must carry
         # its own video's narration and bed, byte-identical to the sibling cut, never another project's, and the
         # rendered mix must follow that narration.
         ("audio_source", [py, os.path.join(HERE, "audio_source_qa.py"), a.project, a.master, "--json-out", "%s/fg-audiosrc-%s.json" % (t, run_id)]),
         ("audio_glitch", [py, os.path.join(HERE, "audio_glitch_qa.py"), a.master, "--project", a.project, "--json-out", "%s/fg-glitch-%s.json" % (t, run_id)]),
-        # Visual flicker scan: luma flashes, black frames, tile shimmer (scene text torn
+        # Flicker and frame-integrity check: luma flashes, black frames, tile shimmer (scene text torn
         # into the next scene, moire on zoomed screenshots) and single frozen frames, on the rendered master.
         ("flicker", [py, os.path.join(HERE, "flicker_qa.py"), a.master, "--project", a.project, "--json-out", "%s/fg-flicker-%s.json" % (t, run_id)]),
-        # Avoid long static periods with large blank areas:
-        # catches scenes that sit mostly empty or unchanged for seconds, found on the rendered frames, ruled by a judge
+        # Still-space check (avoid prolonged static periods with large blank canvas areas):
+        # flags scenes that sit mostly empty or unchanged for seconds, found on the rendered frames, ruled by a judge
         # so a deliberate centred hero passes. Principles: SKILL.md "Every second earns the frame".
         ("still_space", [py, os.path.join(HERE, "still_space_qa.py"), a.master, "--out-dir", "%s/fg-still-%s" % (t, run_id), "--json-out", "%s/fg-still-%s.json" % (t, run_id)]),
         ("opener", [py, os.path.join(HERE, "vo_opener_qa.py"), a.project]),
-        # Feature videos open directly with the feature rather than a problem hook: a YourCompany
+        # Feature opener check (open directly on the feature rather than a problem hook): a YourCompany
         # feature video's title slide and first spoken line must name the feature plainly. Skips non yourco-feat projects.
         ("feature_opener", [py, os.path.join(HERE, "feature_opener_qa.py"), a.project]),
-        # On-screen number consistency and glyph alignment checks:
+        # Surface consistency check (verify whether steps occur in the YourCompany UI or
+        # another/multiple surfaces): SURFACES.json says which app each step happens in, and it
+        # must agree with the script, the scenes and the page. surface_view below checks the rendered master.
+        ("feature_surface", [py, os.path.join(HERE, "feature_surface_qa.py"), a.project]),
+        # Number consistency and alignment checks (e.g., VO number mismatching on-screen counter, off-center badge icon):
         # nothing above checks that a NUMBER rendered on screen matches the VO, or that a glyph/icon sits
         # centered in its container. Both are classes of defect (any counter, any badge), not one-offs.
         ("number_consistency", [py, os.path.join(HERE, "number_consistency_qa.py"), a.project, "--json-out", "%s/fg-numbers-%s.json" % (t, run_id)]),
         ("alignment", [py, os.path.join(HERE, "alignment_qa.py"), a.project, "--json-out", "%s/fg-alignment-%s.json" % (t, run_id)]),
-        # Deterministic transition and layout defect checks: each recurring class
-        # of transition and layout defect has its own deterministic gate.
+        # Deterministic preflight, legibility, and transition gates: every class
+        # of defect surfaced in early review rounds now has its own deterministic gate.
         #   preflight: symbols typed into round badges, index.html vs template drift, missing assets (blank photo/logo)
         #   legibility: any text below 9 px at phone width (360 px wide frame), held for 1 s or more
         #   transitions: a plain crossfade where the storyboard says shape wipes only
         ("preflight", [py, os.path.join(HERE, "source_preflight_qa.py"), a.project, "--json-out", "%s/fg-preflight-%s.json" % (t, run_id)]),
         ("legibility", [py, os.path.join(HERE, "legibility_qa.py"), a.project, "--json-out", "%s/fg-legibility-%s.json" % (t, run_id)]),
         ("transitions", [py, os.path.join(HERE, "transition_qa.py"), a.project, "--json-out", "%s/fg-transitions-%s.json" % (t, run_id)]),
-        # UI hierarchy check (avoids cramped mockups with uniform sizing): app screens need one focus, few words and
+        # UI hierarchy check (prevent cramped layouts with uniform text sizing): app screens need one focus, few words and
         # real size contrast. System: videos/yourco-studio-shared/UI-SYSTEM.md. Skips non yourco-feat projects.
         ("ui_hierarchy", [py, os.path.join(HERE, "ui_hierarchy_qa.py"), a.project, "--json-out", "%s/fg-uihier-%s.json" % (t, run_id)]),
-        # Enforces consistent brand system usage across every scene and animated end card:
-        # requires consistent brand tokens and headline typography all the way through,
+        # Brand system check (including animated end cards): enforces
+        # brand tokens and brand headline typography all the way through,
         # and an end card with a black-and-white subject, flat shapes and at most two brand colours. Skips non yourco-feat projects.
         ("brand_system", [py, os.path.join(HERE, "brand_system_qa.py"), a.project]),
         # Text clipping check: glyph boxes
         # sampled 8x per second, checked against the frame, the safe area, their clipping container, and anything
         # opaque drawn over them. Runs on every aspect ratio the project builds.
         ("text_clip", [py, os.path.join(HERE, "text_clip_qa.py"), a.project, "--json-out", "%s/fg-textclip-%s.json" % (t, run_id)]),
-        # Enforces Apple-grade typographic spacing: cap-relative
+        # Typography spacing check (Apple HIG-level font spacing): cap-relative
         # padding around text in every container, stacked-line gaps, optical centring in pills, tracking and leading.
         ("typography", [py, os.path.join(HERE, "typography_qa.py"), a.project, "--json-out", "%s/fg-typography-%s.json" % (t, run_id)]),
-        # Limb motion check (prevents unnatural articulated limb animations): figures hold static poses;
+        # Limb animation guard (prevents distorted limb tweens): figures hold static poses;
         # any tween or CSS animation on an arm, hand or other limb fails. Gestures move the whole figure.
         ("limb_motion", [py, os.path.join(HERE, "limb_motion_qa.py"), a.project, "--json-out", "%s/fg-limb-%s.json" % (t, run_id)]),
-        # Rendered-frame visual check (catches animation glitches missed by DOM-only checks):
+        # Rendered-frame QA check (catches render-time glitches missed by DOM checks):
         # every source gate above reads the DOM; this one reads the RENDERED frames of the master, for HyperFrames too.
         ("rendered_visual", [py, VISUAL_GATE, "--video", a.master, "--out-dir", "%s/fg-rvisual-%s" % (t, run_id)]),
-        # Phone and laptop screen mockup check: every phone or
+        # Device screen fidelity check: every phone or
         # laptop screen must be the real app at real size (cinematic format rule 29). Vision judge on the master.
         ("device_screens", [py, os.path.join(HERE, "device_screen_qa.py"), a.master, "--json-out", "%s/fg-devscreen-%s.json" % (t, run_id)]),
+        # A viewer who is not told the answer names the app in each scene; it must be the declared one.
+        ("surface_view", [py, os.path.join(HERE, "feature_surface_qa.py"), a.project, "--master", a.master, "--json-out", "%s/fg-surface-%s.json" % (t, run_id)]),
     ]
     # choreography samples at the master's real frame rate, so a one-frame pop at 60 fps cannot slip between samples
     try:
@@ -495,7 +501,8 @@ def main():
         # Remotion suite runs on the rendered master instead (see the module docstring).
         gates = [("remotion_visual", [py, VISUAL_GATE, "--video", a.master, "--out-dir", "%s/fg-rvisual-%s" % (t, run_id)]),
                  ("still_space", [py, os.path.join(HERE, "still_space_qa.py"), a.master, "--out-dir", "%s/fg-still-%s" % (t, run_id), "--json-out", "%s/fg-still-%s.json" % (t, run_id)]),
-                 ("device_screens", [py, os.path.join(HERE, "device_screen_qa.py"), a.master, "--json-out", "%s/fg-devscreen-%s.json" % (t, run_id)])]
+                 ("device_screens", [py, os.path.join(HERE, "device_screen_qa.py"), a.master, "--json-out", "%s/fg-devscreen-%s.json" % (t, run_id)]),
+                 ("surface_view", [py, os.path.join(HERE, "feature_surface_qa.py"), a.project, "--master", a.master, "--json-out", "%s/fg-surface-%s.json" % (t, run_id)])]
         results.append(remotion_audio(a.master))
         if results[-1]["rc"] != 0:
             errs.append("remotion_audio gate failed (rc 1): %s" % " | ".join(results[-1]["tail"]))

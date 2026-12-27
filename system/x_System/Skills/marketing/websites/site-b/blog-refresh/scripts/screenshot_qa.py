@@ -6,8 +6,8 @@ application password, which goes to the site's own address and nowhere else.
 A certificate that does not check out stops the run.
 
 Usage:
-  python3 screenshot_qa.py --post-id 123 \\
-    --out qa_123.png \\
+  python3 screenshot_qa.py --post-id 12345 \\
+    --out /tmp/site-b_qa_12345.png \\
     [--width 1440] [--device desktop|tablet|mobile] [--public]
 
   --public: skip auth and hit the public URL only (works only on published posts)

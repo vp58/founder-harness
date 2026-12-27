@@ -2,7 +2,7 @@
 """
 Re-runnable audit orchestrator for YourCompany demand pages.
 
-Pulls the published demand pages via WP REST API, then sequences the existing audit scripts.
+Pulls the 360 demand pages via WP REST API, then sequences the existing audit scripts.
 
 The GSC and Ahrefs data pulls happen via MCP tools from a Claude session (the MCP
 servers are only callable from inside Claude, not from a standalone script). When
@@ -17,7 +17,7 @@ Output goes to:
     Efforts/YourCompany/Marketing/Demand/audit-YYYY-MM-DD/
 
 That directory will contain:
-    pages.json              source of truth: published demand pages from WP
+    pages.json              source of truth: 360 demand pages from WP
     raw/gsc_raw.csv         GSC pulls (concatenated, populated by Claude session)
     raw/ahrefs_raw.csv      Ahrefs pulls (concatenated, populated by Claude session)
     gsc_pages.csv/.json     filtered to demand pages only
@@ -52,7 +52,7 @@ def stage_inventory():
     if (AUDIT / "pages.json").exists():
         print("[stage 1] pages.json exists, skipping inventory")
         return
-    print("[stage 1] inventorying published demand pages via WP REST API...")
+    print("[stage 1] inventorying 360 demand pages via WP REST API...")
     cmd = ["python3", str(SCRIPTS_DIR / "build_pages.py"), str(AUDIT / "pages.json")]
     subprocess.run(cmd, check=True)
     print(f"           wrote {AUDIT / 'pages.json'}\n")
@@ -68,13 +68,13 @@ def stage_check_raw_data():
     print("           and concatenate results into the listed files:\n")
     if not gsc.exists():
         print(f"  Need: {gsc}")
-        print("  Tool: mcp__YOUR_CONNECTOR_ID__gsc-pages")
-        print("  Args: project_id=<YOUR_PROJECT_ID>, date_from=<90d ago>, date_to=<today>, limit=25, output=csv")
+        print("  Tool: mcp__00000000-0000-4000-8000-532933618378__gsc-pages")
+        print("  Args: project_id=<project_id>, date_from=<90d ago>, date_to=<today>, limit=25, output=csv")
         print("  Pagination: where={'and':[{'field':'clicks','is':['gt',0]},{'field':'clicks','is':['lt',N]}]} where N is the lowest clicks seen so far")
         print("  Stop when: lowest clicks reaches 1, or you have ~150 rows\n")
     if not ah.exists():
         print(f"  Need: {ah}")
-        print("  Tool: mcp__YOUR_CONNECTOR_ID__site-explorer-top-pages")
+        print("  Tool: mcp__00000000-0000-4000-8000-532933618378__site-explorer-top-pages")
         print("  Args: target=company.example, mode=subdomains, protocol=https, date=<today>, country=us, limit=25, output=csv")
         print("        select=url,sum_traffic,top_keyword,top_keyword_volume,top_keyword_best_position,keywords,ur,referring_domains")
         print("  Pagination: where={'and':[{'field':'sum_traffic','is':['lte',N]}]} where N is the lowest traffic seen so far")

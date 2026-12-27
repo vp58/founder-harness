@@ -1,97 +1,120 @@
 # Founder Harness
 
-## Paste your CEO task list into Claude. Get decisions, team handoffs, and draft emails in two minutes.
+## An open-source, multi-model AI harness for running a company.
 
-**Free setup files for founder CEOs of companies with fewer than 100 employees.**
+**The open-source AI harness I built to run my companies.**
 
-Founder Harness is a free set of plain-text templates, step-by-step instructions, and safety check scripts that you download onto your computer and use inside the Claude desktop app. Instead of repeating your team roster and open work in every new chat, Claude saves your team, tasks, and drafts as readable files in one folder on your computer and is set up to read them first whenever you open a chat in that folder.
+**What it is.** A harness is everything around an AI model that makes it useful at work: your company notes, your rules, step-by-step skills and scheduled jobs. Founder Harness keeps all of that in one folder on your computer. It is not another app: the AI app you already use opens the folder and works from it. Ask it to sort your week, prepare a call, write your replies or plan your marketing.
 
-Nothing connects to your email, calendar, or bank accounts during setup, and built-in check scripts block known email-send, public-post, and payment actions in Claude until you approve them. I am Vinay Patankar, a founder CEO who runs my own companies on this setup every day. This public version is an anonymized copy, free to download and edit. It runs on Mac or Linux (Windows is not supported yet) with a paid Claude plan (starting at $20/month) and takes about two minutes to set up once the Claude app and Python are installed. No coding required.
+**Why I made it.** I'm Vinay Patankar. I run several companies, and I use more than one AI model to do it. I wanted one setup that knows how my companies work, whichever model is running it.
 
-**[Set it up in 2 minutes](#how-to-set-it-up-no-coding-about-2-minutes)** · [Read three unedited Claude runs](docs/example.md)
+**What it solves.** An AI chat starts out knowing little about how your company runs, so you explain it again and again, and from zero when you change models. Here the knowledge stays in your folder. Every chat and every scheduled job starts from it, and you can change the model or the subscription at any time.
 
-## Timed test 1: 10 unfinished items sorted in 97 seconds
+**[Set it up](#set-it-up)** · [Pick your model](#pick-your-model) · [See a real example](#change-the-model-and-keep-the-work)
 
-To show unedited Claude output without exposing private company data, I installed Founder Harness in an empty folder on a Mac (no email or calendar connected) and pasted 10 unfinished items from a made-up 28-person furniture manufacturer.
+## What you can ask it
 
-Ninety-seven seconds later, Claude flagged 4 items for the CEO, suggested team handoffs for the rest, saved 11 task files in the folder (splitting two separate customer warranty claims into two files), and wrote 12 draft messages for review. Nothing was sent.
+Say it in plain words. None of these needs your email or calendar connected.
 
-<picture><source media="(max-width: 600px)" srcset="docs/images/list-to-done-phone.svg"><img alt="Timed test of Founder Harness on a fictional 28-person furniture manufacturer. Left: 10 unfinished items pasted into Claude. Right: 97 seconds later, 4 recommended CEO decisions, suggested team handoffs, 12 draft messages for review, and 11 saved task files." src="docs/images/list-to-done.svg" width="100%"></picture>
-
-*Fictional company (Harbor Pine), unedited Claude Sonnet run (December 25, 2026). The graphic uses roles in place of the made-up employee names from the transcript. [Read the exact prompt and all 12 drafts](docs/example.md#1-ten-unfinished-tasks-sorted-and-drafted).*
-
-## Timed test 2: a new chat reads the saved task files
-
-Because those 11 task files live in your folder, a new chat opened in the same folder starts with your earlier work.
-
-In a second timed test, I opened a brand-new Claude chat in that folder and typed one update: the shop lead says the main cutting machine will not be fixed until January 20. I never mentioned the 140-chair hotel order. Thirty-eight seconds later, Claude read the saved files, flagged the delivery-date risk on the hotel quote, and drafted two updated emails for review. Nothing was sent.
-
-<picture><source media="(max-width: 600px)" srcset="docs/images/it-remembers-phone.svg"><img alt="Second timed test in a brand-new Claude chat in the same folder. The CEO mentions only the broken cutting machine. Thirty-eight seconds later, Claude reads the saved task files, flags the delivery risk on the 140-chair hotel quote, and drafts two updated emails for review." src="docs/images/it-remembers.svg" width="100%"></picture>
-
-*[Read the full 38-second transcript](docs/example.md#2-a-brand-new-chat-that-remembers-the-first-one).*
-
-## Optional add-on packs for marketing, sales, and coaching
-
-The starter install enables only the core instructions: task sorting, draft emails, meeting prep, weekly coaching reviews, and safety checks. Extra instruction sets (called packs) for marketing, sales, search traffic, ads, and finance stay off until you ask Claude to turn one on.
-
-In a third timed test, I turned on the marketing pack and asked for a January outreach plan to reach hotel designers without hiring anyone. Sixty seconds later, Claude researched online and returned a 4-week outreach plan, a draft LinkedIn post, a draft pitch to a real hotel design podcast, and a draft email to a local hotel design studio. Nothing was sent. [Read the full 60-second output](docs/example.md#3-a-4-week-marketing-plan-and-outreach-drafts).
-
-## Four prompts you can paste on day one
-
-No email or calendar connection is needed for any of these.
-
-| What you paste into Claude | What Claude creates in your folder |
+| You say | You get |
 |---|---|
-| "Here are 10 unfinished items from my week [paste list]. Tell me what I should decide, who on my team should take the rest, and draft the messages." | A sorted list, saved task files, and draft messages for review |
-| "Interview me for five minutes about my company, my team, and my 90-day goals, then save my profile." | Plain-text profile files that Claude reads first in future chats in this folder |
-| "I have a call in 20 minutes with [Customer Name] about [deal or renewal]. Here are my notes [paste]. Help me prepare." | Questions to ask, negotiation points, and draft answers to likely objections |
-| "Build a 4-week outreach plan for [target customer] using this proof [paste], plus a LinkedIn post and first outreach email." | A weekly plan and editable draft outreach (with the marketing pack on) |
+| "Here is everything on my plate. What should I decide, who can take the rest, and what do I say to them?" | A sorted list, a saved task for each item and the messages ready to send |
+| "Interview me about my company, my team and my goals, and save it." | A company profile that every later chat starts from |
+| "I have a call with this customer in 20 minutes. Here are my notes." | What to ask, what to offer and answers to likely objections |
+| "Make us known to hotel designers in January without hiring anyone." | A four-week plan, a first post and a first email, with the marketing pack on |
 
-Later, if you want Claude to work while you are away from your desk, you can optionally connect your email or calendar and enable scheduled routines on a computer that stays awake (such as a desktop Mac or server): morning briefings, pre-meeting notes, and morning draft replies. Every scheduled routine starts off. Note that real-account email and calendar sign-ins have not been tested by outside users yet.
+Connect your inbox and calendar when you want more: a morning briefing, notes before each meeting and drafted replies, on a schedule you turn on.
 
-## How to set it up (no coding, about 2 minutes)
+## Pick your model
 
-**Requirements:** A Mac or Linux computer (Windows is not supported yet) and a paid Claude plan (starting at $20/month) with access to the Code tab in the Claude desktop app.
+You choose which AI runs your harness and which of your subscriptions it uses. One command changes it, and your chats and scheduled jobs follow from the next time they start.
 
-1. Open the [Claude desktop app](https://claude.com/download) and switch to the **Code** tab. This lets Claude read and save files inside one folder you choose on your computer.
-2. Create a new empty folder on your computer (for example `my-company` inside your home folder) and select it in Claude.
-3. Copy and paste this exact message into Claude:
+```bash
+# see what is installed and picked
+.harness/bin/harness model
 
-```text
-Install Founder Harness from https://github.com/vp58/founder-harness into this folder. I run a company and I'm not technical, so do every step yourself, keep the download next to this folder, and tell me in plain words when it's ready.
+# switch to another AI
+.harness/bin/harness model codex
+
+# use another subscription
+.harness/bin/harness model codex \
+  --login ~/.codex-work
+
+# open the AI you picked
+.harness/bin/harness chat
 ```
 
-4. When Claude confirms setup is finished, start a new chat inside that same `my-company` folder and paste 5 to 10 unfinished items from your own to-do list.
+| Name | What runs it | Chats | Scheduled jobs |
+|---|---|---|---|
+| `codex` | OpenAI models, through Codex | Yes | Yes |
+| `claude` | Anthropic models, through Claude Code | Yes | Yes |
+| `gemini` | Google models, through Gemini CLI | Yes | Jobs that read and write files. New, and not yet tried on a real account |
+| `custom` | Any other AI you can start with one command, local models too | In its own app | Yes, once you allow it to run commands |
 
-**What the installer does:** Claude asks your permission before downloading files or running setup commands. It downloads Founder Harness into a second folder next to yours (`founder-harness`), sets up the starter folders inside `my-company`, and connects zero email, calendar, or payment accounts. On a Mac with Claude and Python (a free scripting tool used by the installer) already installed, setup finished in 48 seconds. If a free tool is missing, Claude stops and tells you what to install in plain English.
+Add `--model` and a name to pick an exact model. A few optional add-ons, such as the video checks, still use one fixed model.
 
-**Want IT or a technical teammate to review or install it?** Send them the [technical setup guide](docs/guide.md), which lists every command, file path, and safety check upfront.
+## Change the model and keep the work
+
+I gave the harness ten loose ends from a made-up furniture maker. One AI sorted them, wrote the replies and saved 11 tasks (two warranty complaints on one line became two). Then I switched to a different company's AI and typed one line: the cutting machine is down until January 20.
+
+The second AI had never seen the list. It read the saved tasks, saw that the biggest order of the year was at risk, and wrote what to say to whom. Then I swapped the two AIs and ran it again. It worked both times.
+
+<picture><source media="(max-width: 600px)" srcset="docs/images/switch-models-phone.svg"><img alt="One AI sorts ten loose ends and saves 11 tasks in the folder. The owner switches to a different AI and says only that the cutting machine is down until January 20. The second AI reads the saved tasks and warns that the 140-chair hotel order is at risk." src="docs/images/switch-models.svg" width="100%"></picture>
+
+[Read both runs, word for word](docs/example.md)
+
+## Set it up
+
+You need a Mac or Linux computer and one AI app that can work in a folder, such as Codex, Claude Code or Gemini CLI, signed in to your own subscription.
+
+**Let your AI do it.** Make an empty folder, for example `my-company`, open it in your AI app and paste this:
+
+```text
+Install Founder Harness into this folder from
+https://github.com/vp58/founder-harness
+Do every step yourself and keep the
+download next to this folder. Then show me
+which AI apps you found on this computer
+and ask me which one, and which
+subscription, I want to run it. Tell me in
+plain words when it's ready.
+```
+
+**Or do it yourself:**
+
+```bash
+git clone https://github.com/vp58/founder-harness
+cd founder-harness
+# asks a few questions, and which AI runs it
+python3 -m founder_harness init ~/my-company
+cd ~/my-company
+.harness/bin/harness setup
+.harness/bin/harness chat
+```
+
+Then paste five or ten things from your own to-do list. The [full guide](docs/guide.md) covers schedules, several computers and every setting.
 
 ## Common questions
 
-**Why not just use regular Claude?** You are still using Claude. A standalone Claude chat does not save your work into an organized task folder on your computer, load ready-made CEO instructions, or run local safety scripts before Claude runs a command. Founder Harness adds those pieces to one folder you control.
+**Will it work with the next model?** It is built to. Your notes, rules and skills are plain text files that any AI can read, and you can add any AI that starts with one command.
 
-**How does Claude know who is on my team?** You tell it once in plain English, or ask it to interview you for five minutes. It saves your company and team notes as plain text files inside `my-company`, and Claude is set up to read them when you open a chat in that folder.
+**Where does my company data go?** Your files stay on your computer. What an AI reads to answer you goes to the company behind the model you picked, on the terms of your subscription. Nothing is sent to me.
 
-**Can it email customers or spend money on its own?** Not during default setup, because no email, chat, or payment accounts are connected. If you connect tools later, built-in Claude Code check scripts block known send, public-post, and payment actions unless you approve first, and every scheduled routine starts off. See the [full safety limits](docs/guide.md#what-to-expect).
+**Can it send email or spend money on its own?** It is set up to draft. Sending and paying stay with you. [What the safety checks cover on each AI](docs/guide.md#what-to-expect).
 
-**Where does my company data go?** Your notes, tasks, and drafts are stored as normal files on your computer. The messages you type, plus the files Claude reads from your folder to answer you, are processed by Anthropic through Claude just like any normal Claude chat. Nothing is sent to me. Review data settings in your [Claude privacy controls](https://claude.ai/settings/data-privacy-controls).
+**Do you really use this?** Yes, every day. This is the public copy of the setup I run my companies on, with the private parts taken out. The public copy is new, so tell me what breaks on the [issues page](https://github.com/vp58/founder-harness/issues).
 
-**What should I keep out of it?** Anything you would not paste into a normal Claude chat: passwords, payment cards, patient or regulated records, employee HR files, or confidential client files restricted by contract. Start with your own to-do list and connect zero accounts.
+**How do I remove it?** Turn off any schedules you turned on, move out the files you want to keep, and delete the two folders.
 
-**Is this proven or brand new?** I run my own companies every day on the private version of this setup. This public open-source version launched on December 25, 2026, and has been tested on my Mac and on fresh test machines. Real-account email and calendar sign-ins have not been tested by outside users yet, and Windows is not supported yet. If something breaks, report it on the [GitHub Issues page](https://github.com/vp58/founder-harness/issues).
-
-**How do I uninstall it without losing my files?** First copy or move everything you want to keep out of `my-company` (your notes, tasks, team profiles, and drafts). Then turn off any scheduled routines you enabled and delete the `founder-harness` folder and the remaining `my-company` folder.
-
-## What is inside the download
-
-The download contains readable instruction files (plain text you can open in any editor) plus Python scripts for setup, safety checks, and optional automation. You start with a small core setup; optional packs stay disabled until you ask for them.
+## What is inside
 
 <!-- counts -->
-**In this release: 297 skills, 217 operating rules, 79 schedules and 1551 files in all.** 24 more files are still going through the privacy check and arrive with updates. [Full list, and what is left out and why](COVERAGE.md).<!-- /counts -->
+**In this release: 304 skills, 227 operating rules, 77 schedules and 1600 files in all.** 34 more files are still going through the privacy check and arrive with updates. [Full list, and what is left out and why](COVERAGE.md).<!-- /counts -->
 
-*In this package, "skills" are step-by-step instruction files, "operating rules" are written guardrails Claude follows, and "schedules" are optional background jobs that all start off.*
+You start with a small core: tasks, notes, inbox and calendar, meeting prep, coaching and research. Marketing, sales, ads, video, finance and more come as packs you turn on when you want them.
 
-[Technical guide](docs/guide.md) · [Three full Claude runs](docs/example.md) · [Mission](MISSION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+It also comes with a town: a 3D page where each of your AI agents is a character, and where it stands tells you what it is doing. Run `python3 -m founder_harness town` to see it with made-up agents. [How to show your own](docs/guide.md#see-your-agents-as-a-town).
 
-Built by Vinay Patankar, who also builds [Dash](https://dashpup.ai), a shared AI assistant for teams (some optional files here reference it). This is an independent open-source project, not affiliated with Harness Inc.
+[Full guide](docs/guide.md) · [Example](docs/example.md) · [Mission](MISSION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+Built by Vinay Patankar, who also builds [Dash](https://dashpup.ai), a shared AI assistant for teams (some optional files here mention it). This is an independent open-source project, not affiliated with Harness Inc.

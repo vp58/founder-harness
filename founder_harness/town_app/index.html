@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dog Town</title>
+<link rel="stylesheet" href="./town.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+<div class="at">
+  <h1>Agent Town</h1>
+  <p class="sub"></p>
+  <div id="stale"></div>
+  <div class="gardens" id="gardens"></div>
+  <div class="stats" id="stats">Town is waking up...</div>
+  <div class="wrap">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ov"></div>
+      <div class="hud"><button id="b-tour">Tour</button><button id="b-labels">Name tags: working</button><button id="b-night">Night</button><button id="b-reset">Reset view</button></div></div>
+    <div class="panel" id="panel"><div id="det"></div>
+      <div class="roster"><input id="q" placeholder="Search agents"><div id="list"></div></div></div>
+  </div>
+  <p class="credit">Live data refreshes every 20 seconds while the town is awake. It naps after an hour to save energy, and a refresh wakes it.</p>
+</div>
+<script type="module">
+import { mount } from "./engine.js";
+const path = new URLSearchParams(location.search).get("feed");
+let feed;
+if (path) {
+  try {
+    const url = new URL(path, location.origin);
+    if (url.origin === location.origin && /^https?:$/.test(url.protocol)) feed = url;
+  } catch {}
+}
+mount({feed});
+</script>
+</body>
+</html>

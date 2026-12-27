@@ -9,14 +9,14 @@ user-invocable: true
 > **P0, enforced: never take a live page or video offline.** No unpublish, archive, delete, private or unlisted, future schedule, noindex, slug or URL change, or redirect of anything live without the owner approving it through `x_System/Scripts/live_page_gate.py`: one approval per enumerated manifest (every item listed, one change, one two-digit code), never a series of per-item codes; items beyond the listed manifest need a new approval. The hook and the runtime guard in every python3 process block everything else. Detail: AGENTS.md "Never Take a Live Page Offline".
 
 
-Helper scripts for the YourCompany YouTube channel (`<YOURCOMPANY_CHANNEL_ID>`, "YourCompany"). All auth is OAuth refresh-token based, read from macOS Keychain at runtime. Secrets are never printed or written to disk.
+Helper scripts for the YourCompany YouTube channel (`<CHANNEL_ID>`, "YourCompany"). All auth is OAuth refresh-token based, read from macOS Keychain at runtime. Secrets are never printed or written to disk.
 
 ## Auth and secrets
 
 - OAuth Desktop client JSON: Keychain `youtube-oauth-client` (service `harness-secret`).
 - Refresh token: Keychain `youtube-refresh-token-main` (YourCompany channel). Pass `--refresh-secret youtube-refresh-token-<label>` to target another channel once a token exists for it.
-- Google Cloud project: `<your-gcp-project-id>` (OAuth published In production).
-- Required scopes for publishing: `https://www.googleapis.com/auth/youtube` and `https://www.googleapis.com/auth/youtube.upload`. Both `videos.insert` (upload) and `thumbnails.set` require `youtube.upload`, so include both when authorizing a channel for publishing.
+- Google Cloud project: `<GCP_PROJECT_ID>` (OAuth published in production).
+- Scopes on the YourCompany token (verified): `https://www.googleapis.com/auth/youtube` and `https://www.googleapis.com/auth/youtube.upload`. Both `videos.insert` (upload) and `thumbnails.set` require `youtube.upload`, and the YourCompany token already has it, so no re-auth is needed for publishing.
 - To mint a new channel's refresh token, use `scripts/oauth_loopback.py` (`build-url` / `listen` / `exchange`). It requests the same two scopes. Do this in the persistent listener process if interactive consent is involved.
 
 Read secrets only via `x_System/Scripts/get-secret.sh`. Never echo a token.
@@ -35,6 +35,7 @@ Read secrets only via `x_System/Scripts/get-secret.sh`. Never echo a token.
   - `--thumbnail PATH` set a custom thumbnail after upload
   - `--made-for-kids` (default: not made for kids)
   - `--language es|pt-BR|fr` language of the title and description
+  - `--audio-language es|pt-BR|fr` language spoken in the video (also on `update-metadata`); without it YouTube shows no spoken language
   - `--dry-run` prove auth + build/validate the request body, upload nothing. Use this to test without touching the live channel.
 - `update-metadata --video-id ID [--title|--description|--tags|--privacy|--category-id]` reads the current snippet first and only changes the fields you pass (videos.update).
 - `add-to-playlist --video-id ID --playlist-id PLID`
@@ -50,30 +51,30 @@ Exits 78. Replaced by `connect_channel.py` below.
 
 ### `scripts/connect_channel.py` (attended one-time channel connection)
 
-Use the user-assisted setup exception in `security/credential-access/SKILL.md` only with the owner's approval for the specific channel. Never a runtime path; jobs never launch it.
+The user-assisted setup exception in `security/credential-access/SKILL.md` is off until the owner approves it for the specific channel. Never a runtime path; jobs never launch it.
 
-- `connect_channel.py <label> [--open] [--port N] [--timeout S] [--check]`. Labels are a fixed map in the script (`yourproduct-demos` -> `<DEMOS_CHANNEL_ID>`, slot `youtube-refresh-token-yourproduct-demos`; `yourproductai` -> `<OFFICIAL_CHANNEL_ID>`, slot `youtube-refresh-token-yourproductai`; plus any additional configured channels).
+- `connect_channel.py <label> [--open] [--port N] [--timeout S] [--check]`. Labels are a fixed map in the script (`demos` -> `<DEMOS_CHANNEL_ID>`, slot `youtube-refresh-token-demos`; `yourproductai` -> `<MAIN_CHANNEL_ID>`, slot `youtube-refresh-token-yourproductai`; `yourproduct-es`, `yourproduct-pt`, `yourproduct-fr` for the YourProduct language channels).
 - Requests the FULL YouTube scope set (`google_scopes.YOUTUBE_FULL`: openid, userinfo.email, youtube, youtube.upload, youtube.force-ssl, youtube.readonly, yt-analytics.readonly, yt-analytics-monetary.readonly) with PKCE, state, offline access, forced consent and the account/channel chooser.
 - The approval ends on a 127.0.0.1 address, so it must reach the Mac running the script. The owner, or an agent they have told to use their signed-in browser, picks the channel on Google's chooser.
-- **Approving from the laptop.** Claude in Chrome usually drives Chrome on the laptop, not the host Mac, and its `isLocal: true` does not prove otherwise. A browser error on the final 127.0.0.1 page means this. While the script waits on the host Mac, forward only its port, then close the forward: `ssh -N -o ExitOnForwardFailure=yes -R 127.0.0.1:PORT:127.0.0.1:PORT person@example.com`. It carries the one-time redirect only; the token is made and stored on the host Mac. A plain request to the port from the laptop answers 400 when the path works.
+- **Approving from the laptop.** Claude in Chrome usually drives Chrome on the laptop, not the remote host, and its `isLocal: true` does not prove otherwise. A browser error on the final 127.0.0.1 page means this. While the script waits on the remote host, forward only its port, then close the forward: `ssh -N -o ExitOnForwardFailure=yes -R 127.0.0.1:PORT:127.0.0.1:PORT person@example.com`. It carries the one-time redirect only; the token is made and stored on the remote host. A plain request to the port from the laptop answers 400 when the path works.
 - Refuses to store unless every scope is granted AND `channels.list mine=true` returns the expected channel id. Writes the refresh token over a stdin pipe to `x_System/Scripts/keychain_login_write.py` (login-keychain slot, UI suppressed, named allowlist), reads it back through `get-secret.sh`, refreshes again and re-checks the channel. Prints value-free JSON only.
-- Runtime: pass `--refresh-secret youtube-refresh-token-yourproduct-demos` to `yt_thumbnail_ops.py` / `yt_publish.py`.
+- Runtime: pass `--refresh-secret youtube-refresh-token-demos` to `yt_thumbnail_ops.py` / `yt_publish.py`.
 
 ### `scripts/channel_profile.py` (channel description, banner, country, language)
 
-`channel_profile.py PROFILES.json LABEL [--check]` writes a channel's banner, description, search words, country, default language and "not made for kids", then reads them back. Refuses if the token opens a different channel. YouTube has no API for the profile picture, links or contact email: use YouTube Studio > Customization. Example file: `channel_profiles.json`.
+`channel_profile.py PROFILES.json LABEL [--check]` writes a channel's banner, description, search words, country, default language and "not made for kids", then reads them back. Refuses if the token opens a different channel. YouTube has no API for the profile picture, links or contact email: use YouTube Studio > Customization. Example file: `automation/product-everywhere-languages/channel_profiles.json`.
 
 ## Channels
 
 | Channel | Channel id | Refresh token slot |
 |---|---|---|
-| YourCompany | <YOURCOMPANY_CHANNEL_ID> | `youtube-refresh-token-main` (System) |
-| site-b | <SITE_B_CHANNEL_ID> | `youtube-refresh-token-site-b` (System) |
-| YourProduct Demos (@YourProductDemos) | <DEMOS_CHANNEL_ID> | `youtube-refresh-token-yourproduct-demos` (login slot, via `connect_channel.py`; verify the channel noninteractively with `whoami` and use `yt_thumbnail_ops.py set-thumb` for thumbnails) |
-| YourProduct (@yourproductai, official) | <OFFICIAL_CHANNEL_ID> | `youtube-refresh-token-yourproductai` |
-| Additional channel (<handle>) | <CHANNEL_ID> | `youtube-refresh-token-<label>` (login slot) |
-
-
+| YourCompany | `<YOURCOMPANY_CHANNEL_ID>` | `youtube-refresh-token-main` (System) |
+| Additional site, if used | `<SITE_B_CHANNEL_ID>` | `youtube-refresh-token-site-b` (System) |
+| YourProduct Demos, if used | `<DEMOS_CHANNEL_ID>` | `youtube-refresh-token-demos` (login slot via `connect_channel.py`. Verify the channel noninteractively with `whoami`. Set thumbnails with `yt_thumbnail_ops.py set-thumb`.) |
+| YourProduct main channel, if used | `<MAIN_CHANNEL_ID>` | `youtube-refresh-token-yourproductai` |
+| YourProduct Español, if used | `<ES_CHANNEL_ID>` | `youtube-refresh-token-yourproduct-es` (login slot) |
+| YourProduct Português, if used | `<PT_CHANNEL_ID>` | `youtube-refresh-token-yourproduct-pt` (login slot) |
+| YourProduct Français, if used | `<FR_CHANNEL_ID>` | `youtube-refresh-token-yourproduct-fr` (login slot) |
 
 ## Usage examples
 

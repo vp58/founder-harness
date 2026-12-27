@@ -197,8 +197,8 @@ def _atlas() -> tuple[dict, dict]:
     return names("Atlas/People"), names("Atlas/Companies")
 
 
-FIRST_NAMES = set("""john tom dan matt mark donald steven paul andy josh timothy tim ronald jeffrey jeff ryan gary nick eric larry benjamin ben samuel sam gregory greg frank alex jack dennis jerry tyler jose adam henry douglas peter kyle walter ethan harold roger noah gerald carl terry sean arthur jesse dylan joe jordan billy willie alan juan wayne roy ralph randy vincent elijah louis bobby phil johnny blake art bo mike jim bob bill rick
-product_bot patricia linda elizabeth barbara susan karen nancy lisa betty sandra donna dorothy carol deborah rebecca sharon laura kathleen amy shirley angela helen anna pamela emma samantha christine debra catherine carolyn ruth maria heather diane virginia julie joyce victoria olivia kelly joan evelyn judith megan cheryl hannah martha jacqueline frances gloria ann teresa sara janice jean alice doris abigail julia judy grace denise amber marilyn beverly theresa sophia marie diana natalie isabella rose alexis jane kate""".split())
+FIRST_NAMES = set("""john tom dan matt mark donald steven paul andy josh timothy tim ronald jeffrey jeff ryan gary nick eric larry benjamin ben samuel sam gregory greg frank alex jack dennis jerry tyler jose adam henry douglas peter kyle walter ethan harold roger noah gerald carl terry sean arthur jesse dylan joe jordan billy willie alan juan wayne roy ralph randy vincent elijah louis bobby phil johnny mike jim bob bill rick
+product_bot patricia linda elizabeth barbara susan karen nancy lisa betty sandra donna dorothy carol deborah rebecca sharon laura kathleen amy angela helen anna pamela emma samantha christine debra catherine carolyn ruth maria heather diane virginia julie joyce victoria olivia kelly joan evelyn judith cheryl hannah martha jacqueline frances gloria ann teresa sara janice jean alice doris abigail julia judy grace denise amber marilyn beverly theresa sophia marie diana natalie isabella rose alexis jane kate""".split())
 
 
 @lru_cache(maxsize=1)

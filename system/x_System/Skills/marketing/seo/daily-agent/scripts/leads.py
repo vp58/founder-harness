@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Trace every YourCompany sales-eligible search signup to its source (read only).
 
-Raw search-signup counts need source context before being reported as leads.
-Unfiltered signup totals can be inflated when employees of existing customers
-search Google for the login page and accidentally create stray trial accounts.
+Raw signup totals are misleading without context on where each lead came from.
+Naive reports can count many signups that turn out to be employees of existing
+customers who searched Google for the login page and created stray trial accounts.
 
 A lead is a company we did not already serve. So each signup is classed from evidence:
   existing_account  its email domain already belongs to an older account with an active subscription
@@ -27,7 +27,20 @@ from urllib.parse import urlsplit
 
 VAULT = Path(__file__).resolve().parents[6]
 FREEMAIL = {"gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com", "proton.me",
-            "protonmail.com", "aol.com", "live.com", "msn.com"}
+            "protonmail.com", "aol.com", "live.com", "msn.com", "deleted.invalid"}
+MAIL_BRAND = ("live", "hotmail", "outlook", "yahoo", "ymail", "gmx", "charter", "comcast", "verizon", "att", "sbcglobal",
+              "bellsouth", "cox", "btinternet", "bigpond", "optusnet", "googlemail", "me", "mac", "mail", "zoho", "yandex")
+
+
+def is_shared_mail(domain: str | None) -> bool:
+    """A public mail provider or home internet company: strangers share it, so it never proves an employer.
+
+    For example, regional webmail or ISP domains can falsely match strangers as existing customers.
+    """
+    d = (domain or "").lower()
+    name, _, tld = d.partition(".")
+    return d in FREEMAIL or (name in MAIL_BRAND and tld in ("com", "net", "ru")) or \
+        (name in ("live", "hotmail", "outlook", "yahoo", "gmx") and bool(tld))
 LABEL = {"new_company": "New company", "existing_account": "Existing account",
          "paid_click": "Paid ad click", "app_login": "App login, no marketing page"}
 
@@ -53,7 +66,7 @@ def signups_sql(start: dt.date, end: dt.date) -> str:
     return f"""
 select o.organization_id id, to_char(convert_timezone('America/New_York', o.created_at),'YYYY-MM-DD') signup_date,
   o.created_at::date win_date, o.name org_name, o.company_size, o.industry,
-  lower(coalesce(nullif(o.email_domain, ''), o.cb_company_domain)) domain,
+  lower(case when o.email_domain='deleted.invalid' then o.cb_company_domain else o.email_domain end) domain,
   o.first_utm_source source, o.first_utm_medium medium, o.first_referrer_url referrer,
   o.first_landing_page_url landing, o.lead_conversion_page_url signup_page,
   to_char(convert_timezone('America/New_York', o.first_seen_at),'YYYY-MM-DD') first_seen,
@@ -116,7 +129,7 @@ def person_name(raw: str | None) -> str:
 
 def company_key(row: dict) -> str:
     d = row.get("domain") or ""
-    return d if d and d not in FREEMAIL else row["id"]
+    return d if d and not is_shared_mail(d) else row["id"]
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -136,7 +149,7 @@ def trace(today: dt.date, gsc_rows=None, prop: str = "sc-domain:company.example"
     end = today - dt.timedelta(days=1)
     start, prior = end - dt.timedelta(days=27), end - dt.timedelta(days=55)
     rows = query(signups_sql(prior, end))
-    domains = sorted({r["domain"] for r in rows if r["domain"] and r["domain"] not in FREEMAIL})
+    domains = sorted({r["domain"] for r in rows if r["domain"] and not is_shared_mail(r["domain"])})
     accounts = {a["domain"]: a for a in query(accounts_sql(domains))} if domains else {}
     for r in rows:
         r["class"] = classify(r, accounts)
@@ -162,11 +175,11 @@ def trace(today: dt.date, gsc_rows=None, prop: str = "sc-domain:company.example"
 def post_lines(t: dict) -> str:
     """The lead block for the Discord post: one line per new company, each with its source."""
     c, p = t["current"], t["prior"]
-    out = [f"{c['new_companies']} new companies signed up from search in 28 days, against {p['new_companies']} in the 28 before."]
+    out = [f"{c['new_companies']} new companies started a YourCompany trial from search in 28 days, against {p['new_companies']} in the 28 before."]
     for r in t["leads"]:
         if r["class"] != "new_company":
             continue
-        name = r["domain"] if r["domain"] not in FREEMAIL else r["org_name"]
+        name = r["domain"] if not is_shared_mail(r["domain"]) else r["org_name"]
         engine = (r["source"] or "search").capitalize()
         out.append(f"- **{name}** ({r['signup_date']}): {engine} to {r['landing']}")
     left = Counter(LABEL[r["class"]] + (f" {r['account']['account']}" if r.get("account") else "")
@@ -182,7 +195,7 @@ def markdown(t: dict) -> str:
     out = [f"# Where the search signups came from, {t['window']['current'][0]} to {t['window']['current'][1]}", "",
            f"New companies from search: **{c['new_companies']}** (prior 28 days: {p['new_companies']}). "
            f"All flagged signups: {c['signups']} (prior: {p['signups']}).", "",
-           "## Block for the post", "", post_lines(t), ""]
+           "## Block for the post", "", "YourCompany trials only. YourProduct signups are in search-contacts.md.", "", post_lines(t), ""]
     for title, rows in (("This period", t["leads"]), ("Prior period", t["prior_leads"])):
         out += [f"## {title}", "",
                 "| Signed up (ET) | Company | Person | Type | Search engine | First page | Signed up on | Likely searches | Size | Runs |",

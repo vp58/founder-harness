@@ -6,7 +6,7 @@ inserted in the middle of
 two email templates.
 
 What the real thread showed, in order:
-  10:39 PM  email card v1 to the accountant (three messages, Approve and Reject)
+  10:39 PM  email card v1 to the recipient (three messages, Approve and Reject)
   10:42 PM  the same worker staged a shorter v2 and voided v1 by hand: it moved
             the record and added one "[Voided ...]" line. v1 kept its full draft
             and its buttons.

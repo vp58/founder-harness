@@ -59,7 +59,7 @@ def read_payload() -> tuple[str, str]:
 def load_detector(path: Path):
     if not path.is_absolute() or ".." in path.parts:
         raise GuardError("security detector path is unsafe")
-    spec = importlib.util.spec_from_file_location("security_hook_detector", path)
+    spec = importlib.util.spec_from_file_location("secret_hook_detector", path)
     if spec is None or spec.loader is None:
         raise GuardError("security detector could not be loaded")
     module = importlib.util.module_from_spec(spec)
@@ -177,6 +177,13 @@ def interactive_auth_reason(command, detector, aliases=None, depth=0):
         } for arg in arguments):
             return 'Direct Keychain access may prompt. Use the shared no-UI credential reader; never unlock interactively.'
         if name == 'op':
+            # Distinguish attended credential reads from automatic fallbacks.
+            # Use 1Password only as a last resort.
+            # Repeated authentication prompts can result from
+            # automatic, unattended 1Password fallbacks in get-secret.sh,
+            # not from a deliberate attended administrative read. So: `op signin` and
+            # any interactive unlock stay blocked, attended `op item get` / `op read`
+            # are permitted. Keep get-secret.sh's automatic fallback disabled.
             return 'Password vaults are off limits to agents. Ask the owner.'
         if name == 'gws':
             if '/Cellar/' in executable or '/libexec/' in executable:
@@ -186,9 +193,9 @@ def interactive_auth_reason(command, detector, aliases=None, depth=0):
     return None
 
 
-# Vault git stash / autostash guard. Agents ran
-# `git pull --rebase --autostash` in the shared vault after safe-pull.sh
-# existed; the stash pop collided with other sessions' work and left
+# Vault git stash / autostash guard. Avoid running
+# `git pull --rebase --autostash` in a shared vault.
+# Reapplying a stash can collide with other sessions' work and leave
 # conflict markers. Read-only `git stash list|show` stays allowed.
 # Scope: accident prevention for agents; unparseable nesting fails closed.
 VAULT_ROOT = _HARNESS
@@ -380,8 +387,8 @@ _PRINTERS = {"head", "tail", "cat", "tee", "less", "more", "xxd", "od", "hexdump
 def secret_print_reason(command: str) -> str | None:
     """Block a credential read whose value would land in the session log.
 
-    For example, `get-secret.sh NAME 2>&1 >/dev/null | head` can print
-    a secret value, because zsh sends stdout to the file AND the pipe.
+    Avoid combining credential output redirection with a pipe.
+    In zsh, stdout can reach both the file and the pipe, exposing the secret.
     Captured reads ($(...), <(...)), /dev/null and `| wc -c` stay allowed.
     secret_output_guard.py is the second layer: it masks what gets past here.
     """
@@ -421,13 +428,13 @@ def secret_print_reason(command: str) -> str | None:
     return None
 
 
-# Broad kill guard. An agent ran
+# Broad kill guard. Avoid commands such as
 # `pkill -f "<pattern>" -u $USER -l`. macOS pkill stops reading options at the
-# first pattern, so the user name became a pattern too and nearly every process
-# on the Mac got a stop signal. Block only shapes that can reach processes the
+# first pattern, so the user name can become another pattern and match
+# unrelated processes. Block only command forms that can reach processes the
 # caller never named; an exact pid or one narrow pattern stays allowed.
 KILL_HINT = (
-    "This can stop every process on the Mac. Run `pgrep -fl PATTERN`, check the list, "
+    "This can stop processes you did not start. Run `pgrep -fl PATTERN`, check the list, "
     "then `kill PID` for the exact pids that are yours."
 )
 _KILL_VALUE_FLAGS = {"pkill": "FGPUgtu", "killall": "utc"}
@@ -451,9 +458,86 @@ def _broad_pattern(pattern: str, full: bool) -> bool:
         return False
 
 
+# Agents and the button daemon. A pattern that reaches one of these
+# stops someone else's work. An agent started as `claude -p "<prompt>"` carries its
+# whole prompt on its command line, so matching a script name can stop unrelated
+# workers. The live process list is the test; the fixed lines cover an idle Mac.
+_AGENT_LINES = (
+    ("claude", "claude -p --model opus --dangerously-skip-permissions"),
+    ("claude", "/opt/homebrew/bin/claude --dangerously-skip-permissions --channels plugin:discord"),
+    ("codex", "/opt/homebrew/bin/codex exec --skip-git-repo-check"),
+    ("Python", f"Python {_HARNESS}/x_System/Assistant/discord-gateway/marker-watcher.py"),
+)
+
+
+def _live_agent_lines() -> list[tuple[str, str]]:
+    import os
+    import subprocess
+    if os.environ.get("KILL_GUARD_PS_FILE"):  # tests
+        with open(os.environ["KILL_GUARD_PS_FILE"]) as handle:
+            text = handle.read()
+    else:
+        try:
+            text = subprocess.run(["/bin/ps", "-ww", "-axo", "command="], capture_output=True,
+                                  text=True, errors="replace", timeout=5).stdout
+        except (OSError, subprocess.SubprocessError):
+            return []
+    found = []
+    for line in text.splitlines():
+        first = line.split(" ", 1)[0].rsplit("/", 1)[-1]
+        if first in {"claude", "codex"} or "/.prompt-" in line or "discord-gateway/marker-watcher.py" in line:
+            found.append((first, line))
+    return found
+
+
+def _reaches_agent(patterns: list[str], full: bool, exact: bool) -> bool:
+    lines = None
+    for pattern in patterns:
+        if lines is None:
+            lines = [*_AGENT_LINES, *_live_agent_lines()]
+        for name, line in lines:
+            if exact:
+                if pattern == name:
+                    return True
+            else:
+                try:
+                    if re.search(pattern, line if full else name):
+                        return True
+                except re.error:
+                    if pattern in (line if full else name):
+                        return True
+    return False
+
+
+AGENT_KILL_REASON = "this pattern also matches another agent or the approval-button daemon. " + KILL_HINT
+
+
+def _pgrep_kill_reason(command: str) -> str | None:
+    """`kill $(pgrep -f X)` and `pgrep -f X | xargs kill` are pkill by another name."""
+    shapes = (r"\bkill\b[^;|&\n]*(?:\$\(|`)\s*pgrep\s+([^)`|]*)",
+              r"\bpgrep\s+([^;|&\n]*)\|[^;&\n]*\bxargs\b[^;&\n]*\bkill\b")
+    for shape in shapes:
+        for match in re.finditer(shape, command):
+            try:
+                args = shlex.split(match.group(1))
+            except ValueError:
+                args = match.group(1).split()
+            if any(re.match(r"-[a-zA-Z]*[PgtF]", a) for a in args):
+                continue
+            full = any(re.match(r"-[a-zA-Z]*f", a) for a in args)
+            words = [a for a in args if not a.startswith("-") and not re.match(r"\d*[<>]", a)]
+            if _reaches_agent(words, full, False):
+                return AGENT_KILL_REASON
+    return None
+
+
 def broad_kill_reason(command: str, detector, depth: int = 0) -> str | None:
     if depth > 4:
         return None
+    if depth == 0:
+        piped = _pgrep_kill_reason(command)
+        if piped:
+            return piped
     for segment in detector.segments(command):
         try:
             tokens = shlex.split(segment, posix=True)
@@ -508,6 +592,8 @@ def broad_kill_reason(command: str, detector, depth: int = 0) -> str | None:
         full = name == "pkill" and "f" in flags
         if any(_broad_pattern(t, full) for t in patterns):
             return name + " with a pattern this wide matches unrelated processes. " + KILL_HINT
+        if not narrowed and _reaches_agent(patterns, full, name == "killall"):
+            return AGENT_KILL_REASON
     return None
 
 

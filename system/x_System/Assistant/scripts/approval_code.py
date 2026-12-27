@@ -89,9 +89,22 @@ def validate_meta_manifest(manifest):
         raise SystemExit("Meta manifest refused by meta_manifest_lint:\n" + "\n".join(problems))
 
 
-# Pool rules prevent exhaustion from blocking approval workflows.
-# Expire unredeemed codes so stale approvals cannot consume the pool indefinitely.
-# Use a preferred cooldown with a shorter mandatory minimum reuse gap.
+def validate_harness_manifest(manifest):
+    """A public version of this system gets a code only after its own reverse check passed on that exact content."""
+    if not re.search(r"founder[- ]harness", manifest, re.I) or not re.search(r"\bcontent tree\b|\bcommit\b", manifest, re.I):
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Skills/founder-harness-export/scripts"))
+    try:
+        import system_shared
+    except Exception as exc:  # fail closed
+        raise SystemExit(f"No code: the reverse check could not be loaded: {exc}")
+    if why := system_shared.refuse(manifest):
+        raise SystemExit("No code: " + why)
+
+
+# Pool rules to prevent pool exhaustion from blocking pending jobs.
+# If unredeemed active codes never expire and
+# every code issued in 14 days stays blocked, the 90-code pool runs out.
 ACTIVE_TTL = dt.timedelta(days=7)        # an unredeemed code dies after 7 days
 REUSE_COOLDOWN = dt.timedelta(days=14)   # preferred gap before a number is reused
 MIN_REUSE_GAP = dt.timedelta(hours=48)   # hard floor: never reuse a number seen in 48 hours
@@ -133,7 +146,7 @@ def _pool(data, now):
     fallback: never live, not issued in MIN_REUSE_GAP, oldest last-issue first.
     A live code is never reused. A code Owner saw in the last 48 hours is never
     reused, so two live manifests in one thread can never share a number
-    (rapid reuse could make approval replies ambiguous).
+    (preventing a code from being reissued hours after an earlier use).
     """
     live, last = set(), {}
     for item in data["approvals"]:
@@ -218,6 +231,7 @@ def issue(path, label, dedup_receipt=None):
         raise SystemExit("Manifest is empty")
     validate_auto_marketing_receipt(manifest, dedup_receipt)
     validate_meta_manifest(manifest)
+    validate_harness_manifest(manifest)
     validate_clarity(manifest)
     digest = hashlib.sha256(manifest.encode()).hexdigest()
     with locked():

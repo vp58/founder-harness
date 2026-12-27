@@ -3,30 +3,30 @@ name: yourco-blog-case-study
 description: Customer case study sub-skill for the YourCompany blog. Active System Crawl across Attio, Gong, Slack, HubSpot, Salesforce, YourCompany workflows, vault, Gmail, Drive, Apollo, and web pulls all available customer data into a Customer Story Brief. Drafts against a 7-section spine. Case-study-specific featured-image pipeline (6 templates + customer logo). Brief-review and customer-approval gates. Refuses to ingest drafts containing placeholder quotes.
 argument-hint: [customer identifier or supplementary inputs]
 user-invocable: false
-allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, Bash, Write, Edit, mcp__yourco-wordpress__*, mcp__yourco-illustrations__*, mcp__connector__*, mcp__attio__*, mcp__slack__*, mcp__hubspot__*, mcp__apollo__*
+allowed-tools: Read, Grep, Glob, WebSearch, WebFetch, Bash, Write, Edit, mcp__yourco-wordpress__*, mcp__yourco-illustrations__*, mcp__00000000-0000-4000-8000-411232315418__*, mcp__00000000-0000-4000-8000-883890951959__*, mcp__00000000-0000-4000-8000-908892390767__*, mcp__00000000-0000-4000-8000-238391077078__*, mcp__apollo__*
 deps: [marketing/websites/yourcompany/blog]
 version: 1.2
 last_updated: 2026-05-25
 ---
 
-## P0: WordPress Access Scope
+## P0: WordPress Content-Only Scope
 
-If you use WordPress, limit agent access to the approved `yourco-wordpress` MCP tools (posts and pages) within their granted scope.
+Use only explicitly authorized WordPress content permissions. Refer administrative changes to a site administrator.
 
-- In scope for us: the `yourco-wordpress` MCP tools only (create/update/publish post, page, demand page, battle page, BOFU page and hub drafts, upload media, list categories, search content).
-- Request these changes from the site manager, never attempt them directly: themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
-- Help centre changes are outside the `yourco-wordpress` MCP scope and should be requested through the site manager.
-- Scope every job up front into MCP-supported content actions vs site-manager requests and say so before planning. Never propose a fix that requires theme, plugin or hosting access.
-- Do not use any elevated or admin-level credentials to route around this access policy.
+- In scope for this skill: the `yourco-wordpress` content MCP tools (create/update/publish post, page, demand page, battle page, BOFU page and hub drafts, upload media, list categories, search content).
+- Out of scope for automated runs (handle via a site administrator): themes, templates, page builders, plugins, redirects, hosting, DNS, global or site-wide settings, SEO plugin defaults, sitemaps, schema defaults, users, roles, database.
+- Verify permissions separately for each WordPress installation and escalate out-of-scope changes to a site administrator.
+- Separate content tasks from administrative changes up front before planning, and do not propose theme, plugin, or hosting changes inside an automated content run.
+- Keep automated runs strictly within content-level permissions.
 
-Detail: `Atlas/Reference/YourCompany WordPress Access Boundary.md`
+
 
 
 # YourCompany Blog Case Study Sub-Skill
 
 **YourProduct customer stories do not use this skill.** A YourProduct case study or customer story on product.example follows `x_System/Skills/marketing/websites/yourproduct-web/customer-story/SKILL.md` (product-customer-story), which links back here only for the system crawl and claims discipline.
 
-Customer case study posts for company.example. Lives at the root URL pattern `company.example/case-study-{slug}/` (e.g., acme-corp, example-customer). Self-contained; a team member or agent with access to YourCompany reference files and MCP servers can execute this without additional context.
+Customer case study posts for company.example. Lives at the root URL pattern `company.example/case-study-{slug}/` (verified against published case-study slugs). Self-contained; a team member or agent with access to YourCompany reference files and MCP servers can execute this without additional context.
 
 **Parent context:** This skill is a sub-skill of `yourcompany/blog/SKILL.md`. It is self-contained for execution. All WP mechanics (draft creation, payload validation, SEO/GEO checklist, internal links, publish) are specified inline below in Step 3. This file governs **content strategy, intake normalization, the case-study featured-image pipeline, and case-study-specific human gates**.
 
@@ -61,12 +61,12 @@ Case Study archetype. 800-1,100 words baseline. Up to 1,500 for tier-1 enterpris
 These are the case-study hard rules. No exceptions.
 
 ```
-NEVER lead with or highlight a very small headcount (P0 editorial rule):
-  Avoid framing a small customer around tiny headcount unless customer size is the point of the story.
-  Small customers are "a small team" (or "a growing team" when the record shows growth). No "solo", "alone",
-  "one-person", "by themselves", and no headcount number at all, unless the customer's size is the approved point of the story.
-  It must stay true: check the record for agents, staff or contractors before writing "team". Approved quotes are never edited
-  to fix the impression; pick a different approved quote instead.
+NEVER misstate customer headcount or organization size (
+  describe organization size accurately and include headcount only when verified and relevant to the story).
+  Only describe a customer as a "team" when the verified record reflects multiple people.
+  
+  Approved quotes are never edited to alter the reader's impression of customer size.
+  
 
 NEVER use a metric in the published post that is not flagged "verified" in the Customer Story Brief.
   Directional metrics get [TBD] in the draft and must be replaced or removed before publish.
@@ -81,12 +81,12 @@ cleanly from verified inputs.
   3. any unit conversion assumptions are logged in the working doc
   4. the final claim does not overstate certainty
 
-NEVER drop one end of a verified customer range to cherry-pick a more favorable endpoint
-in public framing.
-  If a customer gives a range (e.g., "3 to 4 months"), preserve the full verified range
-  unless the customer explicitly approves a specific point figure. Record the full source
-  range in the working doc and keep the public framing faithful to what the customer
-  actually verified.
+ALWAYS preserve verified customer ranges accurately rather than reporting only one extreme
+endpoint without qualification.
+  If a customer says "3 to 4 months", publish the verified range (or a customer-approved
+  qualified phrasing such as "up to 4 months"). Record the exact source range in the
+  working doc alongside the published phrasing.
+  
 
 NEVER include a named stakeholder quote without explicit consent recorded in the brief.
   Use a "YourCompany customer" attribution or remove the quote.
@@ -106,8 +106,8 @@ NEVER place a quote card directly above or directly below an inline image.
   jammed against the other.
 
 NEVER publish without recorded customer PR or legal approval of the exact draft.
-  The Customer Approval Gate (Step 5 below) is a HUMAN GATE. Warn and continue is the default
-  for missing gate items, but the owner must explicitly type approval before publish_ai_post is called.
+  The Customer Approval Gate (Step 4 below) is a hard HUMAN GATE. Do not publish when
+  customer approval is missing; recorded customer approval and explicit owner confirmation are required before publish_ai_post is called.
 
 NEVER include sensitive data the customer did not authorize.
   Their ARR, headcount, financials, internal metrics. Customer-facing facts only.
@@ -155,26 +155,37 @@ NEVER surface a case-study draft that is structurally thin even if the facts are
     quantified result, or a tightly bounded operational outcome.
   - The closing section frames what happens next, not a generic SaaS conclusion.
 
-ALWAYS choose the header picture in this order.
-  1. A real photo the customer supplied or approved: their building, product, equipment or team.
-  2. A real capture of the workflow in the story.
-  3. A labelled illustration of the customer's industry, made with `generate_hero_b1.py` and
-     `render_blog_header.py`. It must not look like a photograph of the customer.
+ALWAYS use the standard blog hero template for a case-study hero.
+  A case study is a blog post and its hero uses the SAME pipeline as every other blog post:
+  `generate_hero_b1.py` for the B1 subject, then `render_blog_header.py` for the 1920x1080
+  branded composite, per `yourcompany/blog/SKILL.md` Hero Image Generation. The old
+  case-study-only B2 composite (the 1946x974 `t1.png` to `t6.png` pack with the "Case Study"
+  wordmark, "Client:" logo slot and white circle) is RETIRED for heroes. Do not use it, and do
+  not fall back to the older 1600px pack either.
+
+  The B1 subject must be relevant to the CUSTOMER: their building, their product, their
+  equipment, or their industry. Write the hero brief around the thing the customer actually
+  does, not around a generic B2B office scene and not around YourCompany's product. Read
+  the case study body first and name the customer's business in `page_topic`,
+  `physical_object` and `why_this_object_belongs`. Worked example:
+  For a payment-gateway customer, the hero subject is a person holding a
+  chip-and-PIN payment terminal. Brand rules are unchanged: black-and-white photoreal person
+  cutout, two brand colors, one or two solid shapes.
 
 NEVER skip the System Crawl when a customer identifier is provided.
   When invoked with a customer name, domain, Attio/HubSpot/Salesforce ID, or YourCompany workflow
   run that names a customer, the skill MUST run the full System Crawl in Step 0 before any
   drafting. Drafting from hand-fed inputs alone (without crawling Attio, Gong, Slack, vault,
   YourCompany workflows, etc.) is forbidden. Reason: it leads to invented quotes when real ones
-  exist somewhere in the stack. The crawl ensures real quotes are surfaced whenever they exist.
+  exist somewhere in the stack. The crawl is the answer to "why can't we use real quotes."
 
 NEVER ingest a draft containing [QUOTE PLACEHOLDER] blocks (or equivalent invented-quote
 markers) as an `existing_draft` input shape. Such drafts may only be ingested as `notes`,
 which means their structural framing carries forward but their placeholder quotes cannot
 become draft quotes. The Step 0 input adapter MUST grep the candidate draft for
 `[QUOTE PLACEHOLDER]`, `[INVENTED QUOTE]`, `[QUOTE TBD]`, or `_paraphrased: true` and
-downgrade the input shape automatically. Reason: prevents contaminated drafts from leaking placeholder
-or invented quotes into customer-facing posts.
+downgrade the input shape automatically. Reason: prevents contaminated drafts from leaking
+placeholder quotes into customer-facing posts.
 
 NEVER report a case-study skill run as complete if the WordPress draft lacks the required
 case-study surface area:
@@ -229,8 +240,8 @@ The skill accepts a **customer identifier** as the primary input. Optional suppl
 
 | Identifier shape | How to detect | What the crawl does with it |
 |------------------|---------------|------------------------------|
-| Company name | A human-readable name like "CompanyA" or "CompanyB" | Resolves to company IDs in your configured CRMs (such as Attio or HubSpot) and the customer's website domain. Use all available identifiers to query downstream systems |
-| Company website / domain | URL like `customer.example` | Resolves to company records in your configured CRMs. Primary input to Apollo enrichment, if used, and favicon/logo resolution |
+| Company name | A human-readable name like "CompanyA" or "CompanyB" | Resolves to your configured CRM company record(s) (e.g., Attio or HubSpot, if used) and the customer's website domain to query downstream systems |
+| Company website / domain | URL like `customer.example` | Resolves to your configured CRM company record(s) (e.g., Attio or HubSpot, if used); primary input to enrichment (e.g., Apollo, if used) + favicon/logo resolution |
 | Attio company ID | UUID from Attio | Direct query; expands to linked people, calls, notes, emails |
 | HubSpot company ID | Numeric or UUID | Direct query; expands to deals, contacts, campaign engagement |
 | Salesforce account ID | Salesforce-style ID | Resolves via YourCompany workflow form-field "Salesforce ID" or HubSpot mirror |
@@ -299,8 +310,8 @@ Launch one sub-agent per system in parallel when delegation tools are available.
 | 3 | **Attio notes + emails** | Semantic search across all notes and emails for the customer name and the names of every linked person | `mcp__attio... semantic-search-notes`, `semantic-search-emails`, `search-emails-by-metadata`, `search-notes-by-metadata` |
 | 4 | **HubSpot CRM + calls** | Contacts, companies, deals, campaign engagement, custom properties, all activities, associated call objects, Zoom/support call recordings, and recording review transcripts | `mcp__hubspot... search_crm_objects`, `get_crm_objects`, `get_campaign_analytics`, `get_campaign_contacts_by_type`; `utilities/api/hubspot/` for call objects and recording review transcripts |
 | 5 | **Salesforce** (via YourCompany workflow form fields when a run exists, or via HubSpot mirror) | Salesforce ID, AI-generated company news summary, account team, opportunity history | `workflow_run.py` adapter (already built); HubSpot Salesforce sync if configured |
-| 6 | **Slack** (if used) | Public channels: search the customer name + each named stakeholder; private channels: same searches limited to channels the bot has access to. Read full threads where matches surface | `mcp__slack... slack_search_public_and_private`, `slack_search_channels`, `slack_read_thread`, `slack_read_channel` |
-| 7 | **YourCompany workflow runs** | If you use the "Create a customer case study" workflow (Workflow ID `<WORKFLOW_ID>`), find the case-study run for this customer. Read Task 1 ("CSM: Capture transcript and customer details") form fields: Company name, Company website, Salesforce ID, Industry, Contact full name, Contact role, Contact email, CSM owner, Interview date, Recording link, Transcript (paste or file), Customer logo, Customer photo, Notes for skill runner. Also surface any other customer-tagged runs (CS workflows, onboarding, support). | `yourcompany-api` skill: `/workflow-runs?workflowId=<WORKFLOW_ID>`, `/workflow-runs/{run_id}/form-fields` |
+| 6 | **Team chat (e.g., Slack, if used)** | Public channels: search the customer name + each named stakeholder; private channels: same searches limited to channels the bot has access to. Read full threads where matches surface | `mcp__slack... slack_search_public_and_private`, `slack_search_channels`, `slack_read_thread`, `slack_read_channel` |
+| 7 | **YourCompany workflow runs (if used)** | The canonical case-study run for this customer (Workflow ID `<WORKFLOW_ID>`, "Create a customer case study", a 4-task skill-driven flow). Read Task 1 ("CSM: Capture transcript and customer details") form fields: Company name, Company website, CRM ID (e.g., Salesforce ID, if used), Industry, Contact full name, Contact role, Contact email, CSM owner, Interview date, Recording link, Transcript (paste or file), Customer logo, Customer photo, Notes for skill runner. Also surface any other customer-tagged runs (CS workflows, onboarding, support). | `yourcompany-api` skill: `/workflow-runs?workflowId=<WORKFLOW_ID>`, `/workflow-runs/{run_id}/form-fields` |
 | 8 | **YourCompany WordPress** | Any existing pages/posts mentioning the customer (existing case studies, blog references, customers-page entries). Catches the case where a half-finished case study already exists | `mcp__yourco-wordpress... search_ai_content` |
 | 9 | **Vault (memsearch)** | Semantic search across daily logs, morning pulses, nightly helper outputs, content ideas, voice notes | `memsearch search "<customer>"` (CLI) |
 | 10 | **Vault (file grep)** | Direct text matches in `Atlas/People/`, `Atlas/Companies/`, `Efforts/YourCompany/`, `Inbox/Daily Briefs/` | `grep -r -l -i "<customer>" --include="*.md"` |
@@ -416,7 +427,7 @@ Metric framing standard:
   3. time-to-value or implementation speed
   4. throughput, volume, or scale gains
   5. raw end-state metrics only when the number is obviously impressive on its own
-- When a source provides a range, preserve the verified range in public framing and record the full source range in the working doc.
+- When a source provides a range, preserve the verified range (or use customer-approved qualification) and record the full source range in the working doc.
 - When source numbers use mixed units, normalize them only if the conversion is defensible and the assumption is logged.
 - The title, lede, The Results opener, metric callouts, and quote-card headings should all ladder up to the same primary proof point unless a secondary proof point is materially stronger in a specific slot.
 - If a derived metric is stronger than the raw quoted number, use the derived metric in framing and keep the raw numbers in the body or quote for auditability.
@@ -451,7 +462,7 @@ Execute the WP draft creation flow (equivalent to blog SKILL Steps 6-12), passin
 - Avoid `With YourCompany` in the title unless removing it creates ambiguity.
 - Prefer an interpretable value metric over a raw end-state number when both are available.
 - If a stronger derived metric can be calculated from verified numbers, prefer that over merely restating the raw before/after figures.
-- If the source gives a range, preserve the verified range accurately in the public framing and log the full range in the working doc.
+- If the source gives a range, preserve the verified range (or use customer-approved qualification) and log the full range in the working doc.
 - Rank title options in this order:
   1. derived percentage or value metric tied to a buyer-relevant outcome
   2. quantified business outcome
@@ -489,9 +500,74 @@ python3 x_System/Skills/marketing/websites/yourcompany/blog/case-study/verifier/
 
 Hard gate: if exit code is non-zero, do not present the draft as complete. Present the preview URL only with an explicit blocker list derived from the failed checks.
 
-**Header picture:** the Featured Image Agent (Step 1.5) returns `attachment_id` and `hero_wp_url` for a picture chosen in the order set in the Hard Rules. Show it in the conversation before it is uploaded. Upload with `scripts/upload_blog_hero.py`, which refuses a picture whose record is missing or fails, then confirm the stored size matches the file.
+**Featured-image rule:** Case studies use the SAME hero as every other blog post. The Featured Image Agent (Step 1.5) runs `x_System/Skills/marketing/websites/yourcompany/scripts/generate_hero_b1.py` then `x_System/Skills/marketing/websites/yourcompany/scripts/render_blog_header.py`, ships the 1920x1080 composite, and returns `attachment_id` and `hero_wp_url` to the main thread. Use the standard blog hero pipeline rather than a separate case-study header template. The one case-study-specific requirement is the SUBJECT: the B1 brief must be built around the customer's own building, product, equipment or industry, read out of the case study body, never a generic B2B scene. From the reference notes below, apply only the concept-selection guidance:
 
-If the customer's logo appears anywhere, it comes from the customer or their own press page, they have agreed to it in writing, and it is readable at the size readers see. Record the source and the permission in the working doc.
+1. **Pick template.** Randomly select one of `t1.png` through `t6.png` from `x_System/Attachments/yourcompany-case-study-templates/`. Log template number to working doc. Template geometry is not hardcoded in the renderer; it comes from `scripts/template_metadata.json`.
+2. **Generate illustration (B1).** `x_System/Skills/marketing/websites/yourcompany/scripts/generate_hero_b1.py` with the customer's industry and use case as concept input. Same 5-concept brainstorm rule as parent (anchored to customer's role: e.g. compliance officer for an insurer, asset manager for an investment firm). Same disqualification rules apply.
+   - Concept standard: prefer customer-specific anchors over generic workflow metaphors.
+     Pull from the brief in this order:
+     1. A concrete workflow scene from the story
+     2. The customer's product, environment, or asset class
+     3. Brand or naming motifs that can be represented without becoming a logo wallpaper
+     4. Only then, a generic industry/operator scene
+   - Avoid concepts that could fit any B2B customer with only the logo swapped.
+   - Choose a composition profile before B2 compositing:
+     - `wide_desk_scene`: landscape workflow scenes, desks, multi-object scenes
+     - `centered_portrait`: tighter human or bust compositions
+     - `product_or_landmark`: UI-led, building-led, or object-led concepts
+     Record the chosen profile in the working doc beside the template number.
+3. **Resolve customer logo.** Priority chain:
+   - (a) `assets.customer_logo` from the brief (workflow Step 4 collects this when the input is a workflow run)
+   - (b) Customer website markup: header/logo images, inline SVGs, CSS background images, Open Graph image candidates, and any `/logo`, `/brand`, `/press`, `/about`, or media-kit pages on the first-party domain
+   - (c) Web and image search focused on the exact company + logo / wordmark / press-kit terms
+   - (d) Partner, investor, app marketplace, and speaker pages that may host the official logo asset
+   - (e) Fallback provider: Clearbit logo API `https://logo.clearbit.com/{domain}`
+   - (f) Manual gate: ask the owner to drop a file into `/tmp/customer_logo_<slug>.png`
+
+   Required search behavior:
+   - If delegation tools are available, spin a dedicated logo-search sub-agent whose only job is to mine the best customer logo asset aggressively.
+   - If delegation tools are unavailable, execute the same search locally and continue until at least 3 materially different paths have been tried or an acceptable logo is found.
+   - Do not treat a single DNS failure, blocked host, or broken CDN path as the end of the search.
+
+   Required logo QA before acceptance:
+   - asset type: full wordmark or primary logo preferred; icon-only allowed only as a documented last resort
+   - source confidence: first-party source preferred over third-party mirrors
+   - background: transparent or clean removable background
+   - edge quality: no visible compression halos, jagged edges, or blurry scaling
+   - legibility: must remain readable in roughly the client slot size used by the template
+   - sizing: rendered width should target 150% of the YourCompany logo width unless a documented aspect-ratio constraint prevents it
+   - brand accuracy: text, casing, spacing, and mark shape match the company's real branding
+   - suitability: reject favicon-sized files, social-avatar crops, or screenshots of the logo inside a page chrome
+
+   Record in the working doc:
+   - every logo source attempted
+   - why the accepted candidate passed QA
+   - why rejected candidates failed QA
+   - whether the final asset is wordmark, stacked logo, icon-only logo, or fallback text
+4. **Composite (B2).** `render_case_study_header.py`:
+   ```bash
+   python3 x_System/Skills/marketing/websites/yourcompany/blog/case-study/scripts/render_case_study_header.py \
+     <b1_subject_url> \
+     <customer_name> \
+     <customer_logo_path> \
+     /tmp/case_study_hero_<customer-slug>.png \
+     [template_num] \
+     [profile_name]
+   ```
+   Removes white bg from B1 illustration, scales into the white circle, places the customer logo at the "Client:" slot, optionally renders customer name as text fallback if logo missing. Geometry comes from `scripts/template_metadata.json`, not hardcoded constants.
+
+**QA gate** (mandatory): subject not cut off at top/right, customer logo legible at native template size and at WP-served thumbnail sizes, illustration centered in circle, customer name reads correctly, and the rendered logo box sits fully inside the calibrated "Client:" slot. `render_case_study_header.py` now emits `<output>.qa.png` and `<output>.qa.json` for this check. Failure regenerates B1 + B2.
+Hard QA: template dimensions match metadata, rendered logo remains within the logo slot.
+
+Logo placement QA:
+- the visible logo should sit directly under `Client:` with a small intentional gap
+- reject renders where transparent padding makes the logo appear artificially low
+- reject renders where the logo spacing drifts materially from the approved case-study template rhythm even if the box technically fits
+Soft QA: subject coverage inside the circle, left/right whitespace balance, and minimum edge clearance. If the JSON soft checks fail, do not hand-wave it, either switch profile, regenerate B1, or recalibrate metadata.
+Also verify the subject materially fills the circle. If the render leaves conspicuous empty white space that weakens the composition, regenerate B1 or adjust the concept rather than accepting a small centered subject.
+Logo QA: reject the render if the logo in the client slot reads as an icon substitute, is too soft to read, appears visually weaker than the YourCompany logo, or materially misses the 150% width target without a documented constraint. Re-run logo search before accepting a poor asset unless the working doc already records an explicit "best available logo is limited" blocker.
+
+**Upload pattern**: Direct WP REST API to `/wp-json/wp/v2/media` (NEVER `upload_media_image` MCP, which silently truncates). Use `requests.post` with auth and Content-Disposition header per the WP upload code pattern. Verify upload dimensions match the active template pack's native output.
 
 Then proceed to internal linking (5 required links, using the Internal Links Agent's output) and the SEO/GEO checklist.
 
@@ -534,9 +610,9 @@ Sits between draft surface (Step 3 completion) and publish. A case study cannot 
 2. If `Customer response = "Needs changes"`, the YourCompany workflow's logic rule reveals Task 3a ("Skill Runner: Apply customer revisions"). The skill runner applies revisions, records the updated preview URL, then returns to Task 3 for another round.
 3. **Block** publish until `Customer response = "Approved as-is"` on Task 3 of the YourCompany run, AND `approvals.customer_pr` and (if quotes from named legal/finance stakeholders are used) `approvals.customer_legal` are recorded in the working doc YAML with name and date.
 
-Default behavior: **warn and continue** if the owner overrides explicitly with the exact phrase "publish without customer approval" plus a stated reason. Standard path is hard block.
+Default behavior: **hard block** until recorded customer approval is logged in the workflow run and working doc.
 
-If you use the four-task YourCompany workflow `<workflow-id>`, this is Task 3.
+This is Task 3 in the 4-task skill-driven YourCompany workflow `<workflow_id>` (if used).
 
 ---
 
@@ -555,29 +631,312 @@ Each step is a thin wrapper around an existing utility skill (`gmail-api`, `goog
 
 ### [AUTO] Step 6: Archive canonical copy
 
-Once the live URL is verified (post-publish QA), copy the final published body into `Efforts/YourCompany/Marketing/Case Studies/Case Study - {Customer Name} - {YYYY-MM-DD}.md` with frontmatter linking back to the working doc, the live URL, and the WP post ID. Matches the existing convention in that folder.
+Once the live URL is verified (post-publish QA), copy the final published body into `Efforts/YourCompany/Marketing/Case Studies/Case Study - {Customer Name} - {YYYY-MM-DD}.md` with frontmatter linking back to the working doc, the live URL, and the WP post ID. Matches the existing naming convention in that folder.
 
-Automatic archiving is off until the owner enables it.
+Auto-archive is off until the owner turns it on; archive only with the owner's approval.
 
 ---
 
-## Header Picture
+## Featured Image System
 
-Use the order in the Hard Rules: an approved customer photo, then a real capture, then a labelled illustration. 1920 by 1080 is a good size for all three. The older composite scripts in `scripts/` (`render_case_study_header.py`, `calibrate_template_coords.py`) place an illustration and the customer's logo on templates you supply. They are optional, and the result is still an illustration, so it carries that label.
+**Current rule: case-study heroes use the standard blog hero
+template.** Run `generate_hero_b1.py` then `render_blog_header.py` and ship the 1920x1080
+composite, exactly as a normal blog post does (`yourcompany/blog/SKILL.md` Hero Image
+Generation). The image subject must be relevant to the customer: their building, product,
+equipment or industry, taken from the case study body. Everything below in this section
+describes the RETIRED case-study-only composite and is kept for historical reference only.
+Do not build a new case-study hero from it.
 
-## Inline Pictures
+The case-study featured image is a deterministically composited PNG at the active template pack's native size, currently 1946x974: one of 6 pre-made templates (background, "Case Study" wordmark, "Client:" label, faded YourCompany card accent, company.example logo, white circle), the generated B1 illustration composited into the white circle, the customer logo placed in the "Client:" slot, optional customer-name text fallback.
 
-At least two, each placed beside the paragraph it explains.
+**Templates currently ship at 1946x974.** Reason in the Hard Rules section above.
 
-1. **A real capture of the workflow.** Best from the customer's own account, with their written approval of that exact picture. Otherwise rebuild the workflow in a demo account with made-up records and capture that. Say which in the caption, for example "A demo account set up the way the customer describes."
-2. **A diagram** of the process before and after, drawn only from steps and figures the customer confirmed.
-3. **A labelled illustration** when there is nothing real to show. No app screens and no people a reader could take for the customer.
+In the active template pack, the built-in YourCompany logo measures approximately 222px wide by 43px tall. Customer-logo sizing is calibrated against that baseline, not against the full client-slot width.
 
-Before capturing a customer account, hide or crop personal data. Hiding is allowed. Changing what the screen says is not.
+Layout (all 6 share identical coordinates, only background tint differs):
+- "Case Study" wordmark: top-left, dark navy
+- "Client:" label: mid-left
+- Faded YourCompany card geometric accent: lower-left
+- company.example logo: bottom-left
+- White circle: right side, for the generated illustration
 
-Do not draw a screen that looks like the product. If the product has changed since an old picture was taken, capture it again.
+Background tints: `t1` pale blue, `t2` mint, `t3` blush pink, `t4` lavender, `t5` cream/butter yellow, `t6` peach.
 
-Write a record for every picture and run the check described in `yourcompany/references/image-system.md`. Save the picture kind, source, permission, alt text and caption in the working doc.
+**Composite geometry and profiles** live in `scripts/template_metadata.json`. That file is the source of truth for:
+- Native canvas size
+- White-circle center and radius
+- Customer-logo slot box
+- Named composition profiles (`wide_desk_scene`, `centered_portrait`, `product_or_landmark`)
+
+When the template pack changes, run `scripts/calibrate_template_coords.py` to get a JSON-friendly starting point, then tune the metadata with one real render and inspect the emitted QA overlay and QA JSON. The renderer should not need code changes for ordinary template or composition tuning.
+
+## Inline Image System
+
+Case-study inline images are not a separate art direction. They use the canonical YourCompany Product Screenshot Replacement System (inlined below from the blog-refresh reference). Seed briefs (worked examples) live at `x_System/Skills/marketing/websites/yourcompany/blog-refresh/reference/screenshot-system-seed-briefs.md`.
+
+Use this system whenever the post is showing a workflow, permission, approval, automation, run state, or product-led transformation. The case-study-specific adaptation is only in subject selection: the screenshots should visualize the customer's actual use case, not a generic product example.
+
+### YourCompany Product Screenshot Replacement System
+
+When a YourCompany product screenshot fails the image audit (outdated UI chrome, pre-rebrand terminology, low resolution, broken render, mismatched style), replace it with an evergreen UI illustration generated through the system below. The system is subject-agnostic and adapts to any post.
+
+The system has six locked dimensions and one generative dimension:
+
+| Dimension | Locked or Generative |
+|-----------|----------------------|
+| Composition variant frame (A / B / C) | Locked |
+| Variant skeleton (fixed chrome zones inside the frame) | Locked |
+| Brand color binding | Locked |
+| Background shape rules (color + type) | Locked |
+| Variant A person diversity rules | Locked |
+| Page background and panel separation | Locked |
+| UI inside the flexible content zone | Generative, derived from a mandatory subject brief |
+
+The generative dimension is constrained: the agent never invents UI styling. It composes the inner content zone from primitives in a fixed library, populated with copy strings drawn from a stable copy library, sequenced by a mandatory five-step translation method.
+
+#### Composition Variants
+
+Every replacement uses one of three composition variants. The variant is the compositional frame; whatever the original screenshot was illustrating lives inside it.
+
+- **Variant A. Editorial with browser wrapper.** A single black-and-white photographic person beside a UI panel framed by a restrained editorial browser wrapper. The person looks toward the UI panel. Two flat paper-cutout polygon shapes sit behind the person as accent. This variant carries the most "real product" believability and is the dominant lane in any post.
+- **Variant B. Single-card focus.** A single dominant UI card occupies most of the frame, anchored by a colored top header strip in the dominant brand color of the moment. The photographic person is reduced to a small flanking accent at the right edge, partially cropped. One paper-cutout shape sits behind the upper-right corner. Strips the composition to a single concept and a single screen.
+- **Variant C. Two-surface comparison.** A single photographic person stands on the left. The right of the frame holds two stacked product UI cards comparing two states of the concept (such as limited vs full access, before vs after, owner vs collaborator, restricted vs open) connected by a vertical dashed line. A single paper-cutout shape sits behind the person.
+
+#### Variant Skeletons (locked chrome per variant)
+
+The skeleton is the fixed chrome that every instance of a variant inherits. The agent never modifies skeleton specs; only the inner content zone is generative.
+
+**Variant A skeleton:**
+- Browser wrapper: 16-pixel rounded outer corners; 32-pixel top bar in Smoke #EEF0F2; three 12-pixel traffic-light dots top-left in muted Red #FC5E77 / Yellow #FFBE00 / Green #22B07D at 60 percent opacity; soft empty rounded URL pill in Snow #F9FAFB; 1-pixel Fog #DEE4E8 divider beneath the bar; no toolbar, tabs, reload, or visible URL text.
+- Card body inside wrapper: pure white #FFFFFF.
+- Top-left of card: no logo, chevron, wordmark, or reserved logo slot.
+- Title zone: title in Peppercorn #1E2B36 24-point bold + subtitle in Slate #5F7482 14-point regular.
+- Left sidebar: 56-pixel column, Smoke #EEF0F2 fill, four small icon tiles stacked (plus-circle, folder, checklist square, bar chart), each in dominant brand color with 2-pixel stroke.
+- Main content zone: split or single-column based on the subject brief.
+- Optional right column: a mock-viewport primitive showing a recipient or downstream perspective.
+- Optional footer caption row: small icon + 12-point Slate caption.
+- Person zone: B&W photographic person to LEFT or RIGHT of the wrapper per the diversity slot plan.
+- Two paper-cutout shapes behind the person, per the shape rules.
+
+**Variant B skeleton:**
+- Single dominant card, pure white #FFFFFF body, 16-pixel rounded corners.
+- Top header bar: 48 pixels tall, full card width, fill in dominant brand color of the moment, white 22-point bold title, optional white icon left of title.
+- Card body content: small uppercase letter-spaced label in Charcoal #434F5C, 1-pixel Fog divider, then a stack of status rows separated by 1-pixel Fog dividers.
+- Optional footer caption row: small icon + 12-point Slate caption.
+- Card edge: 1.5-pixel Dolphin #C2CDD6 border + subtle drop shadow (12-pixel blur, 6-pixel y-offset, ~8 percent opacity black).
+- Person zone: B&W photographic person partial right-edge crop.
+- One paper-cutout shape behind the upper-right corner of the card.
+
+**Variant C skeleton:**
+- Two stacked cards on the right two-thirds of the frame.
+- Top card: pure white, 12-pixel rounded corners, 2-pixel border in dominant brand color at 35 percent opacity. Header strip 36 pixels tall in dominant-color light tint, 18-point bold dominant-color title, optional icon left of title.
+- Bottom card: pure white, 12-pixel rounded corners, 2-pixel border in dominant brand color at 100 percent opacity. Header strip 36 pixels tall in solid dominant brand color, 18-point bold white title, optional white icon left of title.
+- Each card: four 44-pixel status rows.
+- Connector: vertical dashed line between the two cards, dominant brand color at 60 percent opacity, 6-pixel dashes with 4-pixel gaps.
+- Subtle drop shadow on both cards (12 / 6 / ~8 percent).
+- Person zone: B&W photographic person, full figure on the left third.
+- One paper-cutout shape behind the person.
+
+#### Translation Method (mandatory, every replacement)
+
+Every screenshot replacement goes through this five-step process before any prompt is composed. The output is a written subject brief stored in the working document. No image is prompted without one.
+
+1. **Read the original.** Pull the original screenshot URL, image alt text, the H2 / H3 it sits under, and one to two body paragraphs of context around the image.
+2. **Name the concept in current YourCompany terminology.** Write a one-line YourCompany concept name using current rebrand terms. Translate any legacy terms in the source (template, checklist) immediately at this step (workflow, workflow run, library, organization, group).
+3. **Identify primary action and surface.** What is the user doing? Pick from a finite verb set: invite, view, edit, approve, schedule, automate, compare, configure, monitor, archive, copy, export, run, route, assign, notify. What is the surface? Pick from: modal, drawer, panel, inline card, full screen, list, comparison, status board, confirmation.
+4. **Decompose into primitives.** List the primitives from the UI Primitives Library that should appear in the inner content zone, in reading order. Pull from the library; never invent a new primitive shape inline.
+5. **Pick the variant and explain.** Concept that needs a full app surface and supporting context maps to Variant A. Single state or single concept maps to Variant B. Two-state comparison maps to Variant C. Record the reason in one sentence.
+
+Subject brief format (one per replacement):
+
+```
+Slot:
+Original screenshot URL:
+Alt text + section H2/H3 + 1-2 surrounding paragraphs:
+Original concept (legacy terms allowed):
+Current YourCompany concept (current terms only):
+Primary action (from finite verb set):
+Surface type:
+Variant chosen + reason:
+Inner-zone primitives, in reading order:
+- [primitive name from library + what it carries]
+- ...
+Copy strings (exact text the agent will use):
+- title:
+- subtitle:
+- field labels:
+- button labels:
+- row labels:
+- status text:
+- caption:
+Placeholder identities (drawn from copy library):
+- people:
+- companies:
+- role chips:
+- status values:
+```
+
+#### UI Primitives Library
+
+The finite, fully-specified set of building blocks. Every YourCompany UI screen the system might need to render is composed of some combination of these. The agent never invents primitive styling.
+
+| Primitive | Spec |
+|-----------|------|
+| **Status indicator circle** | 24-28 pixel filled circle. Variants: Allowed (dominant brand color fill, white check, 2-pixel stroke), Denied (Dolphin #C2CDD6 fill, white X), Locked (Dolphin fill, white padlock inside), Warning (Yellow fill, white exclamation), Error (Red fill, white slash). Crisp endpoints. |
+| **Status row** | Status indicator circle + 14-15 point bold label in Peppercorn (50 percent opacity if restricted) + 12-13 point description in Slate. Row height 44-56 pixels. |
+| **Email input field** | 380x40 pixels, white fill, 1-pixel Dolphin border, 8-pixel rounded corners, 14-point Fossil #8E9EAC placeholder, 12-pixel horizontal padding. |
+| **Dropdown** | 130x40 pixels, white fill, 1-pixel Dolphin border, 8-pixel rounded corners, 14-point Peppercorn value, chevron-down arrow on the right. |
+| **Action button (primary)** | Variable width x 40 pixels, dominant-color fill, 14-point white bold label, 8-pixel rounded corners. |
+| **Soft button (secondary)** | Variable x 28-32 pixels, dominant-color light-tint fill, 12-point dominant-color bold label, 6-pixel rounded corners. |
+| **Role chip** | Variable x 24-28 pixels, dominant-color light-tint fill, 12-point dominant-color bold text, 6-pixel rounded corners, 8-pixel horizontal padding. |
+| **Avatar list row** | 32-pixel circular B&W photo avatar + 14-point Peppercorn label + role chip right-aligned. Used in shares, members, approvals, access lists, watchers, assignees. |
+| **Sidebar (Variant A standard)** | 56-pixel column, Smoke #EEF0F2 fill, four icon tiles stacked: plus-circle, folder, checklist square, bar chart, in dominant brand color, 2-pixel stroke. |
+| **Modal / panel header** | 24-point Peppercorn bold title + 14-point Slate regular subtitle. No logo, chevron, wordmark, or reserved logo slot. |
+| **Section header strip** | Full-card-width, 36-48 pixels tall, dominant brand color fill, white bold title, optional white icon left of title. Used for Variant B card top and Variant C card tops. |
+| **Section divider** | 1-pixel line in Fog #DEE4E8 between content rows. |
+| **Field row** | Uppercase letter-spaced 13-point Charcoal label + horizontal arrangement of input + dropdown + action button. |
+| **Copy-link affordance** | Chain-link icon in dominant color + 14-point bold dominant-color label + soft button on the right + 12-point Slate caption below. |
+| **Status footer caption** | Small icon (lock, info, check, warning) + 12-point Slate caption. |
+| **Mock viewport (Variant A optional right column)** | 40-pixel rounded rectangle with gray header strip (3 small dots) + content below showing a folder icon + title placeholder bar + 4 placeholder rows with small dominant-color checks. Represents a recipient or downstream view. |
+| **Comparison card pair (Variant C)** | Two stacked cards with header strips per the Variant C skeleton, each holding 4 status rows, vertical dashed connector between. |
+| **Browser wrapper (Variant A standard)** | Per the Variant A skeleton above. |
+
+When a subject needs a UI shape that is not in the primitives library, the agent does NOT invent one inline. It either expresses the concept using existing primitives, or it falls back to the Recovery and Override path below and flags the gap so the library can be extended through a deliberate spec update.
+
+#### Copy Library
+
+A small stable cast of fictional placeholders. Used across all replacements so the same names, emails, and labels recur predictably.
+
+**People + emails (rotate to fit the brief, B&W avatars vary by visual diversity rules):**
+- Elena Alvarez. `person@example.com`
+- Tom Reeves. `person@example.com`
+- Jay Patel. `person@example.com`
+- Configure the people in your company who should review or be notified (name and email).
+
+
+- Diego Romero. `person@example.com`
+
+**Companies (fictional):**
+- acme.com (general)
+- clientco.com (client-side placeholder)
+- summithealth.com (healthcare)
+- bluerivercap.com (finance)
+- northwind.io (tech)
+
+**Role chip values (current YourCompany roles):**
+- Owner / Admin / Can edit / Can run / Can view / Member / Guest / Viewer
+
+**Status text values (used in status rows):**
+- Allowed / Restricted / Visible / Locked / Editable / View-only / Pending / Approved / Active / Disabled / Public / Private
+
+**Step labels (workflow runs):**
+- Intake / Review / Edit / Approval / Send / Schedule / Notify / Archive
+
+**Folder / library names:**
+- Onboarding / Operations / HR / Finance / Compliance / Sales / Support
+
+Real person names, emails, or company names from YourCompany customers must NEVER appear. Use only the cast above.
+
+#### Variant Mix Across a Post
+
+Variant A is the dominant lane and carries the majority of replacements. The remaining slots split between Variant B and Variant C as compositional rhythm breaks so the set does not feel templated. Variant C carries slightly more weight than Variant B in that split.
+
+#### Brand Color Binding by Variant
+
+- **Variant A is always dominated by Brand Blue #2F6FED.** Brand Blue appears in panel headers, status indicator circles, button fills, role chips, link affordances, and sidebar icons. Do not generate Variant A in any other dominant brand color.
+- **Variants B and C rotate across the rest of the brand palette.** Use Brand Green #22B07D, Brand Purple #8A4FFF, Orange #FF931A, or Yellow #FFBE00 as the dominant. Each B or C instance in a post takes a different dominant brand color. Brand Red is reserved for error and destructive semantics; do not use Red as a dominant.
+
+Use only canonical YourCompany brand hex codes from `Efforts/YourCompany/Marketing/Brand/YourCompany Brand System - yourco-brand.md`. Never invent purples, blues, or other shades.
+
+#### Background Shape Diversity
+
+Every image carries one or two flat paper-cutout background shapes (per the YourCompany brand "max 2 shapes, max 2 colors" rule). Background shapes vary across a post in BOTH color and shape type.
+
+Shape colors use only YourCompany Light tints, never full-saturation brand colors:
+
+| Light tint | Hex |
+|------------|-----|
+| Light Blue | #CFE4F6 |
+| Light Green | #D6F2E8 |
+| Light Yellow | #FFEFBF |
+| Light Red | #F8D8DD |
+| Light Purple | #DAD1F9 |
+| Light Orange | #FFE4C6 |
+
+The two shapes within a single image use two different Light tints. Across consecutive images, the dominant shape's Light color is different. Every Light tint should appear at least once across a post; Light Red is used sparingly. Pair shape colors so they complement (do not duplicate) the dominant brand color of the same image.
+
+Shape types rotate across geometric primitives: circle, triangle (3-sided), quadrilateral (4-sided: square, rectangle, parallelogram, diamond), pentagon (5-sided), hexagon (6-sided). The two shapes in a single image are different types. Across consecutive images, the dominant shape's type is different. Mix angular and round types across the set.
+
+#### Variant A Person Diversity
+
+Because Variant A is the dominant lane, it must not feel monocultural. Every Variant A instance varies along five dimensions:
+
+1. **Person side.** Rotate position between LEFT of the UI panel and RIGHT of the UI panel.
+2. **Person identity.** Vary race and gender across instances. Aim for balance across the post.
+3. **Stance and posture.** Vary stance: standing relaxed, leaning, gesturing, walking past, looking down at a device, looking up toward the UI panel.
+4. **Action.** Vary the action: presenting to camera, reviewing notes, typing, scrolling a phone, sketching on a tablet, holding documents.
+5. **Object or prop.** Vary the prop: phone, laptop, tablet, notebook, document folder, mug, headphones, no prop at all. Apply the Person + Prop Geometric Consistency rule: printed prop graphics must face the camera AND be plausibly readable from the person's angle.
+
+Before generating a multi-image set, write a diversity slot plan in the working document:
+
+| slot | variant | side | person identity | stance | action | prop | shape color 1 | shape color 2 | shape type 1 | shape type 2 |
+
+#### Page Background and Panel Separation
+
+The page background of every replacement is pure white #FFFFFF. The UI card body is also white. To prevent the white card from disappearing into the white page, every panel uses three mechanical separators in combination:
+
+- A 1.5 to 2 pixel border around the card or browser wrapper in Dolphin #C2CDD6.
+- A subtle drop shadow on the card or wrapper (~12-pixel blur, ~6-pixel y-offset, ~8 percent opacity black). Subtle, not heavy.
+- A colored top header strip on the panel itself in the dominant brand color of the moment.
+
+Do not use tinted, cream, or warm-gray page backgrounds. Do not rely on shadow alone or border alone; the combination is what makes the panel read as separated from the page.
+
+#### Post-Generation QA
+
+Mandatory for every newly-generated image before upload. Every newly-generated image gets a written per-criterion QA in the working document before upload:
+
+| criterion | verdict | note |
+|-----------|---------|------|
+| not dead, not failed load | PASS / FAIL | |
+| no cut-off text | PASS / FAIL | |
+| no cropped UI hiding context | PASS / FAIL / N/A | |
+| not square or portrait crop | PASS / FAIL | |
+| no outdated product UI in image | PASS / FAIL / N/A | |
+| no outdated company or product names in image | PASS / FAIL / N/A | |
+| no outdated stats inside image | PASS / FAIL / N/A | |
+| not blurry, stretched, or low-resolution | PASS / FAIL | |
+| no broken or jagged interface lines | PASS / FAIL / N/A | |
+| not mismatched style relative to current YourCompany blog standard | PASS / FAIL | |
+| no border, frame, or separator artefacts | PASS / FAIL | |
+| no impossible UI placement on prop surface | PASS / FAIL | |
+| no impossible person+prop geometry | PASS / FAIL / N/A | |
+| named anchor is visually identifiable in the image (Specificity) | PASS / FAIL | |
+| not a generic stock-archetype subject | PASS / FAIL | |
+| no baked-in editorial text (article title, section heading, captions, dates) | PASS / FAIL | |
+| no YourCompany logo, chevron, wordmark, reserved logo slot, logo patch, or post-generation logo insertion is present | PASS / FAIL | inline images do not carry a YourCompany logo path |
+| no AI rendering artifacts on person's face, skin, or hands | PASS / FAIL / N/A | |
+| no AI-hallucinated, smudged, or nonsensical text in any UI element | PASS / FAIL | |
+
+Hard-fail conditions (any single FAIL triggers regenerate, do not upload):
+- impossible UI placement on prop surface
+- impossible person+prop geometry
+- blurry, low-resolution, or artifact-damaged surface detail
+- specificity FAIL (anchor not identifiable)
+- generic stock-archetype FAIL
+- baked-in editorial text
+- YourCompany logo, chevron, wordmark, reserved slot, or post-generation logo repair FAIL
+- AI person rendering artifact FAIL
+- AI gibberish text FAIL
+
+Any two FAILs across all criteria triggers regenerate.
+
+#### Recovery and Override
+
+If a screenshot subject cannot be cleanly expressed using the primitives library and one of the three composition variants:
+
+1. First attempt: re-read the source context and try a different decomposition into the existing primitives.
+2. Second attempt: relax the variant choice (try B or C instead of the obvious A).
+3. If the subject still cannot be expressed, fall back to `x_System/Skills/marketing/websites/yourcompany/scripts/generate_hero_b1.py` with a section-specific concept. Record the fallback in the working doc with the exact reason.
 
 ## Working Document
 
@@ -624,14 +983,14 @@ Case-study-specific pre-flight items. All must pass before surfacing the draft:
 [ ] Step 12A:  Real WP draft exists and preview URL is recorded in the working document before the skill returns
 [ ] Step 12B:  Final operator handoff includes preview URL, edit URL, working doc path, and any explicit blockers
 [ ] Step 12C:  `verifier/verify.py --post-id <id> --mode pre-publish --working-doc <path>` exits 0, or failed checks are explicitly surfaced as blockers
-[ ] Step 4:    Customer Approval Gate cleared (approvals.customer_pr + customer_legal in working doc YAML, OR explicit "publish without customer approval" override with stated reason)
+[ ] Step 4:    Customer Approval Gate cleared (approvals.customer_pr + customer_legal in working doc YAML)
 ```
 
 Parent Step 12 surfaces the draft only after all of the above are complete.
 
 ## Reference Files
 
-- [`spine.md`](spine.md): Canonical 7-section template plus a worked example.
+- [`spine.md`](spine.md): Canonical 7-section template plus a fictional worked example.
 - [`intake-schema.md`](intake-schema.md): Customer Story Brief schema in full, including the `crawl_log` section and per-field `provenance`.
 - [`system_crawl.md`](system_crawl.md): Per-system playbook (auth, query templates, return shape) for the 14 systems the Step 0 crawl covers. **Note: planned for v1.2; not yet written. Until it lands, this `SKILL.md` Step 0 is the canonical reference and operators should follow it directly.**
 - [`interview-questions.md`](interview-questions.md): Question library + active-listening / laddering guide lifted from the YourCompany workflow PDF. Useful when prepping new interviews and when the input is something other than a workflow run.

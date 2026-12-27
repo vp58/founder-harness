@@ -128,6 +128,8 @@ def _build_body(args):
     snippet["categoryId"] = str(args.category_id)
     if args.language:
         snippet["defaultLanguage"] = args.language
+    if getattr(args, "audio_language", ""):
+        snippet["defaultAudioLanguage"] = args.audio_language
 
     privacy = args.privacy
     status = {
@@ -159,8 +161,8 @@ def resumable_upload(tok, file_path, body):
 
     # 2) upload in chunks. Any transient failure (408, 429, 5xx, dropped connection)
     #    asks the session how many bytes it holds and resumes from there. A 408 on the
-    #    last chunk once left a video stuck in "processing" forever;
-    #    we must always finish with the server's own 200/201.
+    #    last chunk once left a video stuck in "processing" forever in a prior
+    #    upload: we must always finish with the server's own 200/201.
     uploaded = 0
     transient = 0
     with open(file_path, "rb") as fh:
@@ -370,6 +372,8 @@ def update_metadata(tok, args):
         snippet["tags"] = [t.strip() for t in args.tags.split(",") if t.strip()]
     if args.category_id:
         snippet["categoryId"] = str(args.category_id)
+    if getattr(args, "audio_language", ""):
+        snippet["defaultAudioLanguage"] = args.audio_language
     if args.privacy:
         status["privacyStatus"] = args.privacy
     body = {"id": args.video_id, "snippet": snippet, "status": status}
@@ -479,6 +483,7 @@ def main():
     up.add_argument("--thumbnail", default="")
     up.add_argument("--made-for-kids", action="store_true")
     up.add_argument("--language", default="", help="language of the title and description, e.g. es, pt-BR, fr")
+    up.add_argument("--audio-language", default="", help="language spoken in the video, e.g. es, pt-BR, fr")
     up.add_argument("--dry-run", action="store_true")
     up.add_argument("--wait-processed", type=int, default=0,
                     help="seconds to wait for YouTube processing to succeed; exit 4 if not")
@@ -489,6 +494,7 @@ def main():
     um.add_argument("--description", default=None)
     um.add_argument("--tags", default=None)
     um.add_argument("--category-id", type=int, default=0)
+    um.add_argument("--audio-language", default="", help="language spoken in the video")
     um.add_argument("--privacy", choices=["private", "unlisted", "public"], default=None)
 
     ap_pl = sub.add_parser("add-to-playlist")

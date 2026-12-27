@@ -13,7 +13,7 @@ Usage:
   wp_post_audit.py --post-id 12345 --revisions
 
   # Show one revision (metadata only by default)
-  wp_post_audit.py --post-id 12345 --revision 23456
+  wp_post_audit.py --post-id 12345 --revision 12345
 
   # Word-level unified diff between two revisions
   wp_post_audit.py --post-id 12345 --diff 23456,23457

@@ -69,7 +69,7 @@ Source: `marketing/create/reference/character-limits.md`.
 | #content | `100000000001057723` | Content drafts, iterations, and updates for personal brand posts. |
 | #tasks | `100000000002893299` | General task updates. |
 | #task-helper | `100000000005052795` | Task Helper updates, progress reports, and approval prompts. |
-| #chatgpt | `100000000004956441` | Public full-access Codex orchestrator on the computer that runs the bridge. Only the owner's immutable user ID may trigger work. |
+| #chatgpt | `100000000004956441` | Codex orchestration channel. Only the owner's immutable user ID may trigger work. |
 
 ## Key Users
 

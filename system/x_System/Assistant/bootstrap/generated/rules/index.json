@@ -20,13 +20,12 @@
     "never-volunteer-sensitive-info",
     "no-placeholders-in-drafts",
     "one-gmail-draft-per-thread",
-    "quoted-card-never-approves",
     "answer-every-ask",
     "never-cut-content-to-fit-a-tool",
     "approval-covers-one-action",
     "own-work-before-handoff"
    ],
-   "chars": 4217
+   "chars": 3640
   },
   "reporting": {
    "title": "Reporting, research and verification",
@@ -105,6 +104,7 @@
    ],
    "rules": [
     "cloud-sync-completion",
+    "web-url-access",
     "tool-error-not-policy",
     "daily-log-format",
     "human-pace-web-answer-first",
@@ -112,7 +112,7 @@
     "use-official-integration-credentials",
     "no-skill-from-directories"
    ],
-   "chars": 3484
+   "chars": 4047
   },
   "calls": {
    "title": "Calls, voice and recordings",

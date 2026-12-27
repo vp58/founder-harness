@@ -1,13 +1,13 @@
 ---
 name: higgsfield
-description: "Experimental Higgsfield provider option for the video router. Check connector availability before use. The tool inventory below covers free lookups, paid generation and never-use tools. Behind the paid-generation preflight. Use plan credits only with the owner's approval. Do not spend beyond plan credits or sign up in this skill."
+description: "Experimental Higgsfield provider option for the video router. Check connector availability before use. Tool inventory (free lookups, paid generation, never-use tools) below. Behind the paid-generation preflight. Do not spend beyond plan credits or sign up in this skill."
 lane: experimental
 engine: higgsfield
-version: 1.2
-last_updated: 2026-12-20
+version: 1.3
+last_updated: 2026-12-26
 ---
 
-> **Google AI Ultra.** If the owner has access and the shot is provider-flexible, check direct Flow/Veo before a new paid route or on confirmed Higgsfield shortage or outage. Follow [the independent fallback check](../../_contracts/paid-generation-preflight.md#google-ai-ultra). This is not Veo via Higgsfield. Never switch a pinned model, bypass a pause, or resubmit an unresolved job.
+> **Google AI Ultra.** If the owner has Google AI Ultra and the shot is provider-flexible, check direct Flow/Veo before a new paid route or on confirmed Higgsfield shortage or outage. Follow [the independent fallback check](../../_contracts/paid-generation-preflight.md#google-ai-ultra). This is not Veo via Higgsfield. Never switch a pinned model, bypass a pause, or resubmit an unresolved job.
 
 # Higgsfield (Experimental provider)
 
@@ -15,9 +15,9 @@ last_updated: 2026-12-20
 
 **Higgsfield** is a hosted video studio that sits on top of several generative models (often Seedance and Kling). It is known for keeping a character consistent across shots (Soul ID) and, in some agent setups, for analyzing a reference ad and then generating a similar 9:16 cut.
 
-Connector setup is handled **separately**. This skill only adds Higgsfield as a provider option in the vault video system.
+Manage the provider connection separately from the routing skill. This skill only adds Higgsfield as a provider option in the vault video system.
 
-> The tool names, credit prices and full film pipeline are in `../../formats/cinematic-live-action-ad/SKILL.md`. For Seedance 2.5 draft mode, use the following settings (`draft: true`, 480p, finalize with `draft_job_id`). For a free quote, pass `"get_cost": true` inside `params` on `generate_video`.
+> **Connector reference.** Tool names, credit prices and the full film pipeline are in `../../formats/cinematic-live-action-ad/SKILL.md`. Seedance 2.5 supports draft mode (`draft: true`, 480p, finalize with `draft_job_id`). For a free quote, pass `"get_cost": true` inside `params` on `generate_video`.
 
 ## Rules
 
@@ -29,7 +29,7 @@ Connector setup is handled **separately**. This skill only adds Higgsfield as a 
 
 ## Tool inventory
 
-Check the current inventory with `python3 x_System/Scripts/higgsfield_bridge.py tools` before relying on a tool not listed here. This lookup makes no generation call and uses no credits. Full model prices and the film pipeline stay in `../../formats/cinematic-live-action-ad/SKILL.md`.
+Read with the free `python3 x_System/Scripts/higgsfield_bridge.py tools` on a configured host (no generate call, no credits). Re-run that command before relying on a tool not listed here. Full model prices and the film pipeline stay in `../../formats/cinematic-live-action-ad/SKILL.md`.
 
 **Free lookups and quotes (safe to call any time):**
 
@@ -52,7 +52,7 @@ Check the current inventory with `python3 x_System/Scripts/higgsfield_bridge.py 
 
 ## What Higgsfield is useful for
 
-Supported workflows include Kling 3.0 clips, GPT Image 2.6 stills, and ElevenLabs v4 voice and music. Typical jobs:
+Example uses include Kling 3.0 clips, GPT Image 2.6 stills and ElevenLabs v4 audio. Typical jobs:
 
 - Generate short UGC or product motion clips, often via Seedance, with a consistent face or character.
 - Image-to-video from an approved still.
@@ -61,12 +61,12 @@ Supported workflows include Kling 3.0 clips, GPT Image 2.6 stills, and ElevenLab
 
 ## Muse Video 2
 
-- Model id `muse_video_2_0`, Meta. 4 to 30 seconds, native 720p with audio, 9:16 supported. Obtain a live credit estimate and allow time for batch processing.
+- Model id `muse_video_2_0`, Meta. Supports 4 to 30 seconds, native 720p with audio and 9:16. Obtain a current quote before generation.
 - It takes `image_references` only (up to 20), not a start frame. Shot 1 still opened almost exactly on its storyboard frame. Say in the prompt which image belongs to which shot.
 - It holds three shots, an upright YourProduct and the neckerchief in one pass, and speaks a short quoted line clearly.
 - It copies the face in the storyboard frames, so an off-model keyframe gives an off-model clip. Check keyframes against Character Bible V2 first.
 - It did not render in-shot transformations (carpet to lava): they became hard cuts. Fast background people smear.
-- `product_drift_color.py` cannot judge photoreal YourProduct: the storyboard frames themselves fail it 6 of 6. Read the frames by eye. `product_drift_judge.py` also expects flat 2D art, so it does not apply.
+- Do not apply `product_drift_color.py` to photoreal characters without validating it against approved reference frames. Read the frames by eye. `product_drift_judge.py` also expects flat 2D art, so it does not apply.
 - Raw loudness ran from -29 to -17 LUFS, so level to -16 before `film_qa.py`.
 
 ## Keeping the inventory current
@@ -77,7 +77,7 @@ Supported workflows include Kling 3.0 clips, GPT Image 2.6 stills, and ElevenLab
 
 ## Reference workflow: consistent animated characters
 
-The following techniques help maintain character consistency across animated product ads:
+Use a consistent style and reference set across an animated series. Techniques worth reusing for YourProduct ads:
 
 1. **Style first, as a skill.** Feed 5 to 10 inspiration frames to Claude, get one detailed style description (line work, shapes, proportions, color, shading), and save it as a master style skill. Every later prompt calls it, so every ad in a batch shares one look.
 2. **Supporting skills.** Separate character sheet, location plate, prop and animation prompt skills, all built on the master style.
@@ -89,3 +89,11 @@ The following techniques help maintain character consistency across animated pro
 8. **One model per series.** Do not switch models mid-batch, because each model renders the style differently.
 
 All generation still waits on the paid-generation preflight and the owner's yes. I could not confirm from the connector tool list that draft mode or voice references are exposed through the MCP. Check the live tool list before planning around them.
+
+## Reference workflow: 12 camera movements plus Character and Location sheets (HeyGen Computer)
+
+This workflow combines 12 named camera movements with a 4-view Character Sheet and a 6-panel Location Sheet. Full playbook, prompt rules, and executable library live in `../../formats/cinematic-live-action-ad/reference/heygen-12-camera-moves-2026-12.md` and `../../formats/cinematic-live-action-ad/scripts/camera_moves.py` (Hard Rule 31):
+
+1. **Generate dual Round 0 sheets for dynamic camera shots:** a 4-view Character Sheet (3/4 portrait + front, walking side profile, back) and a 6-panel multi-angle Location Sheet (`char_sheet()` and `loc_sheet()` in `videos/product-pm9-shared/films.py`, check current generation costs for `gpt_image_2_6` or Azure during preflight).
+2. **Pass both sheets into multi-reference calls:** pass both sheet job IDs in `medias` for start frames (`pm9.py` multi-ref lists), and pass them in `image_references` on `muse_video_2_0` (which accepts up to 20 references) or `seedance` clips when orbiting, craning, or tracking through 180 to 360 degrees.
+3. **Recall from the 12 moves instead of defaulting every clip to locked-off:** `/Vertical Arc`, `/Backward Tracking`, `/Crane Down`, `/POV`, `/Backward Orbit`, `/Dolly In`, `/Fly-through`, `/360° Arc`, `/Selfie`, `/Tilt`, `/Side Tracking`, `/Drone`. Expand slash tokens into plain cinematography prose with `camera_moves.py compose` (never paste raw slash strings into video prompts), keep readable sign-plate shots text-safe, and lint with `pm9.py camcheck <n>` before spending plan credits.
