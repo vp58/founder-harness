@@ -471,7 +471,7 @@ def main():
     enforce_slop_gate(args.platform, args.text, args.page)
     enforce_live_stats(args.text, args.platform)
 
-    print(f"Posting to {args.platform}...")
+    print(f"Posting to {args.platform}...", flush=True)      # the publisher reads this as: from here on it may be out
     result = api("POST", "/posts", body=payload, api_key=api_key)
     post_id = result.get("postSubmissionId")
     print(f"Submitted: {post_id}")

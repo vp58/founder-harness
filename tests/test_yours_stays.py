@@ -317,26 +317,39 @@ class YoursStays(unittest.TestCase):
         self.mine("sites/blog/src/content/posts/a.md", "First post")
         queue = self.mine("queue.json", json.dumps({"queue": [{"slot_id": "s1", "idea_id": "i", "idea_title": "a", "status": "approved", "scheduled_at": "2026-01-01T00:00:00Z",
                           "linkedin_working_doc": "li.md", "tweet_working_doc": "x.md", "al_post_file": "blog/src/content/posts/a.md"}]}))
-        out, told = [], []
+        out, told, now = [], [], {"account": "a", "x": "a", "picture": "a"}
         for name, value in (("VAULT_ROOT", self.home), ("WEBSITES_ROOT", self.home / "sites"), ("QUEUE_FILE", queue), ("run_al_deploy", lambda s, dry_run=False: "https://a.example"),
                             ("run_blotato", lambda p, text, media_url="", dry_run=False: out.append(text) or "https://b.example"),
-                            ("send_discord", lambda _c, m, mention_owner=False: told.append(m)), ("record_publication_receipts", lambda *_: [])):
+                            ("send_discord", lambda _c, m, mention_owner=False: told.append(m)), ("record_publication_receipts", lambda *_: []),
+                            ("accounts", lambda: {"linkedin": now["account"], "twitter": now["x"]}), ("picture", lambda _url: now["picture"])):
             patch = mock.patch.object(tool, name, value)
             patch.start(), self.addCleanup(patch.stop)
 
         def go(*args):
-            with mock.patch.object(sys, "argv", ["run.py", *args]), contextlib.redirect_stdout(io.StringIO()):
-                return tool.main()
+            with mock.patch.object(sys, "argv", ["run.py", *args]), contextlib.redirect_stdout(io.StringIO()) as said:
+                code = tool.main()
+            now["mark"] = said.getvalue().partition("Mark: ")[2].partition("\n")[0]
+            return code
+
+        def yes():      # shown first, then approved by its mark
+            go("--approve", "s1", "--dry-run")
+            return go("--approve", "s1", "--expect", now["mark"])
         status = lambda: json.loads(queue.read_text())["queue"][0]["status"]      # noqa: E731
         was = queue.read_bytes()
         self.assertEqual(go("--dry-run"), 1)      # nobody ever said yes to these words
         self.assertEqual((queue.read_bytes(), out, told), (was, [], []))
         self.assertEqual((go("--approve", "s1", "--dry-run"), queue.read_bytes()), (0, was))
-        self.assertEqual((go("--approve", "s1"), status()), (0, "approved"))
+        self.assertIn("X (a)", tool.shown(tool.content_of(json.loads(was)["queue"][0])))      # the account is named
+        self.assertEqual((go("--approve", "s1"), queue.read_bytes()), (1, was))      # never without the mark of what was shown
+        self.assertEqual((yes(), status()), (0, "approved"))
         (self.home / "li.md").write_text("---\ntitle: a\n---\nRevised draft\n")
         self.assertEqual((go(), status(), out), (1, "pending_review", []))
-        self.assertIn("not the ones you said yes to", told[0])
-        self.assertEqual(go("--approve", "s1"), 0)
+        self.assertIn("not exactly what you said yes to", told[0])
+        go("--approve", "s1", "--dry-run")
+        now["picture"] = "other"      # shown, then another picture
+        self.assertEqual((go("--approve", "s1", "--expect", now["mark"]), status()), (1, "pending_review"))
+        now["picture"] = "a"
+        self.assertEqual(yes(), 0)
         slots = json.loads(queue.read_text())["queue"]
         queue.write_text(json.dumps({"queue": [*slots, {**slots[0], "slot_id": "s2", "status": "pending_review", "scheduled_at": "2099-01-01T00:00:00Z"}, {**slots[0], "slot_id": "s3", "status": "pending_review", "scheduled_at": None}]}))
         self.assertEqual(go("--approve", "s3"), 1)      # without a time it would never go out
@@ -358,6 +371,90 @@ class YoursStays(unittest.TestCase):
             with mock.patch.object(tool, "run_al_deploy", lambda _s, dry_run=False, change=change: tool.change_slot("s2", change) and "https://a.example"):
                 go()
             self.assertEqual(len(out), 2, change)      # LinkedIn and X, once
+        # another picture at the same address, or another account: before the run it waits, during the run the rest stays here
+        ready = {"queue": [{**slots[0], "status": "approved", "approved_content": what}]}
+        for part, sent, missing in (("picture", 1, ["twitter"]), ("account", 1, ["linkedin"]), ("x", 1, ["twitter"])):
+            for during in (False, True):
+                now.update(account="a", x="a", picture="a"), out.clear(), queue.write_text(json.dumps(ready))
+                if not during:
+                    now[part] = "other"
+                with mock.patch.object(tool, "run_al_deploy", lambda _s, dry_run=False, part=part: now.update({part: "other"}) or "https://a.example"):
+                    go()
+                self.assertEqual((len(out), status()), (sent, "partial_publish") if during else (0, "pending_review"), (part, during))
+                if during:      # a new yes sends only the missing one, and nothing sends it twice
+                    go("--force")
+                    self.assertEqual((len(out), json.loads(queue.read_text())["queue"][0]["not_sent"]), (1, missing))
+                    deployed = mock.Mock(side_effect=AssertionError("the article is out already"))
+                    with mock.patch.object(tool, "run_al_deploy", deployed):
+                        self.assertEqual((yes(), go(), go("--force"), status(), len(out)), (0, 0, 0, "published", 2))
+                    self.assertEqual(sorted(k for k, v in json.loads(queue.read_text())["queue"][0]["published_urls"].items() if v), ["linkedin", "owner-blog", "twitter"])
+                    self.assertEqual(yes(), 1)
+        now.update(account="a", x="a", picture="a")
+        # the owner was told to post by hand, then the run wakes up
+        out.clear(), queue.write_text(json.dumps(ready))
+        with mock.patch.object(tool, "run_al_deploy", lambda _s, dry_run=False: tool.change_slot("s1", {"notes": "cut off"}) and "https://a.example"):
+            go()
+        self.assertEqual((out, json.loads(queue.read_text())["queue"][0]["notes"], yes()), ([], "cut off", 1))      # the owner may have posted it by hand
+        # the last look at the picture fails: X was not sent, and the notice says so
+        out.clear(), told.clear(), queue.write_text(json.dumps(ready))
+        looks = iter(("a", None))
+
+        def fails(_url):
+            if (seen := next(looks)) is None:
+                raise TimeoutError("no answer")
+            return seen
+        with mock.patch.object(tool, "picture", fails):
+            go()
+        self.assertEqual((len(out), status()), (1, "partial_publish"))
+        self.assertIn("Twitter: not sent", told[0]), self.assertNotIn("may be there already", told[0])
+        # LinkedIn gave no answer and X was stopped: X alone goes out, its finished neighbour can be gone, and nobody hears "published"
+        now["x"] = "a"
+        out.clear(), told.clear(), queue.write_text(json.dumps(ready))
+
+        def silent(p, text, media_url="", dry_run=False):
+            now["x"] = "other"
+            raise RuntimeError("no answer yet")
+        with mock.patch.object(tool, "run_blotato", silent):
+            go()
+        self.assertEqual(json.loads(queue.read_text())["queue"][0]["not_sent"], ["twitter"])
+        (self.home / "li.md").rename(self.home / "archived.md")
+        self.assertEqual((yes(), go(), out), (0, 1, ["First draft"]))
+        (self.home / "archived.md").rename(self.home / "li.md")
+        slot = json.loads(queue.read_text())["queue"][0]
+        self.assertEqual((slot["status"], slot["not_sent"], yes()), ("partial_publish", [], 1))
+        self.assertIn("LinkedIn: no link has come back", slot["notes"]), self.assertIn("proves nothing", told[-1])
+        now["x"] = "a"
+        # it wakes up after the advice to post by hand, and its last look fails too: it offers nothing
+        out.clear(), told.clear(), queue.write_text(json.dumps(ready))
+        looks = iter(("a", None))
+        with mock.patch.object(tool, "picture", fails), mock.patch.object(tool, "run_blotato", lambda *_a, **_k: tool.change_slot("s1", {"notes": "cut off"}) and "https://b.example"):
+            go()
+        slot = json.loads(queue.read_text())["queue"][0]
+        self.assertEqual((slot["status"], slot["notes"], yes()), ("publishing", "cut off", 1))
+        self.assertNotIn("Safe to send", told[-1])
+        # a run that could not read the picture leaves a post alone that another run sent meanwhile
+        out.clear(), told.clear(), queue.write_text(json.dumps(ready))
+
+        def overtaken(_url):
+            with mock.patch.object(tool, "picture", lambda _u: "a"):
+                go()
+            raise TimeoutError("no answer")
+        with mock.patch.object(tool, "picture", overtaken):
+            go()
+        self.assertEqual((len(out), status(), len([t for t in told if "was not published" in t])), (2, "published", 0))
+        # a second yes that is still reading while the post goes out does not open it again
+        out.clear(), queue.write_text(json.dumps(ready))
+
+        def reading(_url):
+            if not out:
+                with mock.patch.object(tool, "picture", lambda _u: "a"):
+                    go()
+            return "a"
+        go("--approve", "s1", "--dry-run")
+        with mock.patch.object(tool, "picture", reading):
+            self.assertEqual(go("--approve", "s1", "--expect", now["mark"]), 1)
+        go()
+        self.assertEqual((len(out), status()), (2, "published"))
         # no answer from the service: it may be there already, so it is not sent again
         out.clear()
         queue.write_text(json.dumps({"queue": [{**slots[0], "status": "approved", "approved_content": what}]}))
@@ -367,13 +464,35 @@ class YoursStays(unittest.TestCase):
             raise RuntimeError("no answer yet")
         with mock.patch.object(tool, "run_blotato", slow):
             go(), go()
-        self.assertEqual((len(out), status()), (2, "partial_publish"))
+        self.assertEqual((len(out), status(), yes()), (2, "partial_publish", 1))
+        # an answer without a link confirms nothing
+        out.clear(), told.clear(), queue.write_text(json.dumps(ready))
+        with mock.patch.object(tool, "run_blotato", lambda p, text, media_url="", dry_run=False: "Published" if p == "linkedin" else "https://b.example"):
+            go()
+        self.assertEqual((status(), yes(), told[-1].count("LinkedIn: no link")), ("partial_publish", 1, 1))
         # cut off halfway: told once, never sent again
         out.clear(), told.clear()
         queue.write_text(json.dumps({"queue": [{**slots[0], "status": "publishing", "notes": "Going out since 2026-01-01T00:00:00Z"}]}))
         self.assertEqual((go(), go(), out, len(told)), (0, 0, [], 1))
         queue.write_text(json.dumps({"queue": [{**slots[0], "status": "pending_review", "scheduled_at": "2026-01-01T09:00:00"}]}))
-        self.assertEqual(go("--approve", "s1"), 1)      # no time zone
+        self.assertEqual(yes(), 1)      # no time zone
+
+    def test_a_post_stopped_by_our_own_check_was_not_sent(self):
+        tool = self.load("personal/batch-content-publish/run.py")
+        for code, said, sent in ((1, "", False), (1, "Posting to twitter...\nSubmitted: n1\n" + "Status: wait\n" * 99, True), (-9, "", True), (1, "Posting to twitter...", True)):
+            with mock.patch.object(tool.subprocess, "run", lambda *_a, code=code, said=said, **_k: subprocess.CompletedProcess([], code, said, "no")):
+                with self.assertRaises(RuntimeError if sent else tool.Held) as stopped:
+                    tool.run_blotato("twitter", "words")
+            self.assertEqual("n1" in str(stopped.exception), "n1" in said)
+
+    def test_a_page_is_not_a_picture(self):
+        tool = self.load("personal/batch-content-publish/run.py")
+        for data, good in ((b"\x89PNG\r\n", True), (b"\xff\xd8\xff\xe0", True), (b"RIFF\0\0\0\0WEBP", True), (b"<html>a share page</html>", False)):
+            with mock.patch.object(tool.urllib.request, "urlopen", lambda *_a, data=data, **_k: io.BytesIO(data)):
+                if good:
+                    self.assertEqual(len(tool.picture("https://a.example/a")), 64)
+                else:
+                    self.assertRaises(ValueError, tool.picture, "https://a.example/a")
 
     def test_a_queue_with_an_empty_path_is_not_ready(self):
         tool = self.load("personal/content-queue/scripts/validate_queue.py")

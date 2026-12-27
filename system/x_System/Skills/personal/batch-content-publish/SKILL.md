@@ -45,7 +45,7 @@ Before posting, verify:
 - LinkedIn working doc exists and has final post copy
 - Tweet working doc exists
 - AL post file exists in the repo
-- The texts, image and blog post are exactly the ones the owner approved (`approved_content`). If not, the slot goes back to `pending_review` and the owner is told.
+- The texts, picture, article, accounts and time are exactly the ones the owner approved (`approved_content`). The account and the picture are looked at once more right before each post. If not, the slot goes back to `pending_review` and the owner is told.
 
 If any check fails: mark slot `status: failed`, post error to Discord `#errors` with a mention of the owner, continue to next slot.
 
@@ -140,6 +140,8 @@ If any failures: list them by slot_id and reason.
 | Pre-publish validation fails | Mark slot failed, post error to #errors, continue |
 | LinkedIn publish fails | Mark slot failed, post error to #errors, continue |
 | X publish fails | Mark slot status partial_publish (LinkedIn done), post error, continue |
+| A post was stopped before it was sent (picture or account changed, or could not be read) | Mark partial_publish with `not_sent`. Put it right, show the slot again and record the new yes: only the missing post goes out |
+| No answer after sending | Mark partial_publish. Nobody can tell whether it is live, so it is never sent again. Look at the account |
 | AL deploy fails after retry | Mark slot status partial_publish, post error, continue |
 | Queue file unreadable | STOP. Post critical error to #errors. |
 
@@ -156,7 +158,7 @@ launchctl load -w ~/Library/LaunchAgents/com.harness.batch-content-publish.plist
 ## Safety
 
 - NEVER publish without `status: approved` on the slot
-- Approval belongs to the finished texts: after the owner said yes to them in chat, run `run.py --approve <slot_id>`. It records what was approved. Never run it without that yes, and never write `approved_content` by hand.
+- Approval belongs to the finished texts, picture, article, accounts and time: show them with `run.py --approve <slot_id> --dry-run`, which prints a mark. After the owner said yes to that in chat, run `run.py --approve <slot_id> --expect <mark>`. It refuses anything that changed since it was shown. Never run it without that yes, and never write `approved_content` by hand.
 - `--dry-run` is byte-preserving: it never saves queue state, updates the ledger, sends notifications, deploys, or publishes.
 - Always do pre-publish validation before posting
 - Log all actions to `/tmp/batch-content-publish.log`

@@ -329,7 +329,7 @@ For each approved and scheduled draft, add a slot to `_queue.json`:
 }
 ```
 
-Note: `tweet_working_doc`, `al_post_file`, and `tweet_image_url` will be populated in Phase 6. The slot stays `pending_review` until then. When every text is finished, show the owner all of them, and after their yes run `python3 x_System/Skills/personal/batch-content-publish/run.py --approve <slot_id>`. Only then can it go out.
+Note: `tweet_working_doc`, `al_post_file`, and `tweet_image_url` will be populated in Phase 6. The slot stays `pending_review` until then. When every text is finished, show the owner each one as `python3 x_System/Skills/personal/batch-content-publish/run.py --approve <slot_id> --dry-run` prints it, with its mark, and after their yes run the same with `--expect <mark>` in place of `--dry-run`. Only then can it go out.
 
 #### Step 5: Display queue confirmation
 
