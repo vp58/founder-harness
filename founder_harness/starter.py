@@ -32,6 +32,7 @@ AGENT_FILES = ("CLAUDE.md", "AGENTS.md", "GEMINI.md", ".claude/settings.json", "
 START_WITH = ("morning-pulse", "call-prep", "daily-nudge", "task-helper", "nightly-helper", "evening-recap", "executive-coach-daily", "executive-coach-weekly", "accountability-coach-weekly", "weekly-review", "call-prep-qa")
 RULES = "x_System/Assistant/bootstrap/rules.yaml"
 VENV = ".venv/bin/python3"
+VENV_MARK = ".made-by-founder-harness"
 PACKAGES = REPO_ROOT / "requirements.txt"
 LOCAL = ".claude/settings.local.json"
 FILLS = "x_System/Assistant/state/founder-harness-fill.json"
@@ -331,6 +332,9 @@ def run_fill(folder: Path, name: str | None = None, value: str | None = None, re
             if digest == _digest(data, root):
                 ours[rel] = (new, None)      # still untouched by you, so updates keep working
                 continue
+            if rel in AGENT_FILES and rel.endswith(".json"):      # your own settings are never changed for you
+                changed -= 1
+                continue
             put(root, path, new)
             if (src := repo_root / "system" / rel).is_file():      # edited by you: only a real new version is offered later
                 shipped = _render(src.read_bytes(), root, python, zone, label)
@@ -482,7 +486,10 @@ def init_brain(target: Path, repo_root: Path = REPO_ROOT, update: bool = False, 
         for rel in (".claude/settings.json", ".codex/hooks.json"):
             path = target / rel
             if rel in result.kept and path.is_file() and not path.is_symlink() and (new := _without_hooks(path.read_bytes(), dead)):
+                copy = target / network.OWN / "before" / f"{rel}.{hashlib.sha256(path.read_bytes()).hexdigest()[:8]}"
+                put(target, copy, path.read_bytes())
                 put(target, path, new)
+                print(f"  {rel}: took out the hooks of packs that are off, because their scripts are not here. Your own lines stay. Your file as it was: {copy.relative_to(target)}")
     for rel in _publish(target, record, write, result.retired, seen):      # saved by somebody while this ran
         for names in (result.created, result.updated, result.retired):
             if rel in names:
@@ -794,7 +801,7 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
         for key, app in models.APPS.items():
             why = models.problem(root, mine, key, network._job_env(root))
             where = (mine.get("ai_login") or {}).get(key)
-            print(f"  {'*' if key == now else ' '} {key:8} {app.label:12} {why or ('ready' if app.signed_in else 'installed. Whether it is signed in cannot be checked from here')}" + (f", signed in from {where}" if where and where != "default" else "") + ("" if app.guarded else ". Its jobs cannot run commands, because the safety hooks do not run in it yet"))
+            print(f"  {'*' if key == now else ' '} {key:8} {app.label:12} {why or models.unprotected(root, key) or ('ready' if app.signed_in else 'installed. Whether it is signed in cannot be checked from here')}" + (f", signed in from {where}" if where and where != "default" else "") + ("" if app.guarded else ". Its jobs cannot run commands, because the safety hooks do not run in it yet"))
         print(f"  {'*' if now == models.CUSTOM else ' '} {models.CUSTOM:8} any other AI you can start with one command")
         print("\nSwitch:             .harness/bin/harness model codex")
         print("Pick the model:     .harness/bin/harness model claude --model <its name>")
@@ -835,6 +842,8 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
     with network._edit_local(root) as d:
         d.update({k: trial[k] for k in ("ai_login", "ai_bin", "ai_command") if k in trial})
     print(f"{_ai_name(root, name)} runs this folder now: its chats, and every scheduled job from its next run on.")
+    if why := models.unprotected(root, name):
+        print(f"{why}\nUntil then its scheduled jobs do not run.")
     if name in models.APPS and not models.APPS[name].guarded:
         print(f"The safety hooks do not run in {models.APPS[name].label} yet, so jobs that need commands stop and say so.")
     if name == models.CUSTOM:
@@ -851,6 +860,10 @@ def run_chat(folder: Path) -> int:
         raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
     network._looked(root)
     run = models.chat_command(root, network.local(root))
+    if why := models.unprotected(root, models.picked(root, network.local(root))[0]):
+        print(why, file=sys.stderr)
+        if sys.stdin.isatty():
+            input("Press Enter to open it without those checks, or Ctrl+C to stop. ")
     os.chdir(root)
     sys.stdout.flush()
     os.execvpe(run[0], run, network._job_env(root))
@@ -939,6 +952,9 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
     if result.withdrawn:
         print(f"  {len(result.withdrawn)} files are no longer shipped, but you edited them, so they stay. Delete them if you do not need them:")
         print("\n".join(f"    {rel}" for rel in result.withdrawn[:20]))
+    for key in models.APPS:
+        if why := models.unprotected(root, key):
+            print(f"  {why}")
     if (ai := settings.get("ai")) and (why := models.problem(root, network.local(root), ai, network._job_env(root))):
         print(f"  {_ai_name(root, ai)} cannot run this folder yet: {why}. See: .harness/bin/harness model")
     if unset and len(here) > 1:
@@ -970,15 +986,33 @@ def _missing_packages(python: Path) -> list[str]:
     return [name for name, module in want.items() if module in out]
 
 
+def _strange_venv(root: Path) -> bool:
+    """A .venv that setup did not make. Setup marks its own, and versions before 0.5.1 wrote one line into its .gitignore."""
+    venv = root / ".venv"
+    if not os.path.lexists(venv):
+        return False
+    if venv.is_symlink() or not venv.is_dir():
+        return True
+    if (venv / VENV_MARK).is_file() or not any(venv.iterdir()):
+        return False
+    ignore = venv / ".gitignore"
+    if not (venv / "bin/python3").exists():      # making it again would write over what is in it
+        return True
+    return not ((venv / "pyvenv.cfg").is_file() and ignore.is_file() and ignore.read_text(encoding="utf-8", errors="replace") == "*\n")
+
+
 def run_setup(folder: Path) -> int:
     """Give the folder its own Python with the packages its scripts use, and make agents and schedules use it."""
     root = folder.expanduser().resolve()
     if not (root / RECORD).is_file():
         raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
-    _refuse_links(root, LOCAL, RECORD, ".venv/.gitignore")      # before anything is written
+    _refuse_links(root, LOCAL, RECORD, ".venv/.gitignore", ".venv/" + VENV_MARK)      # before anything is written
     _refuse_outside(root)
     _not_older(root)      # it writes the rules and hooks again, and an old copy must not undo a newer release
     python = root / VENV
+    if _strange_venv(root):
+        raise ValueError(f"{root / '.venv'} is a folder of your own, so nothing was changed. Rename it, then run setup again: it makes its own .venv")
+    put(root, root / ".venv" / VENV_MARK, "made by Founder Harness setup\n")
     if not python.exists():
         print("Creating a private Python in .venv")
         done = subprocess.run([sys.executable, "-I", "-m", "venv", str(root / ".venv")], capture_output=True, text=True)
@@ -1041,6 +1075,11 @@ def _guards_off(root: Path, rel: str) -> list[str]:
         hooks = json.loads((root / rel).read_text(encoding="utf-8"))["hooks"]
     except (OSError, ValueError, KeyError, TypeError):
         return ["all of them"]
+    if "claude" in rel:      # one switch in any of its settings turns every hook off
+        for f in (root / rel, root / LOCAL, Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"):
+            with contextlib.suppress(OSError, ValueError, AttributeError):
+                if json.loads(f.read_text(encoding="utf-8")).get("disableAllHooks"):
+                    return ["all of them"]
     off = []
     for script, what, tool, given in MUST_REFUSE:
         if tool == "Write" and "codex" in rel:

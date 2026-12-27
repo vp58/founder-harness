@@ -81,7 +81,8 @@ class NetworkCase(unittest.TestCase):
         files = {starter.OWNER: 'time_zone: "Europe/Berlin"\n', "CLAUDE.md": "Home is __HARNESS_HOME__", "x_System/Scripts/tool.py": "#!/usr/bin/python3\nROOT = '__HARNESS_HOME__'\nCACHE = '__HOME__/.cache'\n",
                  "Atlas/note.md": "one\ntwo\nthree\n", "x_System/Assistant/schedules/brief.yaml": 'prompt: "Write the brief"\ncalendar: {"Hour": 7, "Minute": 30}\n',
                  "x_System/Assistant/schedules/listener.yaml": 'prompt: "Listen"\nalways_on: true\n', "x_System/Assistant/schedules/watch.yaml": 'prompt: "Watch"\ninterval: 1800\n', net.DOC: "<!-- computers -->\nx\n<!-- /computers -->\n",
-                 ".claude/settings.json": "{}\n"}      # no job runs in a folder without its safety hooks
+                 # no job runs in a folder without its safety hooks
+                 ".claude/settings.json": json.dumps({"hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": f"exit 2 # {g[0]}"} for g in starter.MUST_REFUSE]}]}}) + "\n"}
         for rel, text in files.items():
             p = self.repo / "system" / rel
             p.parent.mkdir(parents=True, exist_ok=True)

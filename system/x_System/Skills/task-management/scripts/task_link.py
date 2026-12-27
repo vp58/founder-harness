@@ -535,7 +535,7 @@ def _migrate_old_job_note(path: Path) -> None:
     """Fallback week: move a job note still in Active into Jobs/ instead of
     creating a twin there."""
     old = active_dir() / path.name
-    if path.exists() or not old.is_file():
+    if path.exists() or not old.is_file() or not old.read_text(encoding="utf-8", errors="replace").startswith("---"):      # a plain page of yours stays where it is
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     old.rename(path)
@@ -609,7 +609,10 @@ def job_close(job: str, code: int, reason: str = "", output: str = "", final: st
     if final == "completed":
         cdir = completed_dir()
         cdir.mkdir(parents=True, exist_ok=True)
-        dest = cdir / path.name
+        dest, n = cdir / path.name, 2
+        while dest.exists():      # an older note with that name stays as it is
+            dest = cdir / f"{path.stem} ({n}){path.suffix}"
+            n += 1
         path.rename(dest)
         return dest
     return path

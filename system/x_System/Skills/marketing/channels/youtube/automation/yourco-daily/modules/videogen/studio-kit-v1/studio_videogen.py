@@ -90,14 +90,16 @@ def narration_ok(proj: Path) -> str | None:
 
 
 def render(proj: Path, out: Path, label: str) -> str | None:
-    if out.exists():
-        out.unlink()
+    # The film that is there stays until the new one is finished.
+    final, out = out, out.with_name(f"{out.stem}.rendering{out.suffix}")
+    out.unlink(missing_ok=True)
     p = sh([sys.executable, str(FLEET_RENDER), "--label", label, "--",
             "npx", "--yes", HF, "render", str(proj), "-o", str(out),
             "--fps", "60", "--quality", "delivery", "--workers", "3"],
            timeout=RENDER_TIMEOUT, cwd=proj.parent)
     if p.returncode != 0 or not out.exists() or out.stat().st_size == 0:
         return f"shared render of {proj.name} failed rc={p.returncode}: {tail(p)}"
+    out.replace(final)
     return None
 
 

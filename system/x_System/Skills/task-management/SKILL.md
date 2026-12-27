@@ -22,7 +22,7 @@ One task is one note. The note holds everything: why it matters, what was found,
 | `Efforts/Tasks/Someday/` | Ideas without a date |
 | `Efforts/Tasks/Jobs/` | Notes that scheduled jobs keep about themselves. Not tasks |
 
-`Efforts/Tasks/_Task Index.md` is made by a script. `Efforts/Tasks/_Tasks.base` shows the same notes as a table in Obsidian. The fields are in `reference/task-template.md`.
+`Efforts/Tasks/_Task Index.md` is made by a script. If the owner already had a page with that name, it stays theirs and the list is in `_Task Index (made by task-management).md`. `Efforts/Tasks/_Tasks.base` shows the same notes as a table in Obsidian. The fields are in `reference/task-template.md`.
 
 ## What is a task
 

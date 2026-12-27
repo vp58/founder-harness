@@ -17,7 +17,13 @@ HOOKS_DIR="$(git -C "$REPO_ROOT" rev-parse --git-path hooks)"
 HOOK="$HOOKS_DIR/pre-commit"
 
 mkdir -p "$HOOKS_DIR"
-cat > "$HOOK" <<'HOOK_EOF'
+if [ -e "$HOOK" ] && ! grep -q 'This file is NOT tracked by git; reinstall it with' "$HOOK"; then
+  echo "You already have a pre-commit hook of your own, so nothing was changed: $HOOK" >&2
+  echo "Ask your agent to add the checks from $0 to it, or rename yours and run this again." >&2
+  exit 1
+fi
+NEW="$(mktemp)"
+cat > "$NEW" <<'HOOK_EOF'
 #!/bin/sh
 # Vault asset guard, BLOCK-NEW mode.
 # Fails the commit, naming each file, when a staged binary asset (video, image,
@@ -43,6 +49,14 @@ if [ -f "$REPO/x_System/Scripts/check-conflict-markers.py" ]; then
 fi
 exit 0
 HOOK_EOF
+if [ -e "$HOOK" ] && ! cmp -s "$HOOK" "$NEW"; then      # lines you added stay in a copy, and no copy is replaced
+  n=1
+  while [ -e "$HOOK.before-$n" ]; do n=$((n + 1)); done
+  cp "$HOOK" "$HOOK.before-$n"
+  echo "Your earlier version is kept: $HOOK.before-$n"
+fi
+cat "$NEW" > "$HOOK"
+rm -f "$NEW"
 
 chmod +x "$HOOK"
 echo "Installed block-new pre-commit hook at: $HOOK"

@@ -2204,7 +2204,14 @@ def _only_here(root: Path, theirs: str) -> list[str]:
     new = [n for n in _ok(_git(root, "diff", "--name-only", "-z", "--no-renames", "--diff-filter=A", "HEAD", theirs, timeout=600), "git diff").split("\0") if n and (root / n).is_file()]
     ignored = set(_git(root, "check-ignore", "--no-index", "-z", "--stdin", data="\0".join(new).encode()).stdout.split("\0")) if new else set()
     same = lambda n: _git(root, "hash-object", "--", n).stdout.strip() == _git(root, "rev-parse", f"{theirs}:{n}").stdout.strip()
-    return sorted(n for n in new if n in ignored and not same(n))
+    lost = {n for n in new if n in ignored and not same(n)}
+    # A file of yours where a folder arrives, and a folder of yours where a file arrives.
+    arriving = [n for n in _ok(_git(root, "diff", "--name-only", "-z", "--no-renames", "--diff-filter=A", "HEAD", theirs, timeout=600), "git diff").split("\0") if n]
+    ways = {str(p) for n in arriving for p in Path(n).parents if str(p) != "." and (root / p).is_file()}
+    if folders := [n for n in arriving if (root / n).is_dir()]:
+        ways |= {n for n in _git(root, "ls-files", "-z", "--others", "--", *folders).stdout.split("\0") if n}
+    tracked = set(_git(root, "ls-files", "-z", "--", *ways).stdout.split("\0")) if ways else set()
+    return sorted(lost | (ways - tracked))
 
 
 def _shut_out(root: Path) -> str:
@@ -2273,7 +2280,14 @@ def _settle_clash(root: Path, spot: Path, files: list[str]) -> None:
     _no_keys(root, files)
     _ok(_git(root, "add", "-A", "--", *files), "git add")
     _ok(_git(root, "commit", "--quiet", "--no-edit", timeout=300), "git commit")
-    shutil.rmtree(spot, ignore_errors=True)
+    for n in files:      # only our drafts go: a note you put beside them stays
+        for name in (n, n + ".other-computer"):
+            (spot / name).unlink(missing_ok=True)
+    for d in sorted((p for p in [spot, *spot.rglob("*")] if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
+        with contextlib.suppress(OSError):
+            d.rmdir()
+    if spot.is_dir():
+        print(f"You had files of your own beside the drafts. They are still in {spot}")
 
 
 def _keep_clash(root: Path, spot: Path, files: list[str], theirs: str) -> None:

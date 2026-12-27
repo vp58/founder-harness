@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# weekly-system-health.sh: weekly security sweep, safe updates and post-upgrade smoke test.
+# weekly-system-health.sh: weekly security sweep and smoke test. It reports, and upgrades your tools only with --updates.
 # Runs under run-cron.sh (LaunchAgent com.harness.weekly-system-health).
 # 1. Read-only security checks on this computer (and an optional read-only posture check of a second computer over SSH, if configured).
-# 2. Safe updates: Homebrew formulas (not tmux while a tmux server runs, not casks),
+# 2. Only with --updates, because it changes tools your other projects use too: Homebrew formulas (not tmux while a tmux server runs, not casks),
 #    npm globals, pipx, Claude Code, Codex (with bridge re-pin and test).
 # 3. post-upgrade-smoke.sh.
 # Posts the report to the security sweep Discord thread; any failure also goes to #errors.
 # Never uses sudo, never reboots, never changes security settings, never prints secret values.
-# Usage: weekly-system-health.sh [--no-updates] [--no-post]
+# Usage: weekly-system-health.sh [--updates] [--no-post]
 set -u
 VAULT=__HARNESS_HOME__
 SCRIPTS="$VAULT/x_System/Assistant/scripts"
@@ -17,8 +17,8 @@ REPORT_CHANNEL=100000000000758458   # "Cloudflare Tunnel Upgrade" / security swe
 ERRORS_CHANNEL=100000000007366903
 STATE="$HOME/Library/Application Support/Harness/weekly-system-health"
 mkdir -p "$STATE"
-DO_UPDATES=1; DO_POST=1
-for a in "$@"; do case "$a" in --no-updates) DO_UPDATES=0;; --no-post) DO_POST=0;; esac; done
+DO_UPDATES=0; DO_POST=1
+for a in "$@"; do case "$a" in --updates) DO_UPDATES=1;; --no-updates) DO_UPDATES=0;; --no-post) DO_POST=0;; esac; done
 
 needs=(); findings=(); updated=(); failures=()
 

@@ -104,7 +104,7 @@ Then paste five or ten things from your own to-do list. The [full guide](docs/gu
 
 **Do you really use this?** Yes, every day. This is the public copy of the setup I run my companies on, with the private parts taken out. The public copy is new, so tell me what breaks on the [issues page](https://github.com/vp58/founder-harness/issues).
 
-**How do I remove it?** Turn off any schedules you turned on, move out the files you want to keep, and delete the two folders.
+**How do I remove it?** Turn off the schedules you turned on: `.harness/bin/harness schedules` lists them. Then delete the founder-harness download. If your company folder was new, move out what you want to keep and delete it. If you put Founder Harness into a folder you already had, do not delete that folder: your own files are in it.
 
 ## What is inside
 

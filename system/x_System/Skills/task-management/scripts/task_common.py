@@ -117,7 +117,8 @@ def notes(folder: Path) -> list[tuple[Path, str]]:
     for p in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         if not p.name.startswith("Job - "):
             text = p.read_text(encoding="utf-8", errors="replace")
-            if split_note(text)[0]:
+            front = split_note(text)[0]
+            if front and (p.stem.lower() != "readme" or field(front, "task_status") or field(front, "task_id")):
                 out.append((p, text))
     return out
 

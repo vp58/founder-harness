@@ -17,9 +17,10 @@ Writes x_System/Assistant/machine-manifest/<host>/ :
 
 Never copies auth files, histories, sessions, databases, caches or binaries.
 Every value under a key that looks secret is replaced with <redacted>.
+A folder this script did not make is never replaced: it stops and says so.
 Usage: python3 machine-manifest.py [--out DIR]
 """
-import argparse, filecmp, hashlib, json, os, re, shutil, socket, subprocess, sys
+import argparse, filecmp, hashlib, json, os, re, shutil, socket, subprocess, sys, tempfile
 from pathlib import Path
 
 HOME = Path.home()
@@ -184,6 +185,29 @@ def launchagents(out: Path):
     return drift
 
 
+MADE = ".made-by-machine-manifest"
+
+
+def listed(folder):
+    """Every file in a result with its fingerprint, without the list itself."""
+    return {p.relative_to(folder).as_posix(): "link " + os.readlink(p) if p.is_symlink() else hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(folder.rglob("*")) if (p.is_symlink() or p.is_file()) and p.name not in (MADE, ".DS_Store")}
+
+
+def ours(folder):
+    """May this folder be replaced? Only when it is not there, is empty, or every file in it is as the last run wrote it."""
+    if not os.path.lexists(folder):
+        return True
+    if folder.is_symlink() or not folder.is_dir():
+        return False
+    if not any(folder.iterdir()):
+        return True
+    try:
+        return json.loads((folder / MADE).read_text(encoding="utf-8")) == listed(folder)
+    except (OSError, ValueError):
+        return False
+
+
 def main():
     host = socket.gethostname().split(".")[0]
     ap = argparse.ArgumentParser()
@@ -191,10 +215,11 @@ def main():
     final = Path(ap.parse_args().out)
     # Build in a sibling temp dir and swap in at the end, so the every-minute vault
     # sync never commits a half-written or deleted manifest.
-    out = final.with_name(final.name + ".building")
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    final = final.expanduser().absolute()
+    if not ours(final):
+        raise SystemExit(f"{final} is not as this script left it: it did not make it, a version before 0.5.1 did, or something in it was added or changed. Nothing was changed. Rename that folder, or pass another one with --out")
+    final.parent.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(dir=final.parent, prefix=f".{final.name}.building-"))
 
     write(out / "Brewfile", run("brew bundle dump --file=- 2>/dev/null"))
     write(out / "npm-global.txt", run("npm ls -g --depth=0 2>/dev/null"))
@@ -265,14 +290,16 @@ secret-looking keys are replaced with `<redacted>`.
 - LaunchAgents: {json.dumps(dcounts, sort_keys=True)}
 """
     write(out / "README.md", readme)
-    old = final.with_name(final.name + ".old")
-    if old.exists():
-        shutil.rmtree(old)
+    old = None
+    (out / MADE).write_text(json.dumps(listed(out), indent=0))
     if final.exists():
+        if not ours(final):
+            raise SystemExit(f"{final} was changed while this ran. The new one is in {out}")
+        old = Path(tempfile.mkdtemp(dir=final.parent, prefix=f".{final.name}.old-")) / final.name
         final.rename(old)
     out.rename(final)
-    if old.exists():
-        shutil.rmtree(old)
+    if old:
+        shutil.rmtree(old.parent)
     print(json.dumps({"out": str(final), "skills": counts, "launchagents": dcounts}))
 
 

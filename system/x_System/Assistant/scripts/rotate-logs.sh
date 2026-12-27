@@ -34,10 +34,14 @@ ts() { date "+%Y-%m-%d %H:%M:%S %Z"; }
 
 rotated=0
 freed=0
+JOBS="__HARNESS_HOME__/x_System/Assistant/schedules"
+# Is this the log of a job of this system? Any other file in the folder may be yours, so it is never emptied, moved or packed.
+is_ours() { [ -f "$JOBS/$(basename "$1" | sed -E 's/\.log(\.1)?$//').yaml" ]; }
 
 while IFS= read -r f; do
   size=$(stat -f %z "$f" 2>/dev/null || echo 0)
   [ "$size" -gt "$MAX_BYTES" ] || continue
+  is_ours "$f" || { echo "[$(ts)] $(basename "$f") is $((size / 1048576)) MB and not the log of a job, so it was left alone" >> "$SELF_LOG"; continue; }
 
   base="$f"
   # Age the existing compressed generations.
@@ -60,7 +64,8 @@ done < <(find "$LOG_DIR" -maxdepth 1 -type f -name '*.log' 2>/dev/null)
 while IFS= read -r f; do
   size=$(stat -f %z "$f" 2>/dev/null || echo 0)
   [ "$size" -gt "$MAX_BYTES" ] || continue
-  gzip -f "$f" 2>/dev/null && echo "[$(ts)] compressed $(basename "$f") ($((size / 1048576)) MB)" >> "$SELF_LOG"
+  { is_ours "$f" && [ ! -e "$f.gz" ]; } || continue
+  gzip "$f" 2>/dev/null && echo "[$(ts)] compressed $(basename "$f") ($((size / 1048576)) MB)" >> "$SELF_LOG"
 done < <(find "$LOG_DIR" -maxdepth 1 -type f -name '*.log.1' 2>/dev/null)
 
 # --- Worker scratch logs ----------------------------------------------------
@@ -72,8 +77,9 @@ HEADLESS_DIR="$LOG_DIR/cx-chat-headless"
 if [ -d "$HEADLESS_DIR" ]; then
   while IFS= read -r -d '' f; do
     size=$(stat -f %z "$f" 2>/dev/null || echo 0)
-    gzip -f "$f" 2>/dev/null && { rotated=$((rotated + 1)); freed=$((freed + size)); }
-  done < <(find "$HEADLESS_DIR" -type f -size +1M -mtime +14 ! -name '*.gz' -print0 2>/dev/null)
+    [ -e "$f.gz" ] && continue
+    gzip "$f" 2>/dev/null && { rotated=$((rotated + 1)); freed=$((freed + size)); }
+  done < <(find "$HEADLESS_DIR" -type f -name '*.log' -size +1M -mtime +14 -print0 2>/dev/null)
 fi
 
 # --- Playwright MCP local output logs ---------------------------------------
@@ -81,7 +87,7 @@ fi
 # write console-*.log and page-*.yml into local output dirs. --output-max-size
 # only evicts within one server process's lifetime, so slot recycles orphan hex
 # session dirs (~1.6 GB/day). Prune ephemeral console/page files untouched for
-# >12 hours and empty subdirs; never delete PNG/JPEG screenshots.
+# >12 hours, by the dated names that tool gives them; never delete PNG/JPEG screenshots.
 PW_OUT_DIRS="${PW_OUT_DIRS:-$HOME/.local/state/harness/am-browser-servers/output:$HOME/.local/state/harness/agent-browser/screens}"
 IFS=':' read -r -a _pw_dirs <<< "$PW_OUT_DIRS"
 for _pw_dir in "${_pw_dirs[@]}"; do
@@ -93,8 +99,7 @@ for _pw_dir in "${_pw_dirs[@]}"; do
       am_pruned=$((am_pruned + 1))
       freed=$((freed + size))
     fi
-  done < <(find "$_pw_dir" -type f \( -name 'console-*.log' -o -name 'page-*.yml' \) -mmin +720 -print0 2>/dev/null)
-  find "$_pw_dir" -mindepth 1 -maxdepth 1 -type d -empty -delete 2>/dev/null || true
+  done < <(find "$_pw_dir" -type f \( -name 'console-20[0-9][0-9]-*.log' -o -name 'page-20[0-9][0-9]-*.yml' \) -mmin +720 -print0 2>/dev/null)
   if [ "$am_pruned" -gt 0 ]; then
     rotated=$((rotated + am_pruned))
     echo "[$(ts)] pruned $am_pruned stale Playwright output log/yml file(s) from $_pw_dir" >> "$SELF_LOG"
@@ -121,13 +126,18 @@ if [ -n "$free_mb" ] && [ "$free_mb" -lt "$EVICT_FLOOR_MB" ] && command -v brctl
 fi
 
 # Credential masking runs independently, with its own checkpoints and timeout.
-# On a host missing the companion agent, keep the original protection below.
+# On a host missing the companion agent, keep the original protection below. It
+# reads this system's own logs and the chats held in this folder, and nothing else:
+# your other projects keep every file as it is.
 if ! launchctl list com.harness.credential-sweep >/dev/null 2>&1; then
   guard="__HARNESS_HOME__/x_System/Scripts/secret_output_guard.py"
   if [ -f "$guard" ]; then
     echo "[$(ts)] credential sweep" >> "$SELF_LOG"
-    nice -n 10 /usr/bin/python3 -I -S "$guard" sweep 25 "$HOME/.codex/sessions" "/private/tmp/claude-$(id -u)" \
-      "$HOME"/.claude*/projects "$LOG_DIR/cx-chat-headless" >> "$SELF_LOG" 2>&1 \
+    # Claude Code names a chat folder after the folder it ran in.
+    chats="$(printf '%s' "__HARNESS_HOME__" | sed 's/[^A-Za-z0-9]/-/g')"
+    sweep_dirs=("$LOG_DIR/cx-chat-headless")
+    for d in "$HOME"/.claude*/projects/"$chats"; do [ -d "$d" ] && sweep_dirs+=("$d"); done
+    nice -n 10 /usr/bin/python3 -I -S "$guard" sweep 25 "${sweep_dirs[@]}" >> "$SELF_LOG" 2>&1 \
       || echo "[$(ts)] credential sweep could not read some files (listed above)" >> "$SELF_LOG"
   fi
 fi

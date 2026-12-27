@@ -12,7 +12,7 @@ import unittest.mock
 from pathlib import Path
 
 from founder_harness import starter
-from founder_harness.starter import PACKAGES, REPO_ROOT, VENV, _owner_read, _packs, _render, init_brain, run_doctor, run_fill, run_schedules
+from founder_harness.starter import PACKAGES, REPO_ROOT, VENV, VENV_MARK, _owner_read, _packs, _render, init_brain, run_doctor, run_fill, run_schedules
 
 ALL = {"packs": sorted(_packs()["packs"])} if _packs() else None      # these tests cover the full install: core plus every pack
 
@@ -169,6 +169,7 @@ class SafetyTests(unittest.TestCase):
             venv = root / VENV
             venv.parent.mkdir(parents=True)
             venv.symlink_to(sys.executable)
+            (root / ".venv" / VENV_MARK).write_text("")      # as setup leaves it
             with unittest.mock.patch.object(starter, "_missing_packages", return_value=[]), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(starter.run_setup(root), 0)
             self.assertEqual(absent(), [])
@@ -182,6 +183,7 @@ class SafetyTests(unittest.TestCase):
             init_brain(root, owner={"name": "Jonas Keller"})
         (root / VENV).parent.mkdir(parents=True)
         (root / VENV).symlink_to(sys.executable)
+        (root / ".venv" / VENV_MARK).write_text("")      # as setup leaves it
 
         def setup():
             with unittest.mock.patch.object(starter, "_missing_packages", return_value=[]), contextlib.redirect_stdout(io.StringIO()) as out:

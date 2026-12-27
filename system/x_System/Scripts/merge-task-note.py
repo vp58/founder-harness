@@ -16,6 +16,7 @@ The merge now works on fields, not lines:
   the parent commit, so nothing disappears silently.
 * Body. A normal 3-way merge; where both sides wrote in one place, both are kept.
 * Generated _Task Index.md takes the incoming side (regen-index.py rewrites it).
+  A page of your own with that name is merged like any other text.
 
 Exit 1 (git keeps the conflict) if a file cannot be parsed.
 """
@@ -166,7 +167,7 @@ def merge_note(base, ours, theirs, today=None, dropped=None):
 def main():
     path = sys.argv[4] if len(sys.argv) > 4 else ''
     base, ours, theirs = [open(p, encoding='utf-8', errors='surrogateescape', newline='').read() for p in sys.argv[1:4]]
-    if os.path.basename(path) == GENERATED:
+    if os.path.basename(path) == GENERATED and all('/task-management/scripts/regen-index.py`' in t for t in (ours, theirs)):
         result, dropped = theirs, []
     else:
         dropped = []

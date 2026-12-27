@@ -36,6 +36,7 @@ class Rebuild(unittest.TestCase):
             starter.init_brain(cls.root, owner={"name": "Jonas Keller"})
         (cls.root / starter.VENV).parent.mkdir(parents=True)
         (cls.root / starter.VENV).symlink_to(sys.executable)
+        (cls.root / ".venv" / starter.VENV_MARK).write_text("")      # as setup leaves it
         with cls.quiet(), unittest.mock.patch.object(starter, "_missing_packages", return_value=[]):
             starter.run_setup(cls.root)
         cls.clean = cls.base / "clean"
@@ -225,7 +226,7 @@ class Rebuild(unittest.TestCase):
 
     def test_a_build_that_fails_half_way_changes_nothing(self):
         builder = self.root / BOOT / "build.py"
-        builder.write_text(builder.read_text().replace("    for live, src in LIVE_TARGETS.items():\n        (rs", "    raise SystemExit(3)\n    for live, src in LIVE_TARGETS.items():\n        (rs"))
+        builder.write_text(builder.read_text().replace("    for live, src in LIVE_TARGETS.items():\n        if", "    raise SystemExit(3)\n    for live, src in LIVE_TARGETS.items():\n        if"))
         record = self.record()
         record[f"{BOOT}/build.py"] = starter._digest(builder.read_bytes(), self.root)
         (self.root / starter.RECORD).write_text(json.dumps(record))

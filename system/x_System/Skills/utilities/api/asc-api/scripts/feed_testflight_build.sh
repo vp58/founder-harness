@@ -14,6 +14,11 @@ TEAM=${ASC_TEAM_ID:?set your Apple team id}
 BUILD_NUM=${1:?usage: feed_testflight_build.sh <build-number>}
 B=$REPO/apps/feed-prod-build
 grep -qx 'apps/feed-prod-build/' "$REPO/.git/info/exclude" || echo 'apps/feed-prod-build/' >> "$REPO/.git/info/exclude"
+# The copy is replaced on every build. A folder of that name that this script did not make is yours, so it stops there.
+if [ -e "$B" ] && [ ! -f "$REPO/.git/feed-prod-build.made" ]; then
+  echo "$B exists and this script did not make it, so nothing was changed. Move or rename it, then run this again." >&2; exit 1
+fi
+: > "$REPO/.git/feed-prod-build.made"
 rsync -a --delete --exclude ios --exclude 'dist*' --exclude ota-dist --exclude android "$REPO/apps/mobile/" "$B/"
 cat >> "$B/metro.config.js" <<'M'
 config.watchFolders = [require("path").resolve(__dirname, "../..")];

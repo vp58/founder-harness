@@ -6,9 +6,10 @@ large files can fill storage on synced devices. Video work
 lives in ~/VideoWork on the rendering computer, outside iCloud and git:
 
   ~/VideoWork/scratch/<job>/   raw takes, intermediate renders, frames, audio
-                               stems. Pruned automatically 14 days after the
-                               last write by disk_watchdog.py. Drop a .keep
-                               file in the folder to hold it longer.
+                               stems. Nothing deletes them by itself. After 14
+                               days disk_watchdog.py lists the ones made here,
+                               and disk_watchdog.py --clean asks before it
+                               deletes. A .keep file keeps a folder off the list.
   ~/VideoWork/masters/<job>/   finished masters and Discord copies. The durable
                                home is Google Drive (video-lab-catalog.md step
                                1); this is the local copy for QA and posting.
@@ -52,7 +53,12 @@ def assert_not_icloud(path: str | Path) -> Path:
 
 def scratch_dir(job: str) -> Path:
     d = ROOT / "scratch" / _job(job)
-    d.mkdir(parents=True, exist_ok=True)
+    d.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        d.mkdir()
+    except FileExistsError:      # it was there already, so it may be yours: it is never marked and never cleaned
+        return d
+    (d / ".made-by-harness").write_text(f"made by video_work_path.py: {d}\n", encoding="utf-8")
     return d
 
 

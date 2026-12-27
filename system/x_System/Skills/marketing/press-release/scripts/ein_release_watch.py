@@ -140,7 +140,7 @@ def stop_agent(label: str, dry: bool) -> None:
     uid = subprocess.check_output(["id", "-u"]).decode().strip()
     plist = pathlib.Path.home() / "Library/LaunchAgents" / f"{label}.plist"
     if plist.exists():
-        plist.rename(plist.with_suffix(f".plist.disabled-{dt.date.today()}-done"))
+        plist.replace(plist.with_suffix(f".plist.disabled-{dt.datetime.now():%Y-%m-%d-%H%M%S}-done"))
     subprocess.run(["launchctl", "bootout", f"gui/{uid}/{label}"], check=False)
 
 
@@ -192,7 +192,10 @@ def main() -> int:
                 set_fm(task, {"ein_public_url": url, "task_status": "completed",
                               "completed": t.strftime("%Y-%m-%d"), "waiting_on": "", "ball_with": "",
                               "next_action": "Done. Distributed and verified live."})
-                done = VAULT / "Efforts/Tasks/Completed" / task.name
+                done, n = VAULT / "Efforts/Tasks/Completed" / task.name, 2
+                while done.exists():      # an older note with that name stays as it is
+                    done = done.with_name(f"{task.stem} ({n}){task.suffix}")
+                    n += 1
                 task.rename(done)
             with LOG.open("a") as f:
                 f.write(f"\n- {t.strftime('%Y-%m-%d')}, EIN release {a.release_id}: {a.title}. "

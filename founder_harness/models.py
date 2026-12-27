@@ -83,6 +83,28 @@ def unguarded(root: Path, name: str) -> str:
     return f"its safety hooks are missing from this folder ({file}). In your own terminal, go into the founder-harness folder you downloaded and run: python3 -m founder_harness update {shlex.quote(str(root))}"
 
 
+# The checks that stop a send, a payment, an unsafe command and an unknown connected tool, by the names doctor gives them.
+GUARDS = ("sending messages", "payments", "connected tools", "unsafe commands")
+PENDING = "x_System/Assistant/state/merge-pending"
+
+
+def unprotected(root: Path, name: str) -> str:
+    """What this folder's own settings leave unchecked for this AI, and how to put it right. "" when the checks are in place.
+    Someone who already had settings here keeps them, and then the checks are not in them until they are merged."""
+    file = APPS[name].guarded if name in APPS else ""
+    if not file or not (root / file).is_file():
+        return ""
+    from founder_harness import network, starter
+    if name == "codex" and _codex_refuses(root, network.local(root)):
+        return f"NOT PROTECTED: Codex is told not to trust {root}, so it would skip this folder's safety hooks. Set trust_level to trusted for it in Codex's config.toml"
+    off = starter._guards_off(root, file)      # each check gets a call it must refuse, as in doctor
+    if not (off := list(GUARDS) if off == ["all of them"] else [what for what in GUARDS if what in off]):
+        return ""
+    new = f"{PENDING}/{file}" if (root / PENDING / file).is_file() else f"system/{file} in the founder-harness folder you downloaded"
+    return (f"NOT PROTECTED: in this folder {file} has no working check on {', '.join(off)}, because it is your own file, was changed, or a setting turns every hook off (disableAllHooks). Nothing in this folder stops {APPS[name].label} from doing those. "
+            f"To fix it, ask your agent: \"Add the hooks from {new} to {file}, keep everything I have in it, and show me the change first.\" Then run: .harness/bin/harness doctor")
+
+
 def _codex_refuses(root: Path, mine: dict) -> bool:
     """Did the owner tell Codex not to trust this folder? Then it would run without this folder's safety hooks."""
     home = Path(env(root, mine, dict(os.environ)).get("CODEX_HOME") or Path.home() / ".codex")
@@ -124,7 +146,7 @@ def job_command(root: Path, mine: dict, prompt: str, commands: bool, no_commands
         raise ValueError(f"{app.label} is not installed on this computer, or not on its PATH. Install it, or pick another: .harness/bin/harness model")
     if commands and not app.guarded:
         raise ValueError(f"this job runs commands, and the safety checks that stop sending and paying do not run in {app.label} yet. Pick another AI for it: .harness/bin/harness model")
-    if why := unguarded(root, name):
+    if why := unguarded(root, name) or unprotected(root, name):
         raise ValueError(f"{app.label} cannot run this job: {why}")
     pick = ["--model", model] if model else []
     if name == "claude":

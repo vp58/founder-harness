@@ -41,6 +41,9 @@ def main() -> int:
         if canon != path:
             head.append(f"canonical: x_System/Skills/{canon}/SKILL.md")
         head.append(f"generated: {today}")
+        if f.exists() and "\ngenerated: " not in f.read_text(encoding="utf-8", errors="replace"):
+            print(f"left alone, not made by this script: {f}")
+            continue
         f.write_text("---\n" + "\n".join(head) + "\n---\n\n" + "\n".join(terms) + f"\n\nView skill here: x_System/Skills/{canon}/SKILL.md\n", encoding="utf-8")
         if len(terms) < 15:
             low.append((path, len(terms)))

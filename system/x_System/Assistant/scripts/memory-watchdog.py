@@ -2,23 +2,21 @@
 """Memory watchdog for the local computer.
 
 Every run (launchd StartInterval), scans user processes for runaway memory
-and acts before the machine freezes:
+and tells you before the machine freezes. It never stops a program, because that can lose unsaved work:
 
   - RSS >= WARN_GB:  log full command line to memory-watchdog.jsonl and post
     a one-time warning to Discord #errors (deduped per pid).
-  - RSS >= KILL_GB:  SIGTERM, then SIGKILL after 10s if still alive. Post to
-    #errors with the full command line so the offender is identifiable.
+  - RSS >= HIGH_GB:  a second, louder message that names the program, so you can
+    save your work and close it yourself.
   - Swap pressure:   if swap used >= SWAP_WARN_GB, log + warn with the top 3
     memory consumers.
 
 Motivation: two Python processes once reached a very large memory footprint each
-and froze the whole machine; they had to be killed by hand and left no
-forensic trail. This watchdog is both the guard rail and the flight recorder.
+and froze the whole machine, and left no trail of what they were.
 """
 import json
 import os
 import re
-import signal
 import subprocess
 import sys
 import time
@@ -32,19 +30,19 @@ STATE = Path.home() / ".local/state/harness/memory-watchdog-warned.json"
 SEND_MSG = VAULT / "x_System/Scripts/notify.py"
 
 WARN_GB = 16
-KILL_GB = 48
+HIGH_GB = 48
 SWAP_WARN_GB = 7
 
-# Never kill these even if huge (system/UI critical). Matched as substrings
-# of the command line.
+# Parts of the system you cannot close yourself, so no message asks you to. Matched as
+# substrings of the command line.
 PROTECT = (
     "WindowServer", "kernel_task", "/sbin/launchd", "loginwindow",
     "memory-watchdog.py",
 )
 
-# Expected large residents get their own, higher ceiling instead of KILL_GB
-# (substring of the command line -> kill ceiling in GB). They are neither
-# warned nor killed below that ceiling. If you run gpt-oss-120b,
+# Expected large residents get their own, higher ceiling instead of HIGH_GB
+# (substring of the command line -> ceiling in GB). Below it they cause no
+# message. If you run gpt-oss-120b,
 # allow for its memory use at full context, which can exceed
 # the generic 48 GB ceiling.
 # The ceiling still catches a genuine runaway or a second copy growing.
@@ -57,11 +55,11 @@ EXPECTED_LARGE = {
 }
 
 
-def kill_ceiling(cmd: str) -> float:
+def ceiling_for(cmd: str) -> float:
     for needle, ceiling in EXPECTED_LARGE.items():
         if needle in cmd:
             return ceiling
-    return KILL_GB
+    return HIGH_GB
 
 
 _SECRET_ARG = re.compile(r"(--api-key|--token|--password)(\s+|=)\S+")
@@ -162,17 +160,6 @@ def top_apps(procs: list[dict], n: int = 3) -> list:
     return [(name, round(gb, 1), count) for name, (gb, count) in ranked]
 
 
-def kill_proc(p: dict) -> None:
-    try:
-        os.kill(p["pid"], signal.SIGTERM)
-        time.sleep(10)
-        os.kill(p["pid"], signal.SIGKILL)  # raises if already gone
-    except ProcessLookupError:
-        pass
-    except Exception as exc:  # noqa: BLE001
-        log(f"kill pid {p['pid']} failed: {exc}")
-
-
 def main() -> int:
     warned = load_warned()
     procs = list_procs()
@@ -182,27 +169,28 @@ def main() -> int:
         if p["rss_gb"] < WARN_GB:
             continue
         protected = any(s in p["command"] for s in PROTECT)
-        ceiling = kill_ceiling(p["command"])
-        if ceiling > KILL_GB and p["rss_gb"] < ceiling:
+        ceiling = ceiling_for(p["command"])
+        if ceiling > HIGH_GB and p["rss_gb"] < ceiling:
             continue  # expected large resident, inside its own ceiling
         key = str(p["pid"])
         if p["rss_gb"] >= ceiling and not protected:
-            log(f"KILL pid={p['pid']} rss={p['rss_gb']}GB cmd={p['command']}")
-            append_jsonl({"action": "kill", **p})
-            post_errors(
-                f":rotating_light: memory-watchdog KILLED runaway process on {os.uname().nodename}\n"
-                f"pid {p['pid']}, RSS {p['rss_gb']}GB, up {p['etime']}\n"
-                f"`{p['command'][:300]}`"
-            )
-            kill_proc(p)
-            warned.pop(key, None)
-            changed = True
+            if warned.get(key) != "high":
+                log(f"HIGH pid={p['pid']} rss={p['rss_gb']}GB cmd={p['command']}")
+                append_jsonl({"action": "high", **p})
+                post_errors(
+                    f":rotating_light: {app_name(p['command'])} uses {p['rss_gb']}GB of memory on {os.uname().nodename}, "
+                    f"and the computer may freeze. Save your work in it and close it. Nothing was stopped for you.\n"
+                    f"pid {p['pid']}, up {p['etime']}\n"
+                    f"`{p['command'][:300]}`"
+                )
+                warned[key] = "high"
+                changed = True
         elif key not in warned:
             log(f"WARN pid={p['pid']} rss={p['rss_gb']}GB cmd={p['command']}")
             append_jsonl({"action": "warn", **p})
             post_errors(
                 f":warning: memory-watchdog: process over {WARN_GB}GB on {os.uname().nodename} "
-                f"(kill threshold {KILL_GB}GB)\n"
+                f"(a louder message follows at {HIGH_GB}GB, nothing is stopped)\n"
                 f"pid {p['pid']}, RSS {p['rss_gb']}GB, up {p['etime']}\n"
                 f"`{p['command'][:300]}`"
             )

@@ -152,26 +152,34 @@ def check_circuit_breaker(state: dict, max_rounds: int, same_fail_limit: int):
 
 
 def cleanup_scratch_dir(workdir: Path) -> dict:
-    """Remove bulky temporary PNG dump folders in workdir while preserving logs and reports."""
-    removed_dirs = []
-    freed_bytes = 0
-    if not workdir.exists() or not workdir.is_dir():
-        return {"removed_dirs": [], "freed_bytes": 0}
-    for child in sorted(workdir.iterdir()):
-        if not child.is_dir():
+    """List the frame folders a check left in workdir, ask, and remove them after a typed yes. A folder with anything
+    but numbered PNG frames in it may be yours, so it is never on the list."""
+    found = []
+    for child in sorted(workdir.iterdir()) if workdir.is_dir() else []:
+        if child.is_symlink() or not child.is_dir() or not any(pat.match(child.name) for pat in SCRATCH_DIR_PATTERNS):
             continue
-        if any(pat.match(child.name) for pat in SCRATCH_DIR_PATTERNS):
-            size = 0
-            for f in child.rglob("*"):
-                if f.is_file():
-                    try:
-                        size += f.stat().st_size
-                    except OSError:
-                        pass
-            shutil.rmtree(child, ignore_errors=True)
-            removed_dirs.append(child.name)
-            freed_bytes += size
-    return {"removed_dirs": removed_dirs, "freed_bytes": freed_bytes}
+        inside = list(child.iterdir())
+        if inside and all(f.is_file() and not f.is_symlink() and re.fullmatch(r"\D{0,12}\d+\.png", f.name) for f in inside):
+            found.append((child, sum(f.stat().st_size for f in inside), inside))
+    none = {"removed_dirs": [], "freed_bytes": 0, "listed": [str(d) for d, _, _ in found]}
+    if not found:
+        return none
+    for d, size, n in found:
+        print(f"  {d}  ({len(n)} frames, {size / 1e6:.1f} MB)", file=sys.stderr)
+    if not sys.stdin.isatty():
+        print("Nothing was deleted: run this in a terminal, so you can answer.", file=sys.stderr)
+        return none
+    print("Delete these frame folders? Type yes to delete, anything else keeps them: ", end="", file=sys.stderr, flush=True)
+    if input().strip().lower() != "yes":
+        return none
+    for d, _, frames in found:
+        for f in frames:
+            f.unlink(missing_ok=True)
+        try:
+            d.rmdir()
+        except OSError:
+            print(f"  {d} holds something new, so the folder stays", file=sys.stderr)
+    return {**none, "removed_dirs": [d.name for d, _, _ in found if not d.exists()], "freed_bytes": sum(s for d, s, _ in found if not d.exists())}
 
 
 def build_tiers(project: Path, tmpdir: Path, run_id: str, with_vision: bool = False):
@@ -326,7 +334,7 @@ def main():
     ap.add_argument("--window", help="Time-window scoped recheck (start:end seconds, e.g. 42.0:58.0)")
     ap.add_argument("--out-dir", help="Scratch output directory for gate JSON/stills")
     ap.add_argument("--reset", action="store_true", help="Clear circuit breaker state before running")
-    ap.add_argument("--clean-scratch", help="Clean temporary PNG dump folders in the given job workdir and exit")
+    ap.add_argument("--clean-scratch", help="List the frame folders in the given job workdir, ask, and delete them after a typed yes")
     a = ap.parse_args()
 
     if a.clean_scratch:

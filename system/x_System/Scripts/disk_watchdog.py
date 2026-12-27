@@ -5,21 +5,24 @@ Run it on every computer you use, each on its own schedule. It looks after the c
 reaches another one, so it works the same with one computer or ten. Steps for tools you do not have
 (iCloud, uv, the vault search index) are skipped.
 
-What it does on each run. Nothing it removes is the only copy:
+What it does on each run. A scheduled run deletes nothing:
   1. iCloud attachments (Mac): above --threshold it hands back downloaded files at or above --evict-min-mb that
      have not changed for --evict-min-age-hours. The file stays in iCloud and downloads again when opened.
      --small-disk does this on every run, for a Mac with little space.
-  2. iCloud transfer cache (Mac): removes leftover copies older than --clone-min-age-minutes. Handing a file back
-     frees nothing until its copy in this cache is gone too.
-  3. Render scratch: removes ~/VideoWork/scratch/<job> folders untouched for --scratch-days. These are working
-     files; finished videos live elsewhere. Put a .keep file in a folder to keep it.
-  4. Tool caches above --threshold, and the search index's write-ahead log once it passes 1 GB.
-  5. Codex chat logs: only if you ask, with --codex-session-days N. Older logs are deleted for good.
-  6. Lists large video and audio files saved into the iCloud attachments folder in the last day.
-  7. If the disk is still at or above --threshold percent full, sends one alert, at most once per --alert-every-hours.
+  2. The search index's write-ahead log is folded into the index once it passes 1 GB. The index is kept.
+  3. Lists old render scratch: folders in ~/VideoWork/scratch that this system made (they hold a file named
+     .made-by-harness) and that nobody touched for --scratch-days.
+  4. Lists large video and audio files saved into the iCloud attachments folder in the last day.
+  5. If the disk is at or above --threshold percent full, sends one alert, at most once per --alert-every-hours.
+
+Deleting is a separate step, by hand, in a terminal:
+  disk_watchdog.py --clean     shows the folders from 3, asks, and deletes them only after you type yes
+
+A folder without that file is yours, whatever its name or age, and it is never listed or touched. Neither is a
+folder with a link or a .keep file in it. A file you saved in a folder this system made is counted in the list you see.
 
 Usage:
-  disk_watchdog.py [--dry-run] [--no-alert] [--threshold 85] [--small-disk] [--codex-session-days 60]
+  disk_watchdog.py [--dry-run] [--no-alert] [--threshold 85] [--small-disk] [--clean]
 """
 from __future__ import annotations
 
@@ -37,7 +40,6 @@ import network  # noqa: E402
 
 HOME = Path.home()
 ICLOUD_ATTACH = HOME / "Library/Mobile Documents/com~apple~CloudDocs/Harness-Attachments"
-BIRD_CACHE = HOME / "Library/Caches/CloudKit/com.apple.bird"
 VIDEO_WORK = HOME / "VideoWork"
 STATE = HOME / ".local/state/harness/disk-watchdog.json"
 VAULT = Path(__file__).resolve().parents[2]
@@ -134,7 +136,7 @@ def evict_icloud(min_mb: int, min_age_h: float, dry: bool, budget_min: float = 3
             out["timeouts"] += 1
             streak += 1
             if streak >= 300:
-                # bird is badly backed up; stop queueing, purge the cache, and let the
+                # bird is badly backed up; stop queueing and let the
                 # next hourly run pick up the rest.
                 out["stopped_bird_busy"] = True
                 break
@@ -145,29 +147,6 @@ def evict_icloud(min_mb: int, min_age_h: float, dry: bool, budget_min: float = 3
             out["bytes"] += on_disk
         else:
             out["errors"] += 1
-    out["gb"] = round(out.pop("bytes") / GB, 2)
-    return out
-
-
-def purge_clone_cache(min_age_min: float, dry: bool) -> dict:
-    out = {"files": 0, "bytes": 0}
-    cutoff = time.time() - min_age_min * 60
-    for clone_dir in BIRD_CACHE.glob("*/MMCS/ClonedFiles"):
-        for p in clone_dir.iterdir():
-            try:
-                st = p.stat()
-            except OSError:
-                continue
-            if not p.is_file() or st.st_mtime > cutoff:
-                continue
-            out["files"] += 1
-            out["bytes"] += st.st_blocks * 512
-            if not dry:
-                try:
-                    p.unlink()
-                except OSError:
-                    out["files"] -= 1
-                    out["bytes"] -= st.st_blocks * 512
     out["gb"] = round(out.pop("bytes") / GB, 2)
     return out
 
@@ -183,100 +162,56 @@ def newest_mtime(d: Path) -> float:
     return newest
 
 
-def prune_scratch(days: float, dry: bool) -> dict:
-    out = {"dirs": 0, "bytes": 0, "removed": []}
-    scratch = VIDEO_WORK / "scratch"
-    if not scratch.is_dir():
-        out["gb"] = 0.0
+MADE = ".made-by-harness"
+
+
+def old_scratch(days: float) -> list[tuple[Path, int]]:
+    """Scratch folders this system made and nobody touched for that long. Anything unclear is left out."""
+    top, out, cutoff = VIDEO_WORK / "scratch", [], time.time() - days * 86400
+    if not top.is_dir() or top.is_symlink():
         return out
-    cutoff = time.time() - days * 86400
-    for d in sorted(scratch.iterdir()):
-        if not d.is_dir() or d.is_symlink():
+    for d in sorted(top.iterdir()):
+        try:
+            if d.is_symlink() or not d.is_dir() or (d / ".keep").exists() or not (d / MADE).is_file():
+                continue
+            # Written only when this system creates the folder, with its own place in it. A copied or renamed folder is yours.
+            if (d / MADE).read_text(encoding="utf-8").strip() != f"made by video_work_path.py: {d}":
+                continue
+            if any(p.is_symlink() for p in d.rglob("*")) or newest_mtime(d) > cutoff:
+                continue
+            out.append((d, sum(allocated(Path(r) / f) for r, _, fs in os.walk(d) for f in fs)))
+        except (OSError, UnicodeDecodeError):
             continue
-        if newest_mtime(d) > cutoff or (d / ".keep").exists():
-            continue
-        size = sum(allocated(Path(r) / f) for r, _, fs in os.walk(d) for f in fs)
-        out["dirs"] += 1
-        out["bytes"] += size
-        out["removed"].append(d.name)
-        if not dry:
+    return out
+
+
+def clean(days: float) -> int:
+    """Show the list, ask, and delete only after a typed yes."""
+    found = old_scratch(days)
+    if not found:
+        print("Nothing to clean. Folders this system did not make are never listed.")
+        return 0
+    print(f"These scratch folders were made by this system and nobody touched them for {days:g} days:")
+    for d, size in found:
+        print(f"  {d}  ({size / GB:.2f} GB, {sum(len(f) for _, _, f in os.walk(d))} files)")
+    print("Look inside first when you are not sure: a file you saved in one of them goes too, and it cannot be brought back.")
+    if not sys.stdin.isatty():
+        print("Nothing was deleted: run this in a terminal, so you can answer.")
+        return 1
+    if input("Delete them? Type yes to delete, anything else keeps them: ").strip().lower() != "yes":
+        print("Nothing was deleted.")
+        return 0
+    still = {d for d, _ in old_scratch(days)}      # someone may have saved something while the question was open
+    for d, _ in found:
+        if d in still:
             shutil.rmtree(d, ignore_errors=True)
-    out["gb"] = round(out.pop("bytes") / GB, 2)
-    return out
+            print(f"  deleted {d}" if not d.exists() else f"  part of {d} could not be deleted")
+        else:
+            print(f"  kept {d}: it changed just now")
+    return 0
 
 
-def prune_tool_caches(dry: bool) -> dict:
-    """Regenerable tool caches only.
-
-    ~/.cache/python-pycache is bytecode Python rebuilds on import. `uv cache prune`
-    drops only cache entries no environment uses. Nothing here is user work.
-    """
-    out = {"bytes": 0, "steps": []}
-    pyc = HOME / ".cache/python-pycache"
-    if pyc.is_dir():
-        size = sum(allocated(Path(r) / f) for r, _, fs in os.walk(pyc) for f in fs)
-        out["bytes"] += size
-        out["steps"].append("python-pycache")
-        if not dry:
-            for child in pyc.iterdir():
-                if child.is_dir() and not child.is_symlink():
-                    shutil.rmtree(child, ignore_errors=True)
-                else:
-                    try:
-                        child.unlink()
-                    except OSError:
-                        pass
-    uv = shutil.which("uv") or str(HOME / ".local/bin/uv")
-    if Path(uv).exists() and (HOME / ".cache/uv").is_dir():
-        out["steps"].append("uv cache prune")
-        if not dry:
-            try:
-                subprocess.run([uv, "cache", "prune"], capture_output=True, text=True, timeout=300)
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                out["steps"].append(f"uv prune failed: {exc}")
-    out["gb"] = round(out.pop("bytes") / GB, 2)
-    return out
-
-
-CODEX_SESSIONS = HOME / ".codex/sessions"
 QMD_WAL = HOME / ".cache/qmd/index.sqlite-wal"
-
-
-def prune_codex_sessions(days: float, dry: bool) -> dict:
-    """Runs only when --codex-session-days is given. Deletes chat logs in ~/.codex/sessions older than that."""
-    out = {"files": 0, "bytes": 0}
-    if not CODEX_SESSIONS.is_dir():
-        out["gb"] = 0.0
-        return out
-    cutoff = time.time() - days * 86400
-    for root, _dirs, files in os.walk(CODEX_SESSIONS):
-        for name in files:
-            if ".jsonl" not in name:
-                continue
-            p = Path(root) / name
-            try:
-                st = p.stat()
-            except OSError:
-                continue
-            if st.st_mtime > cutoff:
-                continue
-            out["files"] += 1
-            out["bytes"] += st.st_blocks * 512
-            if not dry:
-                try:
-                    p.unlink()
-                except OSError:
-                    out["files"] -= 1
-                    out["bytes"] -= st.st_blocks * 512
-    if not dry:
-        for root, dirs, files in sorted(os.walk(CODEX_SESSIONS), reverse=True):
-            if root != str(CODEX_SESSIONS) and not dirs and not files:
-                try:
-                    os.rmdir(root)
-                except OSError:
-                    pass
-    out["gb"] = round(out.pop("bytes") / GB, 2)
-    return out
 
 
 def checkpoint_qmd_wal(min_gb: float, dry: bool) -> dict:
@@ -356,12 +291,14 @@ def main() -> int:
     ap.add_argument("--evict-min-age-hours", type=float, default=None,
                     help="default: 72, or 1 with --small-disk")
     ap.add_argument("--small-disk", action="store_true", help="hand iCloud downloads back on every run, not only above the threshold")
-    ap.add_argument("--clone-min-age-minutes", type=float, default=30.0)
     ap.add_argument("--scratch-days", type=float, default=14.0)
     ap.add_argument("--alert-every-hours", type=float, default=6.0)
-    ap.add_argument("--codex-session-days", type=float, default=0.0,
-                    help="delete Codex chat logs older than this many days; 0 keeps them all (default)")
+    ap.add_argument("--clean", action="store_true", help="show old scratch folders this system made, ask, and delete them after a typed yes")
+    for old in ("--clone-min-age-minutes", "--codex-session-days"):      # an older schedule may still pass them: they delete nothing now
+        ap.add_argument(old, type=float, default=0.0, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    if a.clean:
+        return clean(a.scratch_days)
 
     before = usage()
     access = icloud_access()
@@ -372,13 +309,9 @@ def main() -> int:
     if a.small_disk or before["used_pct"] >= a.threshold:
         if icloud_ok:
             report["icloud_evict"] = evict_icloud(a.evict_min_mb, evict_age, a.dry_run)
-        report["clone_cache"] = purge_clone_cache(a.clone_min_age_minutes, a.dry_run)
-    report["render_scratch"] = prune_scratch(a.scratch_days, a.dry_run)
-    if a.codex_session_days > 0:
-        report["codex_sessions"] = prune_codex_sessions(a.codex_session_days, a.dry_run)
+    old = old_scratch(a.scratch_days)
+    report["old_scratch"] = {"folders": [str(d) for d, _ in old], "gb": round(sum(s for _, s in old) / GB, 2), "deleted": 0}
     report["qmd_wal"] = checkpoint_qmd_wal(1.0, a.dry_run)
-    if before["used_pct"] >= a.threshold:
-        report["tool_caches"] = prune_tool_caches(a.dry_run)
     # Walking an unreadable iCloud folder only hangs; skip it and report the access state.
     report["policy_violations"] = policy_violations() if icloud_ok else []
 
@@ -406,10 +339,12 @@ def maybe_alert(report: dict, a) -> None:
     if after["used_pct"] >= a.threshold and not a.no_alert and not a.dry_run:
         if time.time() - state[key].get("last_alert", 0) >= a.alert_every_hours * 3600:
             lines = [
-                f"**The disk on {network.this()} is {after['used_pct']:.0f}% full** ({after['free_gb']} GB free) after cleanup.",
+                f"**The disk on {network.this()} is {after['used_pct']:.0f}% full** ({after['free_gb']} GB free).",
                 "",
-                f"**Cleanup this run:** freed {report.get('freed_gb', 0)} GB (iCloud downloads handed back, iCloud cache cleared, old render scratch and tool caches removed).",
+                f"**This run:** handed back iCloud downloads, {report.get('freed_gb', 0)} GB freed. Nothing was deleted.",
             ]
+            if report["old_scratch"]["folders"]:
+                lines.append(f"**Old render scratch this system made:** {len(report['old_scratch']['folders'])} folders, {report['old_scratch']['gb']} GB. See the list and decide: python3 x_System/Scripts/disk_watchdog.py --clean")
             if report.get("policy_violations"):
                 lines.append(f"**Videos saved into the iCloud attachments folder today:** {len(report['policy_violations'])}, they belong in ~/VideoWork and your cloud storage.")
             lines.append(f"**Next step:** look at the biggest folders on {network.this()}.")

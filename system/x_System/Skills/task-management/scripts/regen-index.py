@@ -2,12 +2,15 @@
 """Rebuild Efforts/Tasks/_Task Index.md from the task notes.
 
 It also wakes tasks whose snooze date has come and gives an id to a note that has none. The index is made here, so never
-edit it by hand: change the task note. TASK_INDEX_SKIP_WAKE=1 rebuilds the page and leaves every note alone.
+edit it by hand: change the task note. A page of your own with that name is never replaced: the index then goes into
+"_Task Index (made by task-management).md" beside it. Lines you added to the index are kept in a copy. TASK_INDEX_SKIP_WAKE=1 rebuilds the page and leaves every note alone.
 """
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +19,47 @@ from task_common import (ACTIVE, COMPLETED, TASKS_ROOT, add_log, field, guarded_
                          set_field, split_note, to_date)
 
 INDEX = TASKS_ROOT / "_Task Index.md"
+SPARE = TASKS_ROOT / "_Task Index (made by task-management).md"
+ME = "x_System/Skills/task-management/scripts/regen-index.py"
+SEAL = re.compile(r"\n<!-- made by regen-index\.py, do not edit: ([0-9a-f]{16}) -->\n?\Z")
+
+
+def sealed(text: str) -> str:
+    text = text.rstrip("\n") + "\n"
+    return f"{text}\n<!-- made by regen-index.py, do not edit: {hashlib.sha256(text.encode()).hexdigest()[:16]} -->\n"
+
+
+def whose(text: str) -> str:
+    """'ours' when nothing in the page was written by hand, 'edited' when it is ours with something added, 'yours' for any other page."""
+    if seal := SEAL.search(text):
+        return "ours" if hashlib.sha256(text[:seal.start()].encode()).hexdigest()[:16] == seal[1] else "edited"
+    if ME not in text or not text.lstrip().startswith("# Task Index"):
+        return "yours"
+    # A page from version 0.5.0 or older has no seal, so a row changed by hand cannot be told from one of ours: a page with rows is copied first.
+    blank = re.compile(r"# Task Index|Made by `[^`]*regen-index\.py` on \S+ Change the task notes, not this page\.|No open tasks yet\.|No tasks yet\. `[^`]*` rebuilds this file from the notes in `Efforts/Tasks/`\.")
+    return "ours" if all(blank.fullmatch(line) for line in text.splitlines() if line.strip()) else "edited"
+
+
+def publish(text: str) -> Path | None:
+    """Write the index without losing a line somebody else wrote. Returns where it went, or None when there was no safe place."""
+    for page in (INDEX, SPARE):
+        if os.path.lexists(page):
+            if page.is_symlink() or not page.is_file():
+                continue
+            was = page.read_text(encoding="utf-8", errors="replace")
+            who = whose(was)
+            if who == "yours":
+                continue
+            if who == "edited":
+                n, copy = 1, None
+                while copy is None or copy.exists():
+                    copy = page.with_name(f"{page.stem} (your copy {n}).md")
+                    n += 1
+                copy.write_bytes(page.read_bytes())
+                print(f"{page.name} may hold lines you wrote. It was kept as {copy.name}")
+        page.write_text(sealed(text), encoding="utf-8")
+        return page
+    return None
 
 
 def tidy(today: dt.date) -> None:
@@ -89,7 +133,12 @@ def main() -> int:
         out += ["No open tasks yet.", ""]
     if done:
         out += ["## Finished in the last 7 days", "", *[f"- [[{t}]] | {d}" for d, t in sorted(done, reverse=True)], ""]
-    INDEX.write_text("\n".join(out), encoding="utf-8")
+    page = publish("\n".join(out))
+    if page is None:
+        print(f"Nothing was written: {INDEX.name} and {SPARE.name} are both your own. Rename one of them, then run this again", file=sys.stderr)
+        return 1
+    if page != INDEX:
+        print(f"{INDEX.name} is your own page and was not changed. The list is in {page.name}")
     print(f"Task Index: {sum(map(len, groups.values()))} open, {len(done)} finished in the last 7 days")
     return 0
 

@@ -15,6 +15,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +38,14 @@ PROFILES = ["cx-chat-listener", "cx-chat-worker", "codex-bridge", "local-model"]
 # when `split.live` is true in rules.yaml, CLAUDE.md is the compact core and every rule with a
 # `home:` module loads by task through generated/rules/<module>.md. claude-root.md stays the
 # full rule set (Codex and any agent without the prompt hook read it).
+def _ours(path: Path, new: str, out: Path) -> bool:
+    """Is this file exactly what the builder wrote, now or last time?"""
+    if path.is_symlink() or not path.is_file():
+        return False
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return text == new or any(text == p.read_text(encoding="utf-8", errors="replace") for p in out.glob("claude-root*.md"))
+
+
 def live_targets(data: dict) -> dict[str, str]:
     live = bool((data.get("split") or {}).get("live"))
     return {"CLAUDE.md": "claude-root-compact.md" if live else "claude-root.md"}
@@ -321,18 +331,43 @@ def main() -> int:
         subprocess.run([sys.executable, str(Path(__file__).with_name("core_headroom.py")), "--alert"],
                        timeout=300, check=False)
         return 1 if bad else 0
+    # A CLAUDE.md that is your own, or that you added lines to, is not ours to replace. The copy in generated/ is what was written last time.
+    keep = [live for live, src in LIVE_TARGETS.items() if os.path.lexists(rs.VAULT / live) and not _ours(rs.VAULT / live, files[src], OUT)]
+    marked = lambda p: p.read_text(encoding="utf-8", errors="replace").startswith(("<!-- GENERATED", "<!-- Full rule"))      # noqa: E731
+
+    def listed(p: Path) -> bool:      # the list has no mark of its own, so it must have exactly the parts ours has
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            return False
+        return isinstance(d, dict) and set(d) == set(json.loads(files[str(p.relative_to(OUT))]))
+    made = lambda p: listed(p) if p.suffix == ".json" else marked(p)      # noqa: E731
+    if yours := [n for n in files if (OUT / n).is_file() and not made(OUT / n)]:
+        print(f"Nothing was written: {', '.join(yours[:5])} in {OUT.relative_to(rs.VAULT)} was not made by this script. Move it, then run this again", file=sys.stderr)
+        return 1
     OUT.mkdir(exist_ok=True)
     (OUT / RULES_DIR).mkdir(exist_ok=True)
     (OUT / CODEX_DIR).mkdir(exist_ok=True)
     for stale in (OUT / CODEX_DIR).glob("*.md"):
-        if str(stale.relative_to(OUT)) not in files:
+        if str(stale.relative_to(OUT)) not in files and made(stale):
             stale.unlink()
     for name, text in files.items():
+        if name.endswith(".json") and (OUT / name).is_file() and (was := (OUT / name).read_bytes()) != text.encode():
+            in_git = subprocess.run(["git", "-C", str(rs.VAULT), "show", f"HEAD:{(OUT / name).relative_to(rs.VAULT).as_posix()}"], capture_output=True)
+            if in_git.stdout != was:      # a list cannot carry a mark, so what git does not have is kept beside it
+                n = 1
+                while (kept := OUT / f"{name}.before-{n}").exists() and kept.read_bytes() != was:
+                    n += 1
+                kept.write_bytes(was)
         (OUT / name).write_text(text, encoding="utf-8")
     for live, src in LIVE_TARGETS.items():
-        (rs.VAULT / live).write_text(files[src], encoding="utf-8")
-    print(f"wrote {len(files)} files to {OUT.relative_to(rs.VAULT)} and {', '.join(LIVE_TARGETS)}")
-    return 0
+        if live not in keep:
+            (rs.VAULT / live).write_text(files[src], encoding="utf-8")
+    print(f"wrote {len(files)} files to {OUT.relative_to(rs.VAULT)}" + "".join(f" and {live}" for live in LIVE_TARGETS if live not in keep))
+    for live in keep:
+        print(f"{live} has lines this script did not write, so it was not changed. The new version is {(OUT / LIVE_TARGETS[live]).relative_to(rs.VAULT)}. "
+              f"Move your own lines into rules.yaml or another note, or merge the two, then delete {live} and run this again.", file=sys.stderr)
+    return 1 if keep else 0
 
 
 if __name__ == "__main__":

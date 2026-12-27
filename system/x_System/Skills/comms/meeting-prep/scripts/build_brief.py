@@ -204,6 +204,10 @@ _Public web sources and internal-system links, kept separate per the public-vs-i
 """
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    made, n = out_path, 2
+    while out_path.exists():      # an earlier brief may hold your own lines by now
+        out_path = made.with_name(f"{made.stem} ({n}){made.suffix}")
+        n += 1
     out_path.write_text(note)
 
     # Discord summary block (the skill posts this; this only prints it)

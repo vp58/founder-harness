@@ -19,7 +19,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -243,6 +245,45 @@ def register_missing_subjects(recs: list[dict], path: Path | None = None) -> lis
     return missing
 
 
+def _sealed(text: str) -> str:
+    """The page with a last line that tells whether anyone changed it since."""
+    return text.rstrip("\n") + f"\n\n<!-- seal {hashlib.sha256(text.rstrip(chr(10)).encode()).hexdigest()[:16]} -->\n"
+
+
+def _keep_edits(p: Path) -> None:
+    """Lines you added to one of our pages stay in a copy beside it, unless git already has them."""
+    if p == JSON_OUT or not p.is_file():
+        return
+    was = p.read_text(encoding="utf-8", errors="replace")
+    if was == _sealed(was.rsplit("\n\n<!-- seal ", 1)[0]):
+        return
+    kept = subprocess.run(["git", "-C", str(rs.VAULT), "show", f"HEAD:{p.relative_to(rs.VAULT).as_posix()}"], capture_output=True)
+    if kept.returncode == 0 and kept.stdout == p.read_bytes():
+        return
+    n = 1
+    while os.path.lexists(copy := p.with_name(f"{p.stem} (your copy {n}).md")):
+        n += 1
+    copy.write_bytes(p.read_bytes())
+    print(f"{p.name} was changed by hand. That version is now {copy.name}")
+
+
+def _ours(p: Path, text: str) -> bool:
+    """A list this script or an earlier version of it made. A page of your own with that name is never replaced."""
+    if p.is_symlink() or not p.is_file():
+        return False
+    was = p.read_text(encoding="utf-8", errors="replace")
+    if p != JSON_OUT:
+        shipped = ("# Skills index\n\nSee `RESOLVER.md` for the full when-to-use text.\n", "# Skill resolver\n\nSearch this file for the task's verbs and nouns before any task,")
+        return was.split("\n", 1)[0] == text.split("\n", 1)[0] or was.startswith(shipped)
+    try:
+        d = json.loads(was)
+        if isinstance(d, dict) and "generated_by" in d:
+            return "build_skills.py" in str(d["generated_by"])
+        return all(str(r["path"]).startswith("x_System/Skills/") for r in (d["skills"] if isinstance(d, dict) else d))
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -253,13 +294,17 @@ def main() -> int:
         if added:
             print(f"registered default subjects for: {', '.join(added)}")
             recs = records()
-    want = {JSON_OUT: render_json(recs), THIN_OUT: render_thin(recs),
-            RESOLVER_OUT: render_resolver(recs)}
+    want = {JSON_OUT: render_json(recs), THIN_OUT: _sealed(render_thin(recs)),
+            RESOLVER_OUT: _sealed(render_resolver(recs))}
     if args.check:
         bad = [p.name for p, t in want.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
         print("skills inventory up to date" if not bad else f"stale: {', '.join(bad)}")
         return 1 if bad else 0
+    if strange := [p.name for p in want if os.path.lexists(p) and not _ours(p, want[p])]:
+        print(f"Nothing was written: {', '.join(strange)} in {SKILLS.name}/ is not a list this script made. Rename it, then run this again", file=sys.stderr)
+        return 1
     for p, t in want.items():
+        _keep_edits(p)
         p.write_text(t, encoding="utf-8")
     print(f"wrote {len(recs)} skills to {JSON_OUT.name}, {THIN_OUT.name} and {RESOLVER_OUT.name}")
     return 0

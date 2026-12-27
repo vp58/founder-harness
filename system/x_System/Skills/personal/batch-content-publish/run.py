@@ -382,6 +382,9 @@ def main():
         validation_errors = validate_slot(slot)
         if validation_errors:
             log(f"VALIDATION FAILED for {slot_id}: {'; '.join(validation_errors)}")
+            if args.dry_run:      # a preview changes nothing and tells nobody
+                failed_count += 1
+                continue
             update_slot_in_queue(q, slot_id, {
                 "status": "failed",
                 "notes": f"Validation failed: {'; '.join(validation_errors)}"
