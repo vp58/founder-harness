@@ -4,23 +4,23 @@
 
 **The open-source AI harness I built to run my companies.**
 
-**What it is.** A harness is everything around an AI model that makes it useful at work: your company notes, your rules, step-by-step skills and scheduled jobs. Founder Harness keeps all of that in one folder on your computer. It is not another app: the AI app you already use opens the folder and works from it, on the subscription you already have. Ask it to sort your week, prepare a call, write your replies or plan your marketing.
+**What it is.** Founder Harness gives you one AI chief of staff and a team of agents. You tell your chief of staff what needs doing. Agents handle recurring work on the schedules you choose.
 
-You talk to one assistant, your chief of staff. It takes whatever you hand it, builds a second brain for you as it goes, and has a team of agents under it that do their jobs on a schedule.
+The harness is the part you keep when you change AI models. Your company notes, rules, skills and schedules live in one folder on your computer. You can read and edit them yourself.
 
 **If you're a two-person team, with Founder Harness, you can operate like a 200-person company.**
 
-**What it solves.** Three things that get harder as a company grows: doing more than your team has hours for, keeping the daily work running, and remembering every customer, promise and project. A plain AI chat doesn't fix them. It starts out knowing little about how your company runs, so you explain it again and again, and from zero when you change models. Here the knowledge stays in your folder. Every chat and every AI job starts from it, and you can change the model or the subscription at any time.
+**What it solves.** You explain how your company works once. Your team of agents can then use the same priorities and decisions across projects. Set your AI subscriptions in order once, too. When one reaches its usage limit, Founder Harness automatically tries the next eligible login.
 
-**[Set it up](#set-it-up)** · [Meet the team](#a-team-of-agents-works-under-it) · [Subscriptions](#subscriptions) · [See a real example](#change-the-model-and-keep-the-work)
+**[Set it up](#set-it-up)** · [Meet the team](#a-team-of-agents-works-under-it) · [Subscriptions](#subscriptions) · [How automatic switching works](#how-automatic-switching-works)
 
-## What it does with one line
+## How the parts work together
 
-This is a real answer. A made-up furniture maker had already handed over her to-do list. Later she typed one line: her cutting machine, the CNC, is down until January 20. She did not mention the hotel that wants 140 chairs. It found the hotel in her saved tasks and wrote back:
+Your **company notes** tell the AI what matters and what you've already decided. Your **rules** set the boundaries for its work.
 
-> **The Fennimore price is still due Wednesday, December 30, but don't give them a delivery date yet.** Plan on having no CNC until at least January 20, 2027, 25 days from now.
+**Skills** describe how to do a job. Your chief of staff can use a skill when you ask, and a scheduled agent can use the same skill every week.
 
-Then it wrote the messages to her workshop, her cost person, the machine supplier and the hotel. She only has to read them and send them. [Read the whole thing](docs/example.md).
+They save results and open tasks in the same folder. The next person or agent can see where the work stands and what still needs a decision.
 
 ## Why I made it
 
@@ -38,7 +38,7 @@ Say what you need in plain words. It finds the right skill, reads what your fold
 
 | You say | You get |
 |---|---|
-| "I have a call with this customer in 20 minutes. Here are my notes." | What to ask, what to offer and answers to likely objections |
+| "What needs a decision before we can move forward?" | Open questions, the options and who needs to decide |
 | "Interview me about my company, my team and my goals, and save it." | A company profile that every later chat starts from |
 | "Triage my inbox and show me only what needs me." | A short list, with replies drafted for you to read and send |
 | "Brain dump: here is everything in my head. File it." | Tasks, people and ideas, each saved where you will find it |
@@ -50,38 +50,13 @@ The inbox one needs your mail connected. The others work from what you type. Con
 
 Your folder has a place for people, companies, projects, tasks, ideas and a journal. Connect your mail and calendar and it can write the first notes for you: who matters, when you last spoke and what you promised them. It shows you a few samples before it writes the rest.
 
-Then it keeps them current. Say someone you're meeting mentioned in an email that she has hired a head of sales. That goes on her note, with the date, and you can bring it up on the call.
-
 The agents write down their work too. Each one adds what it did to one shared daily log, and the next one reads it, even in a different AI app. You don't have to carry news from one AI to another.
 
-So you explain a customer once. In March, the note for your call still knows what you promised in January.
+## Keep decisions connected to the work
 
-## Prepare a customer call and keep what you agreed
+Before a discussion, your chief of staff can pull together the goal, earlier decisions and unresolved questions from your project notes. Afterwards, it can record what changed, who owns the next step and when it's due.
 
-Founder Harness turns your rough notes into a short plan for a customer call and saves it in your company folder. It is for founders who still run their own renewal and sales calls. You get the one decision to settle, a question to open with, and a follow-up task that a new chat can pick up without you typing the details again.
-
-Try this made-up example in your company folder. It needs no connected accounts.
-
-```text
-Act as my chief of staff. Use call prep with these notes only.
-The customer wants 40 training stations by Friday. Our team can set up 25 by
-Friday and 15 on Monday. The customer needs at least 30 to train
-the first shift. Save the shortfall and the decision I need in
-renewal.md. Give me one question to open the call. Send nothing.
-```
-
-The first shift is five stations short. Ask whether five people can train on Monday or all 30 need access on Friday.
-
-After the call, start a new chat in the same folder.
-
-```text
-Read renewal.md and use meeting follow-up. The customer accepted
-our original two-day rollout, including the Monday stations. Jo will
-confirm names by Thursday. Save the agreement and the open task
-in renewal.md. Draft a two-sentence recap. Send nothing.
-```
-
-Check the saved note. It should show 25 stations on Friday, 15 on Monday and one task for Jo. You can close the chat without losing the agreement.
+You can check the record yourself. Open the project note to see what you agreed, then open the task list to see what still needs doing. A new chat can pick up from those files.
 
 ## A team of agents works under it
 
@@ -105,18 +80,16 @@ Your company has jobs that are not on this list. Describe one, and your chief of
 
 ## Skills that build on each other
 
-You ask for a blog post. You get one that is researched, written the way you write, set up for search and has its own image. That takes several skills working together, and I designed them as a tree:
+A skill is a set of instructions you can read and edit. A larger skill can call smaller ones, so different parts of your company can share a method.
 
 ```text
-Content agent
-└─ Blog post
-   ├─ Research
-   ├─ Your voice
-   ├─ Image
-   └─ Search
+Project review
+├─ Gather updates from the people and tasks involved
+├─ Compare progress with the project goals
+└─ Record decisions and assign next steps
 ```
 
-A skill is a page of plain instructions for one job, and big skills use smaller ones. So a fix travels. Tell it your images are too busy, and once the image skill changes, every blog post, social post and one-pager that uses it gets the simpler look.
+If several teams use the same instructions for recording decisions, you can improve that step once for all of them.
 
 Ads, sales, video and finance have skills of their own.
 
@@ -132,15 +105,22 @@ Ads, sales, video and finance have skills of their own.
 | **Ads skills.** Read your Google Ads results and write new ads | You see where the money goes |
 | **Shared folder.** Several computers can work from it | A computer at the office can keep going when your laptop is shut |
 
-## Change the model and keep the work
+## How automatic switching works
 
-The furniture maker's list, from the top of this page, had ten loose ends. One AI sorted them, wrote the replies and saved 11 tasks (two warranty complaints on one line became two). Then I switched to a different company's AI and typed one line: the cutting machine is down until January 20.
+You set one priority order for managed chats, background workers and scheduled AI jobs. The list can include several accounts with one provider or span providers.
 
-The second AI had never seen the list. It read the saved tasks, saw that the biggest order of the year was at risk, and wrote what to say to whom. Then I swapped the two AIs and ran it again. It worked both times.
+When a login hits a usage limit, Founder Harness puts it on hold and tries the next eligible login. That can change which model is doing the work. You don't have to pick one mid-task.
 
-<picture><source media="(max-width: 600px)" srcset="docs/images/switch-models-phone.svg"><img alt="One AI sorts ten loose ends and saves 11 tasks in the folder. The owner switches to a different AI and says only that the cutting machine is down until January 20. The second AI reads the saved tasks and warns that the 140-chair hotel order is at risk." src="docs/images/switch-models.svg" width="100%"></picture>
+```text
+First login reaches its limit
+  → Check the next login and its permissions
+  → Pass along the task, recent context and recorded results
+  → Continue from the last confirmed step
+```
 
-[Read both runs, word for word](docs/example.md)
+If a tool started but never confirmed the result, the harness pauses so you can check what happened. If all logins are unavailable, the job stops. [How to resume](docs/guide.md#subscriptions).
+
+Your company folder also works across models you switch between yourself. [Read the original manual handoff test](docs/example.md).
 
 ## Set it up
 
@@ -152,9 +132,9 @@ You need a Mac or Linux computer with Git and Python 3.10 or newer, and one AI a
 Install Founder Harness into this folder from
 https://github.com/vp58/founder-harness
 Do every step yourself and keep the
-download next to this folder. Keep automatic routing on for scheduled
-jobs. Show me which apps are available
-before I enable any schedules.
+download next to this folder. Show me the available logins and
+help me set their priority for chats, workers and scheduled jobs.
+Leave schedules off until I enable them.
 ```
 
 **Or do it yourself:**
@@ -177,7 +157,7 @@ Keep the `founder-harness` download on your computer, because the schedules and 
 
 ## Subscriptions
 
-Set the [subscription order](docs/guide.md#subscriptions) once for chat, workers and scheduled AI jobs. You can add two logins for the same app. When one hits a usage limit, the next eligible login takes over without asking you to switch. If a tool started and its result is unclear, the harness pauses for review.
+Set the [subscription order](docs/guide.md#subscriptions) on each computer. Only include accounts you trust with the same work. A replacement can receive recent messages, partial answers and tool results. Chats you start directly in an AI app use that app’s own login.
 
 New folders try Claude Code, then Codex. Both providers can process your work. To use only one provider, add only its accounts before enabling schedules. The harness cannot see your remaining allowance. Existing single-app settings stay in effect until you add a subscription.
 
@@ -202,6 +182,6 @@ You start with a small core: tasks, notes, inbox and calendar, meeting prep, coa
 
 It also comes with a town: a 3D page where each of your AI agents is a character, and where it stands tells you what it is doing. Run `.harness/bin/harness town` to see it with made-up agents. [How to show your own](docs/guide.md#see-your-agents-as-a-town).
 
-[Full guide](docs/guide.md) · [Example](docs/example.md) · [Mission](MISSION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Full guide](docs/guide.md) · [Manual handoff test](docs/example.md) · [Mission](MISSION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 Built by Vinay Patankar, who also builds [Dash](https://dashpup.ai), a shared AI assistant for teams (some optional files here mention it). This is an independent open-source project, not affiliated with Harness Inc.

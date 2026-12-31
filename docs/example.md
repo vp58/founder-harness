@@ -1,6 +1,8 @@
-# Change the model and keep the work
+# How two models shared saved work
 
 Back to [the homepage](../README.md).
+
+This test checks whether one model can pick up saved tasks from another. I switched models by hand. For automatic switching at a usage limit, see [subscriptions](guide.md#subscriptions).
 
 Nell and Harbor Pine are made up. The answers are not. Each one is what Founder Harness wrote on December 26, 2026, in a fresh folder with no email or calendar connected.
 
