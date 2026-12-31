@@ -6,8 +6,7 @@ with an anatomy/consistency QA gate and auto-regenerate-on-failure.
 Builds ON the locked YourProduct reference-conditioning method (image skill SKILL.md
 "Brand-Character Reference-Conditioning"): the image skill IMAGE EDIT path with
 the real brand mascot as SOURCE, a PRESERVE clause leading the prompt, NO
-input_fidelity (the edit path rejects it), custom 16:9 size accepted, on our
-own OpenAI key.
+input_fidelity (the edit path rejects it), custom 16:9 size accepted.
 
 After each generation it runs character_qa.py. The HEADLINE P0 gate: paw_count > 4
 => reject. On any QA fail it regenerates (up to --max-tries) and only accepts an

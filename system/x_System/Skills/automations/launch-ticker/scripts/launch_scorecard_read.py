@@ -33,18 +33,18 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo(_owner_settings.time_zone())
 SECRET = "__HARNESS_HOME__/x_System/Scripts/get-secret.sh"
 X_SCRIPTS = "__HARNESS_HOME__/x_System/Skills/utilities/api/x-api/scripts"
-LAUNCH_SOURCES = {"SOCIAL_MEDIA", "REFERRALS"}  # PAID_SOCIAL is the running Meta ads, not the launch
+LAUNCH_SOURCES = {"SOCIAL_MEDIA", "REFERRALS"}  # Count only the sources attributed to this launch.
 TEST_DOMAINS = ("@company.example", "@product.example", "@ops.example")
 FOLLOWERS = 10000  # example follower count, scorecard baseline
 BEST_POST_VIEWS = 100000  # example: views of your best past post
 
-# Bars from the scorecard's "What to read, and when" table, by read hour (local time).
+# Illustrative checkpoints only. Set these to your own goals before use.
 BARS = {
-    11: {"views": 5000},
-    12: {"views": 5000},
-    14: {"bookmarks": 50, "signups": 15},
-    16: {"bookmarks": 50, "signups": 15},
-    18: {"signups": 25, "launch_signups": 5},
+    11: {"views": 100},
+    12: {"views": 200},
+    14: {"bookmarks": 10, "signups": 2},
+    16: {"bookmarks": 12, "signups": 4},
+    18: {"signups": 8, "launch_signups": 3},
 }
 
 

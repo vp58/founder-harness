@@ -2,7 +2,7 @@
 
 For the person who sets it up and looks after it. New here? Start with [the homepage](../README.md).
 
-**How to install the harness, pick the AI model that runs it, turn on schedules and use it on several computers.**
+**How to install the harness, set your subscription order, turn on schedules and use it on several computers.**
 
 ## Install
 
@@ -19,7 +19,7 @@ cd ~/my-company
 
 Keep the `founder-harness` folder you cloned: your jobs, sync and updates run from it. If you move it, run `python3 -m founder_harness update ~/my-company` once from its new place.
 
-`init` asks a few questions first: your name, company, work email, time zone, how you label times, how you close an email, your title line and which AI runs it. They go in one settings file, `x_System/Assistant/owner.yaml`, and every rule and script uses them instead of the author's habits. Skip any you like and change them later with `.harness/bin/harness owner key=value`. To install without questions: `init ~/my-company --owner name=Maya --owner time_zone=Europe/Berlin`.
+`init` asks a few questions first: your name, company, work email, time zone, how you label times, how you close an email, and your title line. They go in one settings file, `x_System/Assistant/owner.yaml`, and every rule and script uses them instead of the author's habits. Skip any you like and change them later with `.harness/bin/harness owner key=value`. To install without questions: `init ~/my-company --owner name=Maya --owner time_zone=Europe/Berlin`.
 
 `setup` makes a private Python in `.venv` and adds the packages some skills need. It takes about a minute. Skip it and the skills still work as instructions, but some scripts and schedules will not run, and the rules and the skill index can still name packs you did not install.
 
@@ -33,12 +33,38 @@ To check the install at any time, run `.harness/bin/harness doctor`. It tests th
 
 It works on a folder you already use too. It adds what is missing and never overwrites a file of yours. The one file of yours it writes in is `owner.yaml`, if you have one: your answers stay, and it adds the settings you lack and the packs you picked. If you already have your own agent files or settings, it tells you what to merge.
 
-## Pick the AI that runs it
+## Subscriptions
 
-One AI runs your folder: its chats and every scheduled job. You pick it at setup and change it in one step.
+Open the company folder in the Claude app’s local Code workspace. Type `/harness renewal Save the call notes`. In a terminal in that folder, run `.harness/bin/harness chat --session renewal` and ask what you agreed. Use the same name to switch back. For a client with shell access, pipe one request to `.harness/bin/harness chat --session renewal --once`. Native app messages outside the skill stay in that app. Its own login still runs the app.
+
+For Discord, set `approver_id` to your user ID with `.harness/bin/harness owner approver_id=YOUR_ID`. Provide `DISCORD_BOT_TOKEN` privately to the listener process. It never asks the key store for the token. Use one local company folder per bot. Shared folders refuse the listener to prevent duplicate actions. Open a DM with the bot and copy the channel ID. Leave `.harness/bin/harness chat --session renewal --discord-dm CHANNEL_ID` running. Send `!harness What did we agree?` in that DM. The listener links one owner DM to one session. It ignores earlier messages on first start, shared channels and other users. It sends answers to Discord, so use a separate name for work you want to keep off Discord. It never enables commands. If it stops mid-request, check the work before asking again. It skips claimed messages on restart.
+
+Named conversations stay on this computer outside the shared repository. Each turn includes up to 12 recent pairs, limited by size. Switch interfaces after a turn finishes. A new name starts fresh. Earlier answers never authorize an action. Plain `harness chat` keeps its original behavior.
+
+Chat, workers and scheduled prompts use one order per computer. New folders try the usual Claude Code and Codex logins in that order. The first account you add starts a private list and replaces automatic discovery. Each later account joins the end. To limit work to one provider, add only its accounts before enabling schedules. Removing the last account pauses routing.
+
+Sign in once per login folder. For example, run `CODEX_HOME=~/.codex-work codex login` or `CLAUDE_CONFIG_DIR=~/.claude-work claude auth login`. The harness stores folder paths locally. Never put passwords or tokens in these commands.
+
+```bash
+.harness/bin/harness subscriptions add main codex
+.harness/bin/harness subscriptions add work codex --login ~/.codex-work
+.harness/bin/harness subscriptions add backup claude
+.harness/bin/harness subscriptions order work main backup
+.harness/bin/harness subscriptions
+.harness/bin/harness chat
+echo "Summarize today's notes" | .harness/bin/harness worker
+.harness/bin/harness subscriptions remove backup
+```
+
+Only add accounts allowed to see the same work. A replacement can see the task, recent chat turns, partial output and tool receipts. Chat remembers the conversation while open. Type `/quit` to leave. Managed chat or a worker needs `--allow-commands` to run commands. Existing schedule permissions still apply.
+
+Each attempt checks sign-in and safety hooks. There is no live quota check. A usage limit puts that login on cooldown for the reported retry interval or 15 minutes by default. The next login continues automatically. The harness blocks duplicate tool calls in one run. If a tool started without a completion receipt, check the outcome before doing more work. After a completed action, a replacement can review results, write new Markdown or text notes and finish the answer. It reports any remaining actions for review. If all logins are unavailable, rerun the worker with the same input and flags plus `--resume RUN` using the printed run name.
+
+Use `harness subscriptions reset` to restore the previous folder settings. The following commands remain for older installations and the native app interface. A single-app choice uses that app directly without automatic failover.
 
 ```bash
 .harness/bin/harness model                              # what is installed, signed in and picked
+.harness/bin/harness model auto                         # return to automatic routing
 .harness/bin/harness model codex                        # switch
 .harness/bin/harness model claude --model <its name>    # an exact model, by the name that app uses
 .harness/bin/harness model codex --login ~/.codex-work  # another subscription, by its login folder
@@ -47,7 +73,7 @@ One AI runs your folder: its chats and every scheduled job. You pick it at setup
 ```
 
 - **It checks first.** A choice that is not installed, not signed in or too old for the safety hooks changes nothing and says why. Gemini CLI has no command that tells whether it is signed in, so open it once yourself.
-- **Jobs follow.** A scheduled job uses the new choice from its next run. You do not turn it on again.
+- **Jobs follow.** A scheduled job uses the new order or single-app choice from its next run. You do not turn it on again.
 - **Several subscriptions.** To add a second login, sign in with its own folder once: `CODEX_HOME=~/.codex-work codex login`, or `CLAUDE_CONFIG_DIR=~/.claude-work claude auth login`. Then pass that folder with `--login`. `--login default` goes back to the usual one. The login stays on that computer and is never shared.
 - **Several computers.** The choice of AI travels with your folder. Each computer picks its own login.
 - **Your own command.** `custom` starts any program that takes the job's text as `{prompt}`, a local model too. You can use `{model}` as well. Open its chat yourself: `harness chat` cannot. The safety hooks do not run in it, so a job needs `--allow-commands` before it uses one.
@@ -57,7 +83,7 @@ One AI runs your folder: its chats and every scheduled job. You pick it at setup
 
 You start with the **core**: the ACE folders, the agent files, the universal safety rules (show the exact draft before anything is sent, read-only previews, no spending without approval, keys kept in your computer's key store and never in this folder), tasks, notes, inbox and calendar, coaching, research, and eleven starter schedules. It works on its own: no chat server and no product of yours needed. In the core, sending is off: an agent may save an unsent draft in your mail or as a note, it shows you the exact text, and only you send it. Reports to you land in `Inbox/Notifications.md` unless you choose another channel in `owner.yaml`.
 
-Everything else ships too, as **optional packs** that stay off until you turn them on: marketing, websites and search, video, ads, content, CRM and sales, team chat, meetings, product operations, finance and documents, Discord control, running several AI subscriptions, and the author's own writing style and email checks as a worked example. Files still in privacy review arrive with updates.
+Everything else ships too, as **optional packs** that stay off until you turn them on: marketing, websites and search, video, ads, content, CRM and sales, team chat, meetings, product operations, finance and documents, Discord control, advanced subscription routing, and the author's own writing style and email checks as a worked example. Files still in privacy review arrive with updates.
 
 ```bash
 .harness/bin/harness packs                       # list them, with what is on
@@ -103,6 +129,8 @@ cd ~/my-company
 `--run-now` runs it once while you watch and turns nothing on. As shown, the job can read and edit files in your folder and runs no scripts. In Codex it reads files with shell commands inside a sandbox: no internet, and changes only in this folder. In Claude Code, a tool you told it to always allow in this folder stays allowed. `--allow-commands` also lets that one run, or that one schedule, run scripts without asking. Many jobs need it to read your inbox or calendar. Those bring in text from strangers, so add it only for a job you have read and watched run once. Jobs that are a script need both `--allow-commands` and `setup`. Times are in your own time zone (`owner.yaml`), even on a server set to another one.
 
 Every schedule, ad spending limit and auto-publish permission starts off. You turn on each one yourself.
+
+A clean exit only means the job ran. For a timed Discord post, add `delivery: "discord:123456"` with the actual destination ID to its schedule. Give the scheduler the bot token through `DISCORD_BOT_TOKEN`. Only custom authorized text senders support this check. Have the sender append `HARNESS_DELIVERY_REF` from the environment on its own final line. This setting grants no permission to send. The scheduler looks for that bot’s nonempty post among the latest 50 messages there. Missing proof fails the run without repeating it. Other destinations remain unverified. WhatsApp is read-only.
 
 ## One computer or many
 

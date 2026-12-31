@@ -1309,7 +1309,7 @@ def execute_send(sha_prefix: str, marker: dict[str, Any], pending: dict[str, Any
     elif op == "teams_post":
         cmd = build_teams_post_cmd(pending, marker)
     elif op == "whatsapp_send":
-        cmd = build_whatsapp_send_cmd(pending, marker)
+        return {"ok": False, "rc": 2, "error": "WhatsApp is read-only. No approved sender is installed."}
     else:
         return {"ok": False, "error": f"unknown operation: {op}"}
 

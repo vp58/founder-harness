@@ -15,8 +15,7 @@ Caching: identical (endpoint + params) queries within the cache TTL (~21 days) r
 from a local disk cache and cost 0 Ahrefs units.
 
 Quota: on an over-cap / rate-limit (HTTP 403/429 quota) error the client FAILS FAST and
-does NOT retry the same query on the fallback key (both keys share one workspace pool;
-retrying would double-pay). This script then exits non-zero with a clear quota message.
+does NOT retry the same query on the fallback key (a shared quota can incur duplicate charges). This script then exits non-zero with a clear quota message.
 
 Outputs JSON to stdout.
 """

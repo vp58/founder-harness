@@ -4,9 +4,7 @@
 Content crons (blog / demand / bofu refresh) need the Playwright MCP for
 screenshot UAT. When codex is rate-limited the claude fallback backend takes
 over. If it launches with a strict empty MCP configuration, the
-browser MCP becomes unavailable and UAT degrades to HTTP/HTML. Publishing still
-succeeds via that fallback, so the failure was invisible: no crash, just weaker
-verification. This preflight makes it VISIBLE.
+browser MCP becomes unavailable and UAT degrades to HTTP/HTML. This preflight reports the missing visual check.
 
 It checks two real things:
   1. The MCP config the claude content backend will use (AGENT_MCP_CONFIG, or the

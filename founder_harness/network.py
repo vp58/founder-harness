@@ -875,6 +875,12 @@ def load_job(root: Path, name: str) -> dict:
         raise ValueError(f"{name} does not run: {JOBS}/{name}.yaml says in more than one way when it runs. Keep one of calendar, interval and always_on")
     if "limit_minutes" in job and not whole(job["limit_minutes"], 1, 10080):
         raise ValueError(f"{name} does not run: limit_minutes in {JOBS}/{name}.yaml must be a whole number of minutes, from 1 to 10080")
+    if re.search(r"(?m)^\s*delivery\s*:", text) or "delivery" in job:
+        delivery = job.get("delivery")
+        if (job.get("always_on") or not isinstance(delivery, str)
+                or not re.fullmatch(r"discord:[0-9]{5,25}", delivery)
+                or len(re.findall(r"(?m)^\s*delivery\s*:", text)) != 1):
+            raise ValueError(f"{name} needs one delivery setting on a timed job, such as delivery: \"discord:123456\"")
     return job
 
 
@@ -915,9 +921,49 @@ def _job_env(root: Path) -> dict[str, str]:
 LIMIT = 180      # minutes. A run that hangs would otherwise block every later one without a word
 
 
-def _run(root: Path, run: list[str], out, minutes: int) -> int | None:
+def _discord_read(route: str):
+    with contextlib.closing(http.client.HTTPSConnection("discord.com", timeout=10)) as conn:
+        conn.request("GET", "/api/v10/" + route, headers={
+            "Authorization": "Bot " + os.environ["DISCORD_BOT_TOKEN"],
+            "User-Agent": "DiscordBot (https://github.com/vp58/founder-harness, 1.0)"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError("Discord read failed")
+        return json.loads(response.read())
+
+
+def _receipt(channel: str, ref: str) -> str:
+    """Only Discord can confirm a new bot post in the requested destination."""
+    try:
+        bot = _discord_read("users/@me")
+        if bot.get("bot") is not True or not bot.get("id"):
+            return ""
+        for msg in _discord_read(f"channels/{channel}/messages?limit=50"):
+            body = msg["content"].strip()
+            if (msg["channel_id"] == channel and msg["author"]["id"] == bot["id"]
+                    and not msg.get("webhook_id") and body.endswith("\n" + ref)
+                    and body[:-len(ref)].strip() and re.fullmatch("[0-9]+", msg["id"])):
+                return msg["id"]
+    except (OSError, ValueError, http.client.HTTPException, KeyError, TypeError, AttributeError):
+        pass
+    return ""
+
+
+def _timed_run(root, run, out, minutes, job):
+    if "delivery" not in job:
+        return _run(root, run, out, minutes), None
+    ref = "run-" + secrets.token_hex(16)
+    code = _run(root, run, out, minutes, ref)
+    return code, _receipt(job["delivery"].split(":")[1], ref) if code == 0 else ""
+
+
+def _run(root: Path, run: list[str], out, minutes: int, ref: str = "") -> int | None:
     """Run a timed job and everything it starts. None when it was still going at its limit and was stopped."""
-    child = subprocess.Popen(run, cwd=root, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True, env=_job_env(root))
+    env = _job_env(root)
+    env.pop("HARNESS_DELIVERY_REF", None)
+    if ref:
+        env["HARNESS_DELIVERY_REF"] = ref
+    child = subprocess.Popen(run, cwd=root, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
     done, before = threading.Event(), {}
     threading.Thread(target=lambda: (child.wait(), done.set()), daemon=True).start()
 
@@ -984,6 +1030,9 @@ def command(root: Path, name: str, job: dict, commands: bool) -> list[str]:
         if run[0] in ("python3", str(root / OWN / "bin/python3")) or re.fullmatch(r"/(opt/homebrew|usr/local|usr)/bin/python3(\.\d+)?", run[0]):
             run[0] = str(root / VENV)
         return run
+    from . import subscriptions
+    if subscriptions.managed(root):
+        return subscriptions.launch(root, job["prompt"], commands)
     return models.job_command(root, local(root), job["prompt"], commands, NO_COMMANDS)
 
 
@@ -1352,12 +1401,12 @@ def run_job(root: Path, name: str, zone: str, now: float | None = None) -> int:
                 return 0
         if plan and (gone := _skipped(job, zone, max(before, last.get("slot", "")), slot, since, ran)):
             _tell_far(root, f"The {name} job did not run at {_times(gone)}. No computer took it. Only the newest missed time, {_times([slot])}, runs now")
-        note(slot=slot, at=now, ran=_and(ran, nth), ok=None, note="", running=True, asked=None)      # written first: if the computer goes down now, this is what is left
+        note(slot=slot, at=now, ran=_and(ran, nth), ok=None, note="", running=True, asked=None, delivery_id=None)      # written first: if the computer goes down now, this is what is left
         log = root / f"x_System/Assistant/logs/{name}.log"
         try:
             log.parent.mkdir(parents=True, exist_ok=True)
             with log.open("ab") as out:
-                code = _run(root, run, out, limit := job.get("limit_minutes", LIMIT))
+                code, receipt = _timed_run(root, run, out, limit := job.get("limit_minutes", LIMIT), job)
         except OSError as exc:
             if net:
                 _give_back(root, name, me, now, slot, before)
@@ -1365,7 +1414,9 @@ def run_job(root: Path, name: str, zone: str, now: float | None = None) -> int:
             return failed(str(exc))
         why = "" if code == 0 else f"{f'stopped with code {code}' if code else f'was still going after {limit} minutes, so it was stopped and may have done half its work'}. Its log is x_System/Assistant/logs/{name}.log on {me}"
         code = 1 if code is None else code
-        note(ok=not code, note=why, seconds=int(time.time() - now), running=None)
+        if code == 0 and receipt == "":
+            code, why = 1, "Discord delivery unverified. Check the destination before sending again."
+        note(ok=not code, delivery_id=receipt or None, note=why, seconds=int(time.time() - now), running=None)
         _catch_up_after(root, name, zone)
     if code:
         _tell_far(root, f"The {name} job failed on {me}: {why}")
@@ -1376,6 +1427,8 @@ def run_job(root: Path, name: str, zone: str, now: float | None = None) -> int:
 def settle_login(root: Path) -> None:
     """This terminal may point the AI app at another login, and a schedule never sees that setting. So the owner says once which login
     this folder uses, and chats, test runs and schedules all use that one."""
+    if "subscriptions" in local(root):
+        return
     key = models.picked(root, local(root))[0]
     app = models.APPS.get(key)
     here = os.environ.get(app.login_env, "") if app else ""
@@ -1412,7 +1465,10 @@ def run_now(root: Path, name: str, commands: bool = False) -> int:
         if shared(root) and _pays_here(root) and not _fetch(root):
             raise ValueError("the shared repository does not answer, so nobody can tell whether your yes to a key billed per use still stands. Try again when you are online")
         print(f"running {name} once, here and now", flush=True)
-        code = _run(root, run, None, limit := job.get("limit_minutes", LIMIT))
+        code, receipt = _timed_run(root, run, None, limit := job.get("limit_minutes", LIMIT), job)
+        if code == 0 and receipt == "":
+            print("Discord delivery unverified. Check the destination before sending again.")
+            return 1
     if code is None:
         print(f"{name} was still going after {limit} minutes, so it was stopped and may have done half its work")
         return 1
@@ -1779,7 +1835,7 @@ def report(root: Path) -> None:
     if not (net := roster(root)) or not shared(root) or local(root).get("read_only") or not _here_in(root, net) or _gone(root):
         return
     mine = local(root)
-    jobs = {n: {k: v for k, v in mine["runs"].get(n, {}).items() if k in ("at", "ok", "note", "slot", "running")} for n in mine["jobs"]}
+    jobs = {n: {k: v for k, v in mine["runs"].get(n, {}).items() if k in ("at", "ok", "note", "slot", "running", "delivery_id")} for n in mine["jobs"]}
     held = (_own_dir(root) / "held").read_text().split() if (_own_dir(root) / "held").is_file() else []
     _write_ref(root, f"refs/harness/computers/{my_name(root)}", {"seen": time.time(), "os": system_name(), "release": release(), "jobs": jobs, "waiting": bool(held) or (_own_dir(root) / "joined").is_file(), "trouble": mine.get("trouble") or {}, "news": mine.get("news") or []}, None)
 
@@ -3030,6 +3086,8 @@ def status(root: Path) -> tuple[list[str], int]:
             r = mine["runs"].get(n, {})
             when = f"last run {_ago(time.time() - r['at'])}" if r.get("at") else ""
             failed = r.get("ok") is False and not r.get("running")
+            if when and not failed and not r.get("running"):
+                when += " (Discord delivery verified)" if r.get("delivery_id") else " (delivery unverified)"
             bad = bad or failed
             runs.append(f"  {n}: " + (f"started {_ago(time.time() - r['at'])}, not done yet" if r.get("running") else ", ".join(filter(None, [when, "failed: " + r.get("note", "") if failed else ""])) or "not run yet"))
         return ["One computer, this one. Nothing to manage.", *(["Jobs:"] + runs if runs else []), "",
@@ -3066,7 +3124,7 @@ def status(root: Path) -> tuple[list[str], int]:
         for job, j in sorted(net["jobs"].items()):
             if name in j["on"]:
                 r = n.get("jobs", {}).get(job)
-                last = "waits for your yes there" if n and r is None else "" if not r else "failed: " + r.get("note", "") if r.get("ok") is False else f"started {_ago(now - r['at'])}, not done yet" if r.get("running") else f"ran {_ago(now - r['at'])}" if r.get("at") else "not run yet"
+                last = "waits for your yes there" if n and r is None else "" if not r else "failed: " + r.get("note", "") if r.get("ok") is False else f"started {_ago(now - r['at'])}, not done yet" if r.get("running") else f"ran {_ago(now - r['at'])}" + (" (Discord delivery verified)" if r.get("delivery_id") else " (delivery unverified)") if r.get("at") else "not run yet"
                 out.append(f"    {job}{' (backup)' if j['on'].index(name) else ''}{': ' + last if last else ''}")
                 if last.startswith(("waits", "failed")):
                     fix.append(f"{job} on {name} {last}")

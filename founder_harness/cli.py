@@ -53,14 +53,28 @@ def main(argv: list[str] | None = None) -> int:
     p_owner.add_argument("sets", nargs="*", metavar="KEY=VALUE")
     p_owner.add_argument("--folder", default=".", help="Folder created by init")
 
-    p_model = sub.add_parser("model", help="See or change which AI runs this folder and its jobs, and on which subscription")
-    p_model.add_argument("name", nargs="?", default=None, help="claude, codex, gemini or custom")
+    subs = sub.add_parser("subscriptions", help="List, add, order or remove local subscriptions")
+    subs.add_argument("action", nargs="?", default="list", choices=("list", "add", "order", "remove", "reset"))
+    subs.add_argument("values", nargs="*", metavar="NAME")
+    subs.add_argument("--login", metavar="FOLDER")
+    subs.add_argument("--folder", default=".")
+    worker = sub.add_parser("worker", help="Run a task from standard input with the subscription manager")
+    worker.add_argument("--resume", metavar="RUN", help="Continue a stopped task with the same input and permissions")
+    worker.add_argument("--folder", default=".")
+    worker.add_argument("--allow-commands", action="store_true")
+    p_model = sub.add_parser("model", help="Legacy single-app settings")
+    p_model.add_argument("name", nargs="?", default=None, help="auto, claude, codex, gemini or custom")
     p_model.add_argument("--model", default=None, help="The model by the name that app uses. Empty: the app's own choice")
     p_model.add_argument("--login", default=None, metavar="FOLDER", help="The login folder of another subscription, on this computer. default: the usual one")
     p_model.add_argument("--command", default=None, help="With custom: how to start your own AI, with {prompt} where the text goes")
     p_model.add_argument("--folder", default=".", help="Folder created by init")
 
-    p_chat = sub.add_parser("chat", help="Open the AI you picked in this folder")
+    p_chat = sub.add_parser("chat", help="Start a conversation in this folder")
+    p_chat.add_argument("--allow-commands", action="store_true", help="Allow managed chat to run commands under the installed safety checks")
+    p_chat.add_argument("--session", help="Continue a named conversation on this computer")
+    mode = p_chat.add_mutually_exclusive_group()
+    mode.add_argument("--once", action="store_true", help="Read one full request from stdin")
+    mode.add_argument("--discord-dm", metavar="ID", help="Listen in an owner-only Discord DM")
     p_chat.add_argument("--folder", default=".", help="Folder created by init")
 
     p_packs = sub.add_parser("packs", help="List the optional packs, or turn one on or off")
@@ -150,8 +164,11 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
-    if args.cmd in ("init", "update", "schedules", "doctor", "setup", "fill", "owner", "packs", "network", "join", "run-job", "model", "chat"):
+    if args.cmd in ("subscriptions", "worker", "init", "update", "schedules", "doctor", "setup", "fill", "owner", "packs", "network", "join", "run-job", "model", "chat"):
         try:
+            if args.cmd in ("subscriptions", "worker"):
+                from founder_harness import subscriptions
+                return subscriptions.cli(args)
             if args.cmd == "doctor":
                 return run_doctor(Path(args.folder))
             if args.cmd == "owner":
@@ -159,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.cmd == "model":
                 return run_model(Path(args.folder), args.name, args.model, args.login, args.command)
             if args.cmd == "chat":
-                return run_chat(Path(args.folder))
+                return run_chat(Path(args.folder), args.allow_commands, args.session, args.once, args.discord_dm)
             if args.cmd == "packs":
                 return run_packs(Path(args.folder), enable=args.enable, disable=args.disable)
             if args.cmd == "fill":

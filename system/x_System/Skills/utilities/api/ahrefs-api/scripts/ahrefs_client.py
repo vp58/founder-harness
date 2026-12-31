@@ -105,7 +105,7 @@ class AhrefsQuotaError(AhrefsError):
     """Workspace is over its unit / quota cap, or the key is rate limited.
 
     Raised fail-fast: we deliberately do NOT retry the same query on the second
-    key, because both keys share one workspace pool and that would double-pay.
+    key, because a shared quota can incur duplicate charges.
     """
 
 

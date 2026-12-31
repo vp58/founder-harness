@@ -88,6 +88,26 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$HARNESS_RECEIPTS\" ]; then r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/hook-python -I -S \"$r\"/x_System/Scripts/action_receipt.py || exit 2; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$HARNESS_RECEIPTS\" ]; then r=$PWD; until [ -x \"$r/x_System/Scripts/hook-python\" ] || [ \"$r\" = / ]; do r=$(dirname \"$r\"); done; \"$r\"/x_System/Scripts/hook-python -I -S \"$r\"/x_System/Scripts/action_receipt.py || exit 2; fi"
+          }
+        ]
       }
     ]
   }

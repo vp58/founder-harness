@@ -215,7 +215,7 @@ For the edited scope, check:
 - the article speaks to the current year and market reality without tying itself to a specific month
 - the recommendations reflect current AI-native techniques such as triage, agent-assisted drafting, enterprise search, workflow orchestration, and context-rich execution where relevant
 - the content includes current internal YourCompany examples when they materially sharpen the advice
-- the article avoids statements that would weaken the case for buying workflow software or YourCompany
+- the article explains relevant tradeoffs accurately
 - the draft has passed an editorial pruning pass, not just a factual update pass
 
 ## Anti-Patterns

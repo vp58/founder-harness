@@ -45,10 +45,10 @@ Value  =  ------------------------------------------
 
 ## What we never invent, and what we leave alone
 
-Copy is judged by how well it performs. Between two lines, ship the one that will win. Never weaken, flag or hold a line because a word is loose.
+Copy is judged by how well it performs. Between two accurate lines, use the one that performs better.
 
 - Never invent a specific number, customer, quote or result. No source, no number: use the strongest plain outcome.
-- Ordinary sales language is fine and is not a finding: "never miss a renewal", "every", "always", "the whole office", "some of the largest", "for a limited time" on an offer we really run.
+- Check the evidence for absolute claims such as "never miss a renewal", "every", "always", "the whole office", "some of the largest", "for a limited time" on an offer we really run.
 - When a count changes on one page, search the whole site for the old count and report every page that now disagrees.
 - Use urgency on a real offer: for example, "For a limited time, get bonus starter credits" when you actually run that promotion. Do not make up an offer, price, refund guarantee, end date or "3 spots left" count.
 - Sample data inside a product mock stays in the mock. It is never the sales line beside it.
@@ -114,7 +114,7 @@ If a lever is missing, add one plain clause. Avoid hype words like "zero", "10x"
 | (body was sample data) "Eleven work orders open across six communities. Oldest is Unit 14..." | YourProduct finds the oldest open work orders and shows who is holding each one up. | Outcome. The sample data was already in the chat beside it |
 | Your property software and every team, working as one. | Stop copying work between your systems. | Effort. A slogan became a chore they lose |
 | "Give the reminders to YourProduct." + button "See YourProduct in action" | "Finish the access review. Stop begging managers." + button "Finish my access review" | Outcome. Handing a chore to the product is not a payoff, and the button names what they get |
-| More doors, not more hours. | Kept | Outcome and effort in five words, and it landed with real buyers at a trade show |
+| More doors, not more hours. | Kept | Outcome and effort in five words |
 
 Store full before-and-after copy analyses alongside each target page's notes.
 

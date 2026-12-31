@@ -1180,6 +1180,8 @@ def main() -> int:
                              "destination (new inbound, thread reply, their ask). Without it a job "
                              "never re-shows a card they already saw (seen_card_guard.py).")
     args = parser.parse_args()
+    if args.send_operation == "whatsapp_send":
+        parser.error("WhatsApp is read-only. No approved sender is installed.")
 
     # Reply anchor (P0): anchor the draft to the latest reply
     # in the thread. A card's reply target is
@@ -1845,9 +1847,7 @@ def main() -> int:
                                     "lines": story_lines}
         _stage_trace("card_story_done", status=_story.get("status"), seconds=_story.get("seconds"))
 
-    # TAPPED WHILE RESTAGING (race condition): the owner once approved a live card
-    # while the same draft was being restaged. It sent, then the restaged copy posted with a live
-    # button, one tap from a second identical email. If they already tapped, the first card stands.
+    # Keep an approval made during restaging from producing a second live card.
     if had_live_card and tapped_since(sha_prefix, _story_wall_start):
         print(json.dumps({"status": "already_approved", "sha_prefix": sha_prefix, "full_sha": full_sha,
                           "note": "Owner tapped Approve or Reject on the live card while this ran. "

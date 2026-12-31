@@ -5,8 +5,7 @@ Uses the shared cached client (utilities/api/ahrefs-api/scripts/ahrefs_client.py
   - Identical (URL + params) queries within the cache TTL (~21 days) return from a
     local disk cache and cost 0 Ahrefs units.
   - On an over-cap / rate-limit quota error (HTTP 403/429 quota) the client FAILS FAST
-    and does NOT retry the same query on the fallback key (both keys share one
-    workspace pool; retrying would double-pay). This script then exits non-zero.
+    and does NOT retry the same query on the fallback key (a shared quota can incur duplicate charges). This script then exits non-zero.
 """
 
 from __future__ import annotations

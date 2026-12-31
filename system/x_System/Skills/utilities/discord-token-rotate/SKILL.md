@@ -33,7 +33,7 @@ __HARNESS_HOME__/x_System/Skills/utilities/discord-token-rotate/scripts/rotate_d
 
 The script, in order: validates the token authenticates as the Harness bot BEFORE saving anything; writes Keychain `harness-secret`/`discord-bot-token` and verifies the `get-secret.sh` roundtrip; best-effort updates the 1Password fallback (`op://Harness/discord-bot-token`); verifies that each authorized plugin uses the rotated credential through its approved credential provider; wipes the stale gateway session state and kickstarts `discord-gateway-client`, `discord-marker-watcher`, and `codex-discord-bridge`; waits up to 90s for `READY user=Harness` in client.log; and reports how many cx-chat messages are stuck in `state='received'`.
 
-3. **Drain the queue.** The gateway self-heals but the cx-chat queue does not (see memory `reference_discord_token_rotation_queue_no_selfdrain`). In the `cx-chat` tmux session run `conversations/scripts/queue/drainer.py` replay, then `drain-one` per message.
+3. **Drain the queue.** Check for pending work even after the gateway reconnects. In the `cx-chat` tmux session run `conversations/scripts/queue/drainer.py` replay, then `drain-one` per message.
 4. **Verify at the asset**: with the owner's approval, send a real Discord message and confirm the reply lands in the channel. READY in a log is not proof.
 5. **Update every host that uses the token.** Include any scheduled jobs that send through `send_message.py` -> `get-secret.sh` using a separate System keychain copy, even if the Discord gateway runs elsewhere. A stale token can cause `401: Unauthorized` errors and silently interrupt reports and `#errors` alerts while jobs appear to run normally.
 

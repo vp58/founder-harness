@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "founder-harness"
-version = "0.5.3"
-description = "An open-source, multi-model AI harness for running a company: your notes, rules, skills and scheduled jobs in one folder, run by the AI model you pick."
+version = "0.6.0"
+description = "Open-source, multi-model AI harness for running a company with 304 skills, 227 rules and 77 schedules in one local folder. Set your subscription order once."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

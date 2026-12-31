@@ -97,21 +97,9 @@ Trigger: a contact who had already signed up and another whose company already u
 
 Any draft (Slack, Teams, email, Discord, Jira, Linear) that states how long engineering work will take ("5 to 8 eng days", "about two weeks", "a quick build") fails, unless the figure is quoted from an engineer with its source. We never tell engineering how long something takes. Describe the scope; let engineering size it.
 
-## FAIL: YourProduct Slack and Teams First Positioning
+## Product positioning and launch claims
 
-Any YourProduct draft on any channel that presents YourProduct as a Slack or Teams product FAILS, even when the wording comes from an older email, deck or note being summarized. Judge the meaning, not just the words. An older source supplies facts and figures, never the product description. Use the line in `x_System/Skills/comms/email/VOICE.md`.
-
-Mechanical veto (customize or disable to match the owner's positioning rules): `check_product_channel_positioning` in `scripts/email_qa_gate.py`, run for email by the QA gate and for Slack and Teams when `request_approval.py` stages a send. It catches "lives in Slack", "lives where your team works", "AI teammate in Slack", "YourProduct for Slack", "Slack-native" or "Slack-first", and "add it to Slack or Teams" without text and email in the same sentence. Passing it does not pass this rule. `--allow-dash-channel-wording` on `request_approval.py` is only for wording the owner directed, or an internal message about the rule itself. Also FAIL any link to off-positioning or deprecated product videos unless the owner asks for it.
-
-## FAIL: YourProduct Launch Claim Before the Launch
-
-
-YourProduct is live and launched. Saying YourProduct is live or launched is fine on every channel.
-
-Updated positioning rule: launch copy must assume the audience has never seen YourProduct before and introduce it fresh across all surfaces rather than framing text and email as newly added. Launch, cold and new-audience copy (launch post, launch and teaser emails, in-app cards, creator briefs, ads, site copy, anyone who has not used YourProduct) introduces YourProduct fresh: what it is, who it is for and every way to reach it. FAIL any "you can now text or email YourProduct", "no Slack or Teams needed" or "without setting up Slack or Teams" line there. Only a message to someone who already uses YourProduct in Slack or Teams may say they can now text or email it too. Mechanical flag: `check_product_now_text_email_framing` (warn, because a regex cannot tell the audience).
-
-
-Mechanical veto: `check_product_launch_claim` in `scripts/email_qa_gate.py`, run by `create_html_draft.py` for every Gmail draft, by the QA gate on send, and by `request_approval.py` for Slack and Teams. Tests: `tests/test_product_launch_claim.py`.
+Check the current product brief before describing available channels, features or launch status. An older message can contain outdated wording. Hold claims you cannot verify. Explain the product to new audiences and describe changes to existing users. Apply the owner’s approved positioning rules across channels.
 
 ## FAIL: Outdated Customer Count Claim
 
@@ -773,4 +761,4 @@ When the owner says not to send a person something until a condition is met, rec
 
 ## Channel coverage: WhatsApp
 
-WhatsApp drafts get the same gate as Slack and Teams. `request_approval.py --send-operation whatsapp_send` runs the dash scan, the YourProduct and YourCompany positioning checks, the prior-context sweep (`check_chat`) and the provenance judge before the card posts, then `wa_send_gated.py --validate-only`. WhatsApp is also a source in every prior-context sweep through `scripts/context_sources.d/whatsapp.py` (non-core: unreadable means a labeled warning). Skill: `x_System/Skills/utilities/api/whatsapp-api/SKILL.md`.
+WhatsApp is read-only. Give the owner suggested wording only. Do not stage or send it. WhatsApp is also a source in every prior-context sweep through `scripts/context_sources.d/whatsapp.py` (non-core: unreadable means a labeled warning). Skill: `x_System/Skills/utilities/api/whatsapp-api/SKILL.md`.

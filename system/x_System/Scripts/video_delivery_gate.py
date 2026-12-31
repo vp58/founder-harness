@@ -65,8 +65,7 @@ def _is_project_video(path):
     is copied per the never-commit-binaries rule, so a compressed Discord copy like
     example-project-voice-preview-discord.mp4 still matches even though it is no
     longer inside videos/). A check limited to the videos/ path would miss
-    the Attachments copies this
-    pipeline posts, and three real deliveries would have slipped through untested."""
+    copies posted from Attachments."""
     p = Path(path)
     if not VIDEO_EXT.search(p.name):
         return False

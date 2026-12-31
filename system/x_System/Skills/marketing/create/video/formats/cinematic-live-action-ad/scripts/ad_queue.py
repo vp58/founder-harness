@@ -335,7 +335,7 @@ class Queue:
         self.state["current"] = None
         if stop and stop != "stopped by hand":
             self.thread(f"Ad queue stopped after {len(done)} of {self.total} ads: {stop}. "
-                        f"{len(left)} ads are still queued. Nothing was bought.")
+                        f"{len(left)} ads are still queued. Check the provider before retrying.")
             self.errors(f"queue stopped: {stop}. Done {len(done)}, left {len(left)}.")
         if os.path.exists(f"{self.dir}/wrapup.md") and not self.state.get("wrapup_done") and stop != "stopped by hand":
             logpath = f"{self.dir}/logs/wrapup-{int(time.time())}.log"
@@ -401,8 +401,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in ("start", "run", "status", "stop"):
         sys.exit(__doc__)
     cmd, qdir = sys.argv[1], os.path.abspath(sys.argv[2])
-    # Routine pause (Owner instruction: "Slow down the pace of
-    # creation of these."). While PAUSED.json
+    # While PAUSED.json
     # sits beside this script, no queue starts. Only Owner lifts it; delete the file on their word.
     pause = os.path.join(os.path.dirname(os.path.abspath(__file__)), "PAUSED.json")
     if cmd in ("start", "run") and os.path.exists(pause):

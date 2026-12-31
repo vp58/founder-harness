@@ -130,7 +130,7 @@ Base `https://api.hunter.io/v2`. Responses are `{data, meta}` or `{errors:[{id, 
 | Call | Cost | Notes |
 |---|---|---|
 | `GET/POST /domain-search?domain=` | 1 per query with results | `limit` up to 100, `offset`, `type=personal|generic`, `seniority=junior,senior,executive`, `department=` (executive, it, finance, management, sales, legal, support, hr, marketing, communication, education, design, health, operations, product, research, consulting, administrative, procurement), `decision_maker=true`, `required_field=full_name,position,phone_number`, `verification_status=valid,accept_all,unknown`, `job_titles=`, `aggregations=true` for a department breakdown. `location` filter requires POST. Returns pattern, `accept_all`, per-email confidence, sources, verification. |
-| `POST /multi-domain-search` | free | Filters across every company at once: `location` (ISO codes), `industry` (numeric ids, not exposed in the public json), `headcount`, `company_type`, `founded_year`, `technology`, plus `department`, `seniority`, `type`, `decision_maker`, `verification_status`, `required_field`, `min_confidence`. Comma-separated multi-values. Rows show name initial, position, department, seniority, domain, company name and `reveal_handle`; the email stays hidden. Cursor pagination via `search_after`, 100 per page, 10000 max. `per_domain=true` gives counts per domain. Probed: US, 11-50, executive department and seniority returned 309697 rows, zero credits. There is no keyword filter, so seed it with a domain list or use industry ids. |
+| `POST /multi-domain-search` | free | Filters across every company at once: `location` (ISO codes), `industry` (numeric ids, not exposed in the public json), `headcount`, `company_type`, `founded_year`, `technology`, plus `department`, `seniority`, `type`, `decision_maker`, `verification_status`, `required_field`, `min_confidence`. Comma-separated multi-values. Rows show name initial, position, department, seniority, domain, company name and `reveal_handle`; the email stays hidden. Cursor pagination via `search_after`, 100 per page, 10000 max. `per_domain=true` gives counts per domain. There is no keyword filter, so seed it with a domain list or use industry ids. |
 | `POST /multi-domain-search/reveal` | 1 per personal email, 1 per domain of generics | Up to 100 handles per call. `meta.credits_charged` is authoritative. 429 up front if balance is short. Cheapest way to buy exactly the decision-maker emails you want. |
 | `GET /email-finder` | 1 when found | `domain` or `company` or `linkedin_handle`, plus `first_name`+`last_name` or `full_name`. `max_duration` 3 to 20 s. Auto-verified, `score`, `sources`. `/email-finder/found` returns only web-found addresses, never inferred. |
 | `GET /email-verifier?email=` | 1 verification | `status`: valid, invalid, accept_all, webmail, disposable, unknown. 20 s budget, 202 means poll again, 222 means remote SMTP misbehaved, retry later. |
@@ -147,7 +147,7 @@ Base `https://api.hunter.io/v2`. Responses are `{data, meta}` or `{errors:[{id, 
 
 `clearbit_format` flag returns Clearbit-shaped JSON for existing integrations.
 
-### Leads and lists (all free, our CRM of record is still Attio)
+### Leads and lists (check your plan before use)
 
 - `GET/POST/PUT/DELETE /leads`, `PUT /leads` upserts by email, `PUT /leads/bulk` upserts up to 100 with per-row status, `POST /leads/bulk/move`, `POST /leads/bulk/delete`.
 - `GET /leads/exist?email=` and `GET /leads/bulk/exist?emails[]=` for dedupe, free.
@@ -157,7 +157,7 @@ Base `https://api.hunter.io/v2`. Responses are `{data, meta}` or `{errors:[{id, 
 - Tags: `/tags`, attach with `POST /leads/:id/tags` (`tag_id`), detach `DELETE /leads/:id/tags/:tag_id`.
 - Custom attributes: `/leads_custom_attributes`, referenced by slug in lead payloads; unknown slug is a 422.
 - Companies workspace: `/companies` (domain must exist in Hunter's DB), `/company-lists` static or dynamic with filters, `/company-lists/:id/companies`, `/company-tags`, bulk move, copy, delete, tag under `/companies/bulk/*`.
-- `POST /connected-apps/:id/push` syncs leads to HubSpot, Salesforce, Pipedrive, Zoho or Zapier.  Do not connect HubSpot without the owner: HubSpot is a contactability overlay, not the product database, and Attio is where YourProduct outreach lives.
+- `POST /connected-apps/:id/push` syncs leads to HubSpot, Salesforce, Pipedrive, Zoho or Zapier.  Ask the owner which system holds the authoritative records before connecting any service.
 
 ### Sequences and sending (API calls are free)
 

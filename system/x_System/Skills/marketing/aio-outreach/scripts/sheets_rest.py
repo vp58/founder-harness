@@ -33,9 +33,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from google_token_supplier import PROFILES, TokenUnavailable, supply  # noqa: E402
 
-# The work bundle holds auth/drive (not a .readonly variant). Sheets accepts the
-# Drive scope for both reads and writes, and the Sheets-specific scope is not on
-# the bundle, so requiring it would fail closed on every call.
+# This adapter uses the Drive scope for both reads and writes.
 SCOPE = 'https://www.googleapis.com/auth/drive'
 PROFILE = 'work'
 API = 'https://sheets.googleapis.com/v4/spreadsheets/'

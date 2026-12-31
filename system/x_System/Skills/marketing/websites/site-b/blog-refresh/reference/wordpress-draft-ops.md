@@ -267,7 +267,7 @@ A separate `<YYYY-MM-DD>_<slug>.restore.json` file alongside it holds the exact 
 
 ## Cold-start tolerance
 
-The Render-hosted MCP server cold-starts after idle. First call after 15+ minutes can take 30-60 seconds. Scripts must:
+A hosted MCP server can cold-start after idle. First call after 15+ minutes can take 30-60 seconds. Scripts must:
 - Use a 90-second timeout on the first call of each run
 - Retry once on connection timeout
 - Log latency for diagnostic purposes

@@ -105,9 +105,7 @@ keeps serving.
 
 Why: unpublishing is destructive and not reversible in effect. Bad content is
 fixable in an hour; a 404 costs rankings, sitemap presence, crawl budget, and
-inbound links that do not come back on republish. A past audit found
-dozens of live pages taken offline this way, some for
-an extended period, while every run reported success.
+inbound links that do not come back on republish. Check the live page after each change.
 
 The failsafe/restore trap is a second line of defence, never the primary
 mechanism. The only permitted unpublish is brand-new content the same run just

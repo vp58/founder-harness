@@ -54,6 +54,6 @@ and `work` or `personal`. A friend asking a business question is work for that i
 ## Preview and replies
 
 - **Preview, review, show, audit** requests: run `wa_brief.py --dry-run` (prints the section, writes nothing). The Hard Preview Boundary applies exactly as written.
-- **Suggested replies**: only where triage would draft one for an email. A suggested reply is staged as a WhatsApp Approve card (`request_approval.py --send-operation whatsapp_send`, see the whatsapp-api skill), never sent by triage.
+- **Suggested replies**: only where triage would draft one for an email. WhatsApp is read-only. Give the owner suggested wording only. Do not stage or send it.
 - **Proactive assertions**: an item is surfaced as awaiting the owner only from a fresh read in the same run.
 - **Work entity routing**: a customer, investor, vendor or teammate on WhatsApp routes to that entity's skill and record like an email.

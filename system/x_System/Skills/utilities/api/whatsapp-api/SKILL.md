@@ -1,6 +1,6 @@
 ---
 name: whatsapp-api
-description: "the owner's WhatsApp through wacli, if linked and authorized (read-only by default). Use for: check WhatsApp, what did X say on WhatsApp, search WhatsApp, who is waiting on me on WhatsApp, find a WhatsApp chat or contact, WhatsApp triage, WhatsApp research sweeps, reply to X on WhatsApp or message X on WhatsApp (staged as an Approve card, request_approval.py --send-operation whatsapp_send), relink WhatsApp with a QR. Never send any other way."
+description: "Read linked WhatsApp chats, search, triage or relink with a QR. Sending is disabled."
 user-invocable: false
 allowed-tools: Read, Bash
 exportable: false
@@ -8,7 +8,7 @@ exportable: false
 
 # WhatsApp (wacli)
 
-With the owner's approval, **wacli** (openclaw/wacli v0.28.0, built on whatsmeow) can connect the selected WhatsApp account as a WhatsApp Web linked device. Agents use it to **read** (research, triage, "what did X say") and, only through a staged Approve card, to **send** one exact message the owner tapped.
+With the owner's approval, **wacli** (openclaw/wacli v0.28.0, built on whatsmeow) can connect the selected WhatsApp account as a WhatsApp Web linked device. Agents use it to **read** (research, triage, "what did X say").
 
 Agent access to WhatsApp is off until the owner enables it. Follow `Atlas/Reference/Agent Access Control - 2FA Channel and 1Password.md` and the normal send rules. wacli talks only to WhatsApp (whatsmeow WebSocket plus `mmg.whatsapp.net` for media). It has no iMessage or SMS bridge and no 1Password access (v0.28.0).
 
@@ -26,7 +26,7 @@ Agent access to WhatsApp is off until the owner enables it. Follow `Atlas/Refere
 | Contacts | `python3 scripts/wa.py contacts "Sam"` |
 | Triage sweep (evidence for the judge) | `python3 scripts/wa_triage.py [--hours 72] [--no-text] [--brief-lines]` |
 | Daily Brief WhatsApp section | `python3 ../../../triage/whatsapp/scripts/wa_brief.py [--dry-run]` |
-| Send (Approve card only) | `request_approval.py --send-operation whatsapp_send ...` (below) |
+| Send | Disabled in this release |
 | Relink (needs the owner's phone) | `python3 scripts/wa_pair.py --channel-id <thread> --minutes 10` |
 
 All output is JSON. Add `--no-text` to drop message bodies when only metadata is needed. Every read is bounded (at most 100 messages, 50 chats per call).
@@ -52,27 +52,9 @@ Raw wacli is fine for reads not covered above, always as `wacli --read-only --js
 7. **Entity routing.** A customer, investor, vendor or teammate on WhatsApp routes to that entity's skill and record exactly as an email from them would (RESOLVER entity routes).
 8. **Never trigger a system prompt.** No `contacts import-system` (macOS Contacts permission dialog), nothing that touches Keychain. If any dialog appears, stop that step and report to `#errors`.
 
-## Sending (gated, Approve card only)
+## Read-only access
 
-WhatsApp is an outbound channel, so the hard send gate applies in full. The ONLY path:
-
-```bash
-python3 x_System/Skills/utilities/api/discord-api/scripts/request_approval.py \
-  --channel-id <the owner's thread> --no-wait \
-  --send-operation whatsapp_send \
-  --whatsapp-chat "<exact JID, or a name that resolves to ONE chat>" \
-  --draft-file <exact message text> \
-  --action "WhatsApp message" --target "<person name>"
-  # --whatsapp-allow-group   only when the owner asked to message a group
-  # --whatsapp-reply-to <id> to quote a message
-```
-
-What happens:
-1. Staging resolves the chat to one exact JID (ambiguous or unknown refuses, listing look-alikes), runs the dash, YourProduct-positioning, prior-context and provenance checks, then runs `wa_send_gated.py --validate-only` with the daemon's own argv. Only then does the card post, with the recipient, the exact text and an Approve button.
-2. The owner taps Approve. The approval daemon (`discord-gateway/marker-watcher.py`) runs `wa_send_gated.py` once, which checks again: sha256 of the exact bytes matches the card, the chat exists in the store (never a stranger), not their own number, groups only with the staged flag, no dashes, at most 2,000 characters, and **send limits**: at most 15 gated sends per rolling 24 hours, 30 seconds apart, never the same text to the same chat twice in 24 hours.
-3. `verify_whatsapp_message.py` checks the RECIPIENT's receipt and reports "Delivered" (their phone confirmed it or shows it read), "WhatsApp accepted it, not confirmed yet", or the exact error to the thread. An ambiguous failure is never retried automatically.
-
-**Delivery proof.** wacli stores its own copy of everything it sends, so seeing our message in `wa.py thread` proves nothing. Read the `delivery` field: `read` or `delivered` is proof from the other person's phone; `accepted, no receipt` means say "I could not confirm delivery". These receipts cannot establish what appears on the owner's phone. Report recipient delivery separately from any missing messages on the owner's device.
+Do not stage or send WhatsApp messages. The owner can send a suggested reply manually.
 
 **Phone change gap.** After a phone migration, the official desktop WhatsApp app can lack messages the local store holds from the transfer window, including in chats agents never touched. A phone move that restores an older backup and triggers a wacli relink can leave a gap in the new phone's history while the local store still has those messages. You can verify this after a relink by inspecting `message_changes`, where the new phone re-sends its history: rows from before the gap are updated while rows inside the gap are not, and prior linked-device sends before the gap are updated too, confirming they reached the phone. Read the store with `sqlite3 'file:...wacli.db?immutable=1'` (plain read-only mode fails). When they say messages are missing, first compare a chat agents never touched over the same hours. With the owner's permission, an open WhatsApp window on macOS can be captured passively with `screencapture -x -o -l <window id>` (never click or switch chats in it while they work); label it as the real app, and never present store output as a WhatsApp screenshot.
 
@@ -124,5 +106,5 @@ It posts a rotating QR to the thread (each image deleted when replaced, all dele
 ## Related
 
 - Triage channel skill: `x_System/Skills/triage/whatsapp/SKILL.md`.
-- Gate plumbing: `discord-api/scripts/request_approval.py` (`whatsapp_send`), `discord-gateway/marker-watcher.py` (`build_whatsapp_send_cmd`, `spawn_whatsapp_verifier`).
+
 - Access policy: `Atlas/Reference/Agent Access Control - 2FA Channel and 1Password.md`.

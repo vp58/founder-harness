@@ -73,8 +73,7 @@ def main():
     stamp_path = Path(master + ".gate.json")
     if not stamp_path.exists():
         sys.exit("no stamp for %s; run final_delivery_gate.py on the master first" % master)
-    # Bitrate-floor sanity check (after a report of a broken, pixelated video,
-    # a long-form sales video): a Discord copy below the adaptive floor for its own resolution is a defect.
+    # Check the bitrate floor for this copy's resolution.
     # A correctly-run finalize.sh (discord_copy_encode.py's pick_single_file_params) never
     # chooses a resolution below this floor, so this only fires on a real encoding bug.
     cw, ch, cfps, video_kbps = probe_video_kbps(copy)

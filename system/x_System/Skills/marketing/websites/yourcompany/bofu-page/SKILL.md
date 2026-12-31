@@ -126,7 +126,7 @@ If you need the BOFU research pre-step, required sources, fallback logic, and pe
 
 ## YourProduct-topic pages: one owner per query
 
-Before any company.example page or brief on a YourProduct topic (YourProduct category terms, key use cases, or competitor-alternative queries), read `x_System/Assistant/seo/yourproduct_query_owner_map.json` and run `seo_gsc_cannibalization.py` on both `--site yourcompany` and `--site yourproduct`. If product.example already owns the query, extend or link to that page instead of adding a second one. Reason: Search Console previously showed both sites earning impressions for the same YourProduct queries, which splits ranking (detail in `aio-outreach/SKILL.md`). Live-page changes still need `live_page_gate.py`.
+Before any company.example page or brief on a YourProduct topic (YourProduct category terms, key use cases, or competitor-alternative queries), read `x_System/Assistant/seo/yourproduct_query_owner_map.json` and run `seo_gsc_cannibalization.py` on both `--site yourcompany` and `--site yourproduct`. If product.example already owns the query, extend or link to that page instead of adding a second one. Two pages targeting the same query can compete in search results. Live-page changes still need `live_page_gate.py`.
 
 ## 2x Outlier Promotion Rule
 
@@ -184,7 +184,7 @@ NEVER write a BOFU hero scene description without brainstorming 5 directionally 
 NEVER ship a BOFU cluster run where two siblings ended up with the same composition skeleton.
   Diversity across the cluster is the architectural goal. Cohesion comes from the brand palette and style, not from matching compositions. If two siblings collide, revise the weaker one's scene and re-generate.
 NEVER update a BOFU through Claude tool wrappers like `mcp__yourco-wordpress__*` or through the thin `/wp-json/yourco/v1/ai-bofus/<id>` REST endpoint.
-  Both paths skip `save_post` and leave WP Rocket and Cloudflare serving the old hero until natural cache TTL expires (observed at 45+ hours). The only correct path is direct HTTPS to the YourCompany WordPress MCP server at `https://wp-mcp.company.example/mcp` via the `set_bofu_featured_media.py` script (or its analogues for other operations). That path runs `wp_update_post()` on the WP origin, which fires `save_post`, which fires the cache-purge hooks.
+  Both paths skip `save_post` and leave WP Rocket and Cloudflare serving the old hero until natural cache TTL expires. The only correct path is direct HTTPS to the YourCompany WordPress MCP server at `https://wp-mcp.company.example/mcp` via the `set_bofu_featured_media.py` script (or its analogues for other operations). That path runs `wp_update_post()` on the WP origin, which fires `save_post`, which fires the cache-purge hooks.
 NEVER let a hero ship if its props show inconsistent geometry across instances.
   Multiple instances of the same prop (cards in an orbit, tabs in a stack, pages in a row) must have matching shape, crisp edges, and consistent perspective. Warped, crumpled, melted, or wavy renderings of objects that should be flat clean shapes are a hard fail and require re-roll.
 NEVER let more than 1 in 6 siblings in a cluster end up with the "holds up at chest height" or "to the camera" pose.

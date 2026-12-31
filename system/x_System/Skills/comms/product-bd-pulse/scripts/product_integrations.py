@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """List the apps YourProduct has its own built-in connector for, read live from the product code.
 
-Why: an earlier pulse suggested pitching a partner company's CEO first even though YourProduct
-already had a built-in integration with them. Cold-pitching executives skips the
-existing relationship. A company YourProduct already integrates
-with is a partner, so the first contact is its partnerships team.
+Check for an existing integration before proposing outreach. Start with the
+partnerships team when a relationship already exists.
 
 Source of truth: the YourProduct monorepo (yourcompany/yourproduct, read-only here). The script runs
 `git fetch` on the local clone (read-only for the remote) and reads `origin/main`, so the
 list is never a hand-kept note. Every non-test `branded-*.ts` file in
-apps/backend/src/domain contributes its `displayName` values. `request-access-catalog.ts`
-is excluded: those are tiles with no connector behind them.
+apps/backend/src/domain contributes its `displayName` values. Exclude entries that only request access.
 
 Usage:
   product_integrations.py                 # JSON list of built-in connector names

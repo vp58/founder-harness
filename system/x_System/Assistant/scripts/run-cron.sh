@@ -392,9 +392,7 @@ record_worker_failure() {
 # verify_outcome: post-run proof-of-work gate.
 #
 # An agentic CLI can exit 0 whenever the model
-# produces a final message, INCLUDING when that message says "I could not complete the
-# run-cron.sh once trusted the exit code, recorded reason=success, stamped the success
-# heartbeat, and never alerted. Partial runs looked perfect in every log.
+# produces a final message, even if the work is incomplete.
 #
 # So a zero exit is now necessary but NOT sufficient. A job may declare JOB_VERIFY_CMD in
 # its plist: a command that inspects the job's REAL END ASSET and exits 0 only if the work
@@ -523,8 +521,7 @@ if [[ "${PROMPT}" == EXEC\ * ]]; then
   # Capture THIS run's stderr to its own fresh file so a failure alert quotes the
   # ACTUAL current error, not whatever was last left in the shared ERROR_LOG. That
   # shared log is appended only when a run writes stderr, so for a job that reports
-  # on stdout (the inbox-triage runner) it went stale for months and alerts quoted
-  # unrelated output. We still append this run's stderr to ERROR_LOG for history.
+  # on stdout it can contain unrelated output. Keep stderr for history.
   RUN_ERR=$(mktemp "${STATE_DIR}/.${JOB_NAME}-direct-err-XXXXXX")
   EXIT_CODE=0
   run_direct() { cd "${VAULT}"; /bin/bash -lc "${COMMAND}"; }

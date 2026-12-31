@@ -48,7 +48,6 @@ OWNER_QUESTIONS = (
     ("time_label", "A fixed label for times, or blank to use your time zone's own (CET in winter, CEST in summer)", "blank"),
     ("sign_off", "How you close an email (several allowed, split with |)", "Thanks,|Best,"),
     ("signature_title", "Your title line under your name, or blank", "CEO, Acme Freight"),
-    ("ai", "Which AI runs it: " + ", ".join(models.APPS) + ". You can switch at any time", "codex"),
 )
 OWNER_ORDER = ("name", "sign_off", "signature_title", "time_zone", "time_label", "work_hours", "work_email", "personal_email",
                "company", "product", "domain", "approval", "approver_id", "discord_server", "slack_user_id", "assistant", "ai", "ai_model", "packs")
@@ -717,7 +716,7 @@ def _ask_owner(target: Path) -> dict:
     print("A few questions so the rules use your choices, not ours. Press Enter to skip any; change them later with: .harness/bin/harness owner\n")
     out = {}
     for key, question, example in OWNER_QUESTIONS:
-        default = _time_zone() if key == "time_zone" else next((n for n in models.APPS if shutil.which(n)), "") if key == "ai" else ""
+        default = _time_zone() if key == "time_zone" else ""
         hint = f" [{default}]" if default else f" (for example {example})"
         while True:      # a typo is asked again, so it never costs the other answers
             try:
@@ -759,6 +758,8 @@ def run_owner(folder: Path, sets: list[str] | None = None) -> int:
         print("\nChange one with: .harness/bin/harness owner time_zone=Europe/Berlin")
         return 0
     new = _check_owner(dict(s.split("=", 1) for s in sets if "=" in s))
+    if {"ai", "ai_model"} & new.keys() and "subscriptions" in network.local(root):
+        raise ValueError("Use harness subscriptions to set the order")
     if "packs" in new:
         raise ValueError("turn packs on or off with: .harness/bin/harness packs --enable <name>")
     if new.get("ai", current.get("ai")) != current.get("ai"):      # a model name of one app means nothing to another
@@ -795,9 +796,16 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
     if not (root / RECORD).is_file():
         raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
     mine = network.local(root)
+    if "subscriptions" in mine:
+        if any(value is not None for value in (name, model, login, command)):
+            raise ValueError("Use harness subscriptions reset before changing legacy settings.")
+        print("Using the subscription order. Run harness subscriptions to see it.")
+        for key, app in models.APPS.items():
+            print(app.label, models.problem(root, mine, key, network._job_env(root)) or "installed")
+        return 0
     if not name and model is None and login is None and command is None:
         now, chosen = models.picked(root, mine)
-        print(f"{_ai_name(root, now)} runs this folder and its jobs" + ("" if chosen else ", because it is the first one found here. You have not picked one yet") if now else "No AI app was found on this computer")
+        print(f"{_ai_name(root, now)} runs this folder and its jobs" if chosen else "Automatic job routing. The star marks the default chat app.")
         for key, app in models.APPS.items():
             why = models.problem(root, mine, key, network._job_env(root))
             where = (mine.get("ai_login") or {}).get(key)
@@ -807,6 +815,12 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
         print("Pick the model:     .harness/bin/harness model claude --model <its name>")
         print("Another login:      .harness/bin/harness model codex --login ~/.codex-work")
         print("Something else:     .harness/bin/harness model custom --command 'my-agent --prompt {prompt}'")
+        return 0
+    if name == "auto":
+        if any(v is not None for v in (model, login, command)):
+            raise ValueError("Use model auto by itself")
+        init_brain(root, update=True, owner={"ai": "", "ai_model": ""})
+        print("Automatic job routing enabled. Jobs can use either signed-in provider.")
         return 0
     name = name or models.picked(root, mine)[0]
     if name not in models.NAMES:
@@ -859,13 +873,29 @@ def run_model(folder: Path, name: str | None = None, model: str | None = None, l
     return 0
 
 
-def run_chat(folder: Path) -> int:
+def run_chat(folder: Path, commands: bool = False, session=None, once=False, discord_dm=None) -> int:
     """Open the AI you picked in this folder, on the subscription you picked."""
     root = folder.expanduser().resolve()
     if not (root / RECORD).is_file():
         raise ValueError(f"{root} was not created by init. Pass --folder with the folder init created")
     network._looked(root)
     network.settle_login(root)
+    from . import subscriptions
+    if session is not None or once or discord_dm is not None:
+        from . import conversations
+        if not session or not subscriptions.managed(root) or network.local(root).get("read_only"):
+            raise ValueError("Provide --session in a writable folder with managed subscriptions")
+        conversations.validate(session)
+        if discord_dm is not None:
+            if commands:
+                raise ValueError("Discord cannot enable commands")
+            return conversations.listen(root, session, discord_dm)
+        if once:
+            print(conversations.turn(root, session, sys.stdin.read(), commands))
+            return 0
+        return subscriptions.chat(root, commands, session)
+    if subscriptions.managed(root):
+        return subscriptions.chat(root, commands)
     run = models.chat_command(root, network.local(root))
     if why := models.unprotected(root, models.picked(root, network.local(root))[0]):
         print(why, file=sys.stderr)
@@ -935,8 +965,6 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
     settings = {**asked, **given}
     here = [n for n in models.APPS if shutil.which(n)]
     unset = not update and not settings.get("ai") and not models.setting(root, "ai")
-    if unset and len(here) == 1:      # only one can run it, so there is nothing to ask
-        settings["ai"] = here[0]
     if packs:
         settings["packs"] = sorted(set(_owner_read(root / OWNER).get("packs") or []) | set(packs))
     result = init_brain(target, update=update, owner=settings or None)
@@ -964,8 +992,11 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
             print(f"  {why}")
     if (ai := settings.get("ai")) and (why := models.problem(root, network.local(root), ai, network._job_env(root))):
         print(f"  {_ai_name(root, ai)} cannot run this folder yet: {why}. See: .harness/bin/harness model")
-    if unset and len(here) > 1:
-        print(f"  Not picked yet: which AI runs it. Found here: {', '.join(models.APPS[n].label for n in here)}. Pick one: .harness/bin/harness model {'|'.join(here)}")
+    if unset:
+        print("  Automatic job routing checks Claude Code and Codex in order. To limit work to one provider, add only that provider with harness subscriptions before enabling schedules.")
+        if here:
+            with network._edit_local(root) as local:
+                local.setdefault("ai_bin", {}).update({key: shutil.which(key) for key in here})
     print("\nNext:")
     print(f"  cd {shlex.quote(str(root))}")
     if not (root / VENV).exists():
@@ -974,8 +1005,8 @@ def run_init(target: Path, update: bool = False, owner: list[str] | None = None,
         print("  .harness/bin/harness owner    (your name, sign-off, time zone and other choices)")
         print("  .harness/bin/harness packs    (optional packs: marketing, video, CRM, team chat and more)")
     print("  .harness/bin/harness fill     (puts your email into the files, and keeps your company name in owner.yaml)")
-    print("  .harness/bin/harness model    (which AI runs it, and which subscription: change it any time)")
-    print("  .harness/bin/harness chat     (opens that AI in this folder)")
+    print("  .harness/bin/harness subscriptions    (set the order for chat, workers and schedules)")
+    print("  .harness/bin/harness chat     (start a conversation in this folder)")
     print('  Say: "Interview me and fill in USER.md and SOUL.md."')
     print("\nNothing runs on a schedule until you turn it on: .harness/bin/harness schedules")
     print("More than one computer, or a server? .harness/bin/harness network")
@@ -1080,14 +1111,14 @@ MUST_REFUSE = (
 )
 
 
-def _guards_off(root: Path, rel: str) -> list[str]:
+def _guards_off(root: Path, rel: str, mine=None) -> list[str]:
     """The safety checks this agent's settings leave out, or that no longer refuse. It reads the settings of the login this folder runs on."""
     try:
         hooks = json.loads((root / rel).read_text(encoding="utf-8"))["hooks"]
     except (OSError, ValueError, KeyError, TypeError):
         return ["all of them"]
     if "claude" in rel:      # one switch in any of its settings turns every hook off
-        for f in (root / rel, root / LOCAL, Path(models.env(root, network.local(root), dict(os.environ)).get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"):
+        for f in (root / rel, root / LOCAL, Path(models.env(root, mine or network.local(root), dict(os.environ)).get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"):
             with contextlib.suppress(OSError, ValueError, AttributeError):
                 if json.loads(f.read_text(encoding="utf-8")).get("disableAllHooks"):
                     return ["all of them"]
@@ -1196,10 +1227,18 @@ def run_doctor(folder: Path) -> int:
         say(me in net["computers"], f"this computer is {me}, one of {len(net['computers'])}", f"this computer ({me}) is not on the list of computers. Join it from your clone: python3 -m founder_harness join")
         say(network.SYNC in network.installed(root), "it syncs with the others", "it does not sync on its own. Run .harness/bin/harness network sync now and then, or join again without --no-auto-sync")
     mine = network.local(root)
-    ai, chosen = models.picked(root, mine)
-    why = models.problem(root, mine, ai, network._job_env(root)) if ai else ""
-    say(bool(ai) and not why, f"{_ai_name(root, ai)} runs this folder and its jobs" + ("" if chosen else " (you have not picked one yet: .harness/bin/harness model)"),
-        f"{_ai_name(root, ai)} cannot run this folder: {why}. Or pick another: .harness/bin/harness model" if ai else "no AI app was found. Install one of " + ", ".join(a.label for a in models.APPS.values()) + ", then pick it: .harness/bin/harness model")
+    from . import subscriptions
+    if subscriptions.managed(root):
+        try:
+            row, _, _ = next(subscriptions.ready(root))
+            say(True, f"Next subscription for chat, workers and schedules: {row['name']}", "")
+        except ValueError as exc:
+            say(False, "", str(exc))
+    else:
+        ai, chosen = models.picked(root, mine)
+        why = models.problem(root, mine, ai, network._job_env(root)) if ai else ""
+        say(bool(ai) and not why, f"{_ai_name(root, ai)} runs this folder and its jobs" if chosen else f"{_ai_name(root, ai)} opens chats. Jobs choose automatically",
+            f"{_ai_name(root, ai)} cannot run this folder: {why}. Or pick another: .harness/bin/harness model" if ai else "no AI app was found. Install one of " + ", ".join(a.label for a in models.APPS.values()) + ", then pick it: .harness/bin/harness model")
     files = root / "x_System/Attachments"
     linked = [p.name for p in files.iterdir() if p.is_symlink() and p.is_dir()] if files.is_dir() else []
     print("  ok    files saved under x_System/Attachments/" + ", ".join(linked) + " go to a folder you linked. The rest stay on this computer" if linked

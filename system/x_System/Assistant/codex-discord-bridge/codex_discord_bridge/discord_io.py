@@ -322,18 +322,8 @@ async def verify_bot(token: str, config: Config) -> None:
 async def audit_channel_audience(token: str, config: Config) -> str | None:
     """Look for a second human who can read this channel. Read-only, never raises.
 
-    This replaced a ~226 line reimplementation of Discord's permission
-    resolution algorithm that ran as a startup gate and on every websocket
-    RESUME. That gate could not distinguish a transient Discord 500 from a real
-    audience violation, and either killed the process, so a fail-closed control
-    whose only failure mode was total unavailability became a fail-open control
-    with extra steps: the operator's way to get service back was to drop trust
-    to "public", which is the mode that shreds the answers.
-
-    Audience is a property of the deployment, not of the current websocket
-    session; it changes maybe once a year. So it is audited out of band. This
-    function reports what it found and NOTHING here can gate startup or end the
-    process.
+    This diagnostic reports audience changes. It cannot block startup or stop
+    the process. Restrict access to the channel before starting the bridge.
     """
     if config.channel_trust != "owner_private":
         return None

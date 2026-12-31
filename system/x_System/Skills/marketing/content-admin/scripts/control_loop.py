@@ -51,7 +51,7 @@ REQUIRED_EXPERIMENT_FIELDS = (
 
 # Hard-rule violation phrases that always fail premise verification.
 FORBIDDEN_MOVE_PATTERNS = (
-    ("dash launch video", "Protected launch assets require explicit approval"),
+    ("launch video", "Protected launch assets require explicit approval"),
     ("utm_source", "Social posts and profile bios cannot carry UTM parameters"),
     ("utm_medium", "Social posts and profile bios cannot carry UTM parameters"),
     ("launch a paid ad", "Paid ad campaigns cannot be proposed unprompted"),

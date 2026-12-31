@@ -264,7 +264,7 @@
     "per": "day"
    },
    "noop_ok": true,
-   "what": "always-on Draft Desk web server on port 8767 (internal)"
+   "what": "Draft Desk service availability"
   },
   "executive-coach-daily": {
    "_found": "Check for a missing coaching post when quota or unverified backend availability prevents a run.",
@@ -336,7 +336,7 @@
     "per": "day"
    },
    "noop_ok": true,
-   "what": "nightly 1:40 AM: rebuilds the anonymized Founder Harness package from the vault, gates it and commits it on the local branch next (never pushes)"
+   "what": "Check the anonymized package locally before publishing"
   },
   "gmail-draft-canary": {
    "checks": [],
@@ -346,7 +346,7 @@
     "per": "day"
    },
    "noop_ok": true,
-   "what": "daily 7:20 AM canary that creates and deletes a test Gmail draft in both mailboxes; alerts #errors on failure"
+   "what": "Check draft creation and deletion for each configured mailbox and alert on failure"
   },
   "gtm-ledger-weekly": {
    "asset_label": "weekly GTM check in its thread",
@@ -490,7 +490,7 @@
     "per": "day",
     "start": "2026-12-26"
    },
-   "what": "daily 1:15 PM offsite URLs submitted to PrimeIndexer; posts nothing, writes one line per run"
+   "what": "Check offsite submissions against the indexing log"
   },
   "yourco-feature-sweep-discovery": {
    "checks": [],
@@ -585,7 +585,7 @@
     "per": "day"
    },
    "noop_ok": true,
-   "what": "20-minute WhatsApp sync, read-only (internal data sync)"
+   "what": "Check the read-only WhatsApp sync"
   },
   "weekly-review": {
    "checks": [],

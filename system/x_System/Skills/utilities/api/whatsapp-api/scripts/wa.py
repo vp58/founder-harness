@@ -181,7 +181,7 @@ def cmd_status(a) -> dict:
         "last_sync_age": _age(last),
         "store_dir_mode": store_mode,
         "store_files_too_open": loose,
-        "sending": "only through request_approval.py --send-operation whatsapp_send (Approve card)",
+        "sending": "disabled in this release",
         "next_step_if_unlinked": ("Run scripts/wa_pair.py in the background to post a fresh QR to the "
                                   "Discord thread; Owner scans it in WhatsApp, Settings, Linked devices, "
                                   "Link a device."),

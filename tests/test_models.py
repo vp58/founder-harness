@@ -14,7 +14,8 @@ from founder_harness.cli import main
 BODY = """#!/bin/sh
 case "$*" in
   *--help*) echo "{options}"; exit 0;;
-  "auth status"|"login status") exit {login};;
+  "auth status") echo '{{"loggedIn":true,"authMethod":"claude.ai"}}'; exit {login};;
+  "login status") echo "Logged in using ChatGPT"; exit {login};;
 esac
 printf '%s\\n' "{name}|$CLAUDE_CONFIG_DIR|$CODEX_HOME|$OPENAI_API_KEY|$*" >> "{log}"
 """
@@ -229,14 +230,38 @@ class ModelCase(unittest.TestCase):
             self.assertEqual(self.model("codex", "--login", "default")[0], 0)
             self.assertNotIn("CODEX_HOME", net._job_env(self.root))
 
-    def test_install_says_when_the_pick_cannot_run_and_takes_the_only_one(self):
+    def test_install_says_when_the_pick_cannot_run_and_does_not_pin_discovered_apps(self):
         said = self.run_cli("init", str(self.root.parent / "two"), "--owner", "ai=codex")[1]
         self.assertIn("Codex cannot run this folder yet", said)
         self.app("codex")
         self.run_cli("init", str(self.root.parent / "three"), "--owner", "name=Maya")
-        self.assertEqual(models.setting(self.root.parent / "three", "ai"), "codex")
+        self.assertEqual(models.setting(self.root.parent / "three", "ai"), "")
         self.app("claude")
-        self.assertIn("Not picked yet", self.run_cli("init", str(self.root.parent / "four"), "--owner", "name=Maya")[1])
+        self.assertIn("Automatic job routing", self.run_cli("init", str(self.root.parent / "four"), "--owner", "name=Maya")[1])
+
+    def test_auto_job_preferences_and_reset(self):
+        self.app("claude")
+        self.app("codex")
+        self.assertEqual(self.job()[0], 0)
+        self.assertTrue(self.ran().startswith("claude|"))
+        self.log.unlink()
+        self.assertEqual(self.job("--allow-commands")[0], 0)
+        self.assertTrue(self.ran().startswith("claude|"))
+        self.model("codex", "--model", "special")
+        self.assertEqual(self.model("auto")[0], 0)
+        self.assertEqual(models.setting(self.root, "ai"), "")
+        self.assertEqual(models.setting(self.root, "ai_model"), "")
+
+    def test_auto_checks_before_work_and_fails_closed(self):
+        self.app("claude", login=1)
+        self.app("codex")
+        self.assertEqual(self.job()[0], 0)
+        self.assertTrue(self.ran().startswith("codex|"))
+        self.log.unlink()
+        self.app("gemini")
+        (self.root / models.APPS["codex"].guarded).unlink()
+        self.assertIn("safety hooks are missing", self.job()[1])
+        self.assertFalse(self.ran())
 
     def test_the_jobs_own_words_stay_as_they_are(self):
         self.app("my-agent")

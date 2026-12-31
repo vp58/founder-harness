@@ -39,7 +39,7 @@ class Computer:
         self.name, self.home, self.tz = name, base / name / "home", tz
         self.root = self.home / folder
         (self.home / "bin").mkdir(parents=True)
-        for tool, body in (("crontab", FAKE_CRON), ("claude", f'#!/bin/sh\necho "{name}" >> "{base}/ran"\n')):
+        for tool, body in (("crontab", FAKE_CRON), ("claude", f'#!/bin/sh\nif [ "$*" = "auth status" ]; then echo \'{{"loggedIn":true,"authMethod":"claude.ai"}}\'; exit 0; fi\necho "{name}" >> "{base}/ran"\n')):
             (self.home / "bin" / tool).write_text(body)
             (self.home / "bin" / tool).chmod(0o755)
 
@@ -78,11 +78,19 @@ class NetworkCase(unittest.TestCase):
         self.addCleanup(time.tzset)
         self.base = Path(tmp.name).resolve()
         self.repo, self.url = self.base / "engine", str(self.base / "shared.git")
-        files = {starter.OWNER: 'time_zone: "Europe/Berlin"\n', "CLAUDE.md": "Home is __HARNESS_HOME__", "x_System/Scripts/tool.py": "#!/usr/bin/python3\nROOT = '__HARNESS_HOME__'\nCACHE = '__HOME__/.cache'\n",
+        files = {starter.OWNER: 'ai: "claude"\ntime_zone: "Europe/Berlin"\n', "CLAUDE.md": "Home is __HARNESS_HOME__", "x_System/Scripts/tool.py": "#!/usr/bin/python3\nROOT = '__HARNESS_HOME__'\nCACHE = '__HOME__/.cache'\n",
                  "Atlas/note.md": "one\ntwo\nthree\n", "x_System/Assistant/schedules/brief.yaml": 'prompt: "Write the brief"\ncalendar: {"Hour": 7, "Minute": 30}\n',
                  "x_System/Assistant/schedules/listener.yaml": 'prompt: "Listen"\nalways_on: true\n', "x_System/Assistant/schedules/watch.yaml": 'prompt: "Watch"\ninterval: 1800\n', net.DOC: "<!-- computers -->\nx\n<!-- /computers -->\n",
                  # no job runs in a folder without its safety hooks
                  ".claude/settings.json": json.dumps({"hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": f"exit 2 # {g[0]}"} for g in starter.MUST_REFUSE]}]}}) + "\n"}
+        # Time-zone tests clear the legacy provider pin and exercise managed routing.
+        receipt = "x_System/Scripts/action_receipt.py"
+        files[receipt] = (net.REPO_ROOT / "system" / receipt).read_text()
+        settings = json.loads(files[".claude/settings.json"])
+        for event in ("PreToolUse", "PostToolUse"):
+            settings["hooks"].setdefault(event, []).append({
+                "matcher": ".*", "hooks": [{"type": "command", "command": "python3 " + receipt}]})
+        files[".claude/settings.json"] = json.dumps(settings) + "\n"
         for rel, text in files.items():
             p = self.repo / "system" / rel
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -3492,6 +3500,38 @@ class EverydayUse(NetworkCase):
         Path(self.url).rename(self.url + ".gone")
         with a.on(), self.assertRaisesRegex(ValueError, "remote remove origin"):
             net.remove(a.root, "studio")
+
+
+class DeliveryProof(NetworkCase):
+    def test_discord_requires_a_fresh_post_by_this_bot_here(self):
+        ref = "run-abc"
+        post = dict(id="123", channel_id="55555", author={"id":"bot"}, content="Report\n"+ref)
+        for changes in ({}, {"author":{"id":"other"}}, {"channel_id":"99999"},
+                        {"content":"Report\nrun-old"}, {"content":ref}, {"webhook_id":"x"}):
+            with mock.patch.object(net, "_discord_read", side_effect=[dict(bot=True,id="bot"),[dict(post, **changes)]]):
+                self.assertEqual(net._receipt("55555",ref), "" if changes else "123")
+        with mock.patch.object(net, "_discord_read", side_effect=TimeoutError):
+            self.assertEqual(net._receipt("55555",ref), "")
+
+    def test_missing_delivery_does_not_repeat_a_completed_action(self):
+        c = Computer(self.base, "laptop")
+        with c.on():
+            starter.init_brain(c.root, self.repo)
+            schedule = c.root / net.JOBS / "brief.yaml"
+            schedule.write_text(schedule.read_text() + 'delivery: "discord:55555"\n')
+            net.assign(c.root, "brief", None, False, "Europe/Berlin")
+            with mock.patch.object(net,"_receipt",side_effect=["","123"]) as checked:
+                due = morning()
+                self.assertEqual(c.job(now=due),1)
+                self.assertFalse(net.local(c.root)["runs"]["brief"]["ok"])
+                c.job(now=due+1)
+                self.assertEqual(self.ran(), ["laptop"])
+                self.assertEqual(c.job(now=morning(2)),0)
+                self.assertEqual(net.local(c.root)["runs"]["brief"]["delivery_id"],"123")
+                self.assertNotEqual(*[call.args[1] for call in checked.call_args_list])
+            schedule.write_text(schedule.read_text() + 'delivery: "discord:55555"\n')
+            with self.assertRaises(ValueError):
+                net.load_job(c.root,"brief")
 
 
 if __name__ == "__main__":

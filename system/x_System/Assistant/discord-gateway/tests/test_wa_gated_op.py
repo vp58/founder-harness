@@ -89,21 +89,12 @@ class Daemon(unittest.TestCase):
         self.assertFalse(res.get("ok"), res)
         self.assertFalse(res.get("whatsapp_message_id"), res)
 
-    def test_execute_send_runs_gate_with_daemon_env(self):
-        with tempfile.TemporaryDirectory() as td:
-            stub = Path(td, "wa_send_gated.py")
-            env_dump = Path(td, "env.json")
-            stub.write_text(
-                "import json, os, sys\n"
-                f"open({str(env_dump)!r}, 'w').write(json.dumps({{'approved': os.environ.get('THE_SYSTEM_DISCORD_APPROVED'), 'argv': sys.argv[1:]}}))\n"
-                "print(json.dumps({'ok': True, 'id': '3EB0STUB', 'chat': sys.argv[2]}))\n")
-            self.w.WA_SEND = stub
-            res = self.w.execute_send(SHA[:12], {}, pending(), logging.getLogger("t"), "", timeout_sec=30)
-            self.assertTrue(res.get("ok"), res)
-            self.assertEqual(res.get("whatsapp_message_id"), "3EB0STUB")
-            dumped = json.loads(env_dump.read_text())
-            self.assertEqual(dumped["approved"], "1")
-            self.assertEqual(dumped["argv"][dumped["argv"].index("--approval-sha") + 1], SHA)
+    def test_disabled_even_if_a_sender_file_appears(self):
+        with mock.patch.object(self.w, "WA_SEND", Path(__file__)), mock.patch.object(
+                self.w, "build_whatsapp_send_cmd", side_effect=AssertionError("disabled")):
+            result = self.w.execute_send(SHA[:12], {}, pending(), logging.getLogger("t"), "", timeout_sec=30)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["rc"], 2)
 
 
 @unittest.skipUnless(GATE.is_file(), "the WhatsApp sender is not installed")

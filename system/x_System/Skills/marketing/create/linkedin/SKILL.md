@@ -73,7 +73,7 @@ When the owner shares a strong X post or Article as an idea source, run the meth
 - **Reuse:** a proven story gets reposted with a new hook (one strong product story ranked 1st, 2nd and 8th).
 - **The owner's edge:** their own artifacts from YourCompany and their agent-run company, told in first person. Never borrowed or invented ones.
 - **Standing content type.** Idea batches and variation sets produce artifact posts as `format:artifact-post` ideas, variations and unsent drafts. Full spec, Artifact Bank and sharing check: `marketing/create/reference/artifact-post.md`.
-- **Gate:** producing artifact ideas, variations and drafts is allowed. Going live with one still needs the owner to lift the text-only P0 for that post or approve the 9-post trial, plus their approval of the exact text and image, through the Blotato relay only.
+- **Gate:** producing artifact ideas, variations and drafts is allowed. Going live with one still needs the owner to approve any exception to their posting rules, plus their approval of the exact text and image, through the Blotato relay only.
 
 **B. Ten hook shapes with measured lift.** Researched post, 1.5M views, 20K bookmarks; times each account's usual reach that week: "POV: you [situation]" 11x, "[Thing] before and after [change]" 11x, "Day [N] of [goal]" 9.7x, "If you [situation], know this" 9.6x, "Ranking every [choice] by tier" 9.5x, "I did this and what happened" 8.9x, "Why do people [habit]?" 8.8x, "Nobody tells you [hidden fact]" 8.7x, "How to [result]" 8.5x. Measured on short video; used here as text hook shapes. Reference: "Top 10 Viral Short-Video Hook Formats".
 
