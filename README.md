@@ -151,6 +151,8 @@ cd ~/my-company
 
 Open the same company folder in your desktop workspace, work in the terminal or connect a private Discord chat. [Continue a named conversation on this computer](docs/guide.md#subscriptions) from any of the three.
 
+We recommend [T3 Code](https://t3.codes/) to work with your local AI agents in one desktop app, or [Disco Party](https://github.com/vp58/discoparty) to direct them from Discord on your phone. Both are optional.
+
 **Your first win.** Paste three loose ends from your own list. Ask it to save a task for each, tell you what to do first and draft one reply. Then open `Efforts/Tasks/Active/` and check the notes. You send the reply.
 
 Keep the `founder-harness` download on your computer, because the schedules and updates run from it. When you turn on an agent, the computer has to be on for it to run. The [full guide](docs/guide.md) covers schedules, several computers and every setting.
